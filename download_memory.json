@@ -1,0 +1,396 @@
+{
+  "settings": {
+    "start_date": "2026-11-15",
+    "refresh_days": 2
+  },
+  "brands": {
+    "Savlon": {
+      "SD": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:12:50",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:13:04",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:13:19",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:13:33",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:13:48",
+          "note": "Empty table on Zepto"
+        }
+      },
+      "SP": {
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:14:06",
+          "note": "S_SP_Campaign_2026-11-18_report_890854164.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:14:23",
+          "note": "S_SP_Campaign_2026-11-19_report_138727276.xlsx"
+        }
+      },
+      "SB": {
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:14:40",
+          "note": "S_SB_Campaign_2026-11-18_report_162313689.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:14:58",
+          "note": "S_SB_Campaign_2026-11-19_report_281695786.xlsx"
+        }
+      }
+    },
+    "Vivel": {
+      "SD": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:15:12",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:15:27",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:15:41",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:15:56",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:16:10",
+          "note": "Empty table on Zepto"
+        }
+      },
+      "SP": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:16:25",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:16:40",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:16:54",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:17:09",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:17:23",
+          "note": "Empty table on Zepto"
+        }
+      },
+      "SB": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:17:38",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:17:52",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:18:07",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:18:21",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:18:36",
+          "note": "Empty table on Zepto"
+        }
+      }
+    },
+    "Engage": {
+      "SD": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:18:52",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:19:07",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:19:21",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:19:36",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:19:50",
+          "note": "Empty table on Zepto"
+        }
+      },
+      "SP": {
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:20:09",
+          "note": "E_SP_Campaign_2026-11-18_report_872853265.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:20:26",
+          "note": "E_SP_Campaign_2026-11-19_report_147161683.xlsx"
+        }
+      },
+      "SB": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:20:40",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:20:55",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:21:09",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:21:24",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:21:38",
+          "note": "Empty table on Zepto"
+        }
+      }
+    },
+    "Fiama": {
+      "SD": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:21:53",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:22:08",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:22:22",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:22:36",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:22:51",
+          "note": "Empty table on Zepto"
+        }
+      },
+      "SP": {
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:23:14",
+          "note": "F_SP_Campaign_2026-11-18_report_653086803.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:23:32",
+          "note": "F_SP_Campaign_2026-11-19_report_458630051.xlsx"
+        }
+      },
+      "SB": {
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:23:50",
+          "note": "F_SB_Campaign_2026-11-18_report_659105218.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:24:07",
+          "note": "F_SB_Campaign_2026-11-19_report_251607126.xlsx"
+        }
+      }
+    },
+    "Nimyle": {
+      "SD": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:24:22",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:24:37",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:24:52",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:25:06",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:25:20",
+          "note": "Empty table on Zepto"
+        }
+      },
+      "SP": {
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:25:38",
+          "note": "N_SP_Campaign_2026-11-18_report_864692700.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:25:55",
+          "note": "N_SP_Campaign_2026-11-19_report_998749898.xlsx"
+        }
+      },
+      "SB": {
+        "2026-11-16": {
+          "status": "ok",
+          "checked": "2026-11-20T12:26:13",
+          "note": "N_SB_Campaign_2026-11-16_report_222627417.xlsx"
+        },
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:26:30",
+          "note": "N_SB_Campaign_2026-11-18_report_518782272.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:26:48",
+          "note": "N_SB_Campaign_2026-11-19_report_160627403.xlsx"
+        }
+      }
+    },
+    "Dermafique": {
+      "SD": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:27:03",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:27:17",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:27:32",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:27:46",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:28:00",
+          "note": "Empty table on Zepto"
+        }
+      },
+      "SP": {
+        "2026-11-18": {
+          "status": "ok",
+          "checked": "2026-11-20T12:28:19",
+          "note": "D_SP_Campaign_2026-11-18_report_631412567.xlsx"
+        },
+        "2026-11-19": {
+          "status": "ok",
+          "checked": "2026-11-20T12:28:37",
+          "note": "D_SP_Campaign_2026-11-19_report_139402507.xlsx"
+        }
+      },
+      "SB": {
+        "2026-11-15": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:28:51",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-16": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:29:06",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-17": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:29:20",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-18": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:29:35",
+          "note": "Empty table on Zepto"
+        },
+        "2026-11-19": {
+          "status": "no_data",
+          "checked": "2026-11-20T12:29:49",
+          "note": "Empty table on Zepto"
+        }
+      }
+    }
+  },
+  "last_changed": [
+    "2026-11-16",
+    "2026-11-18",
+    "2026-11-19"
+  ]
+}
