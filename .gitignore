@@ -1,0 +1,15 @@
+local_credentials.py
+.env
+.env.*
+__pycache__/
+debug/
+C_Data/
+P_K_data/
+*.xlsx
+*.corrupt-*
+download_memory.json
+campaign-confirmations.txt
+WEB/node_modules/
+WEB/.vite/
+WEB/dist/
+WEB/tsconfig.tsbuildinfo
