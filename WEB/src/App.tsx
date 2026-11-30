@@ -841,6 +841,7 @@ const layoutStorageKey = "itc-zepto-dashboard-layout-v3";
 const colorModeStorageKey = "itc-zepto-color-mode";
 const periodStorageKey = "itc-zepto-dashboard-period-v1";
 const comparisonPeriodStorageKey = "itc-zepto-dashboard-comparison-period-v1";
+const dashboardLocalPreferencesStorageKey = "itc-zepto-dashboard-preferences-v2";
 const initialRange: ComparisonRange = { from: "", to: "" };
 const types: AdType[] = ["PLA", "PCA", "SD"];
 const MTY_REFERENCE_BRANDS = ["Engage", "Fiama", "Nimyle", "Savlon"];
@@ -1023,6 +1024,39 @@ function readSavedDateRange(storageKey: string): ComparisonRange {
   } catch (error) {
     console.warn("Could not restore a saved dashboard date range.", error);
     return initialRange;
+  }
+}
+
+function readSavedDashboardSelection(
+  key: "selectedBrand" | "selectedCategory" | "selectedCity" | "selectedBcg",
+): string[] | null {
+  try {
+    const saved = window.localStorage.getItem(dashboardLocalPreferencesStorageKey);
+    if (!saved) return null;
+    const parsed: unknown = JSON.parse(saved);
+    if (!isRecordValue(parsed)) return null;
+    const value = parsed[key];
+    return value === null || (Array.isArray(value) && value.every((item) => typeof item === "string"))
+      ? value as string[] | null
+      : null;
+  } catch (error) {
+    console.warn("Could not restore saved dashboard filters.", error);
+    return null;
+  }
+}
+
+function readSavedDashboardType(): AdType | "All" {
+  try {
+    const saved = window.localStorage.getItem(dashboardLocalPreferencesStorageKey);
+    if (!saved) return "All";
+    const parsed: unknown = JSON.parse(saved);
+    if (!isRecordValue(parsed)) return "All";
+    return parsed.selectedType === "PLA" || parsed.selectedType === "PCA" || parsed.selectedType === "SD"
+      ? parsed.selectedType
+      : "All";
+  } catch (error) {
+    console.warn("Could not restore the saved campaign type filter.", error);
+    return "All";
   }
 }
 
@@ -3357,11 +3391,11 @@ function App() {
   const [campaignConfirmations, setCampaignConfirmations] = React.useState<CampaignConfirmations>(readCampaignConfirmations);
   const [reportPeriodAOpen, setReportPeriodAOpen] = React.useState(false);
   const [reportPeriodBOpen, setReportPeriodBOpen] = React.useState(false);
-  const [selectedBrand, setSelectedBrand] = React.useState<string[] | null>(null);
-  const [selectedCategory, setSelectedCategory] = React.useState<string[] | null>(null);
-  const [selectedCity, setSelectedCity] = React.useState<string[] | null>(null);
-  const [selectedBcg, setSelectedBcg] = React.useState<string[] | null>(null);
-  const [selectedType, setSelectedType] = React.useState<AdType | "All">("All");
+  const [selectedBrand, setSelectedBrand] = React.useState<string[] | null>(() => readSavedDashboardSelection("selectedBrand"));
+  const [selectedCategory, setSelectedCategory] = React.useState<string[] | null>(() => readSavedDashboardSelection("selectedCategory"));
+  const [selectedCity, setSelectedCity] = React.useState<string[] | null>(() => readSavedDashboardSelection("selectedCity"));
+  const [selectedBcg, setSelectedBcg] = React.useState<string[] | null>(() => readSavedDashboardSelection("selectedBcg"));
+  const [selectedType, setSelectedType] = React.useState<AdType | "All">(readSavedDashboardType);
   const [period, setPeriod] = React.useState<ComparisonRange>(() => readSavedDateRange(periodStorageKey));
   const [openDateRangePicker, setOpenDateRangePicker] = React.useState(false);
   const [comparisonPeriodB, setComparisonPeriodB] = React.useState<ComparisonRange>(
@@ -3668,6 +3702,14 @@ function App() {
     selectedType,
     widgetVisibility,
   ]);
+
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem(dashboardLocalPreferencesStorageKey, JSON.stringify(dashboardPreferences));
+    } catch (error) {
+      console.warn("Could not save dashboard filters and date ranges in this browser.", error);
+    }
+  }, [dashboardPreferences]);
 
   React.useEffect(() => {
     if (!preferencesReady) return;
