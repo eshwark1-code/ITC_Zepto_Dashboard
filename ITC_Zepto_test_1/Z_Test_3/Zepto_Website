@@ -1,0 +1,89 @@
+r"""
+OPEN ZEPTO IN CHROME (USING THE SAVED LOGIN FROM THE DOWNLOADER)
+-----------------------------------------------------------------
+Opens Zepto in Google Chrome using the same profile the downloader saves
+its login in, so no OTP is asked.
+
+Run with:
+    python open_zepto_chrome.py                                -> Zepto Analytics home
+    python open_zepto_chrome.py <campaign_id> <brand_id> <PLA|PCA>
+    python open_zepto_chrome.py --url "<full url>"
+"""
+
+import json
+import subprocess
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+
+SESSION_DIR = Path.home() / "ZeptoSession" / "kw_p"
+SESSION_META = SESSION_DIR.parent / "kw_p_session.json"
+SESSION_MAX_AGE = timedelta(hours=12)
+
+HOME_URL = "https://brands.zepto.co.in/ads/analytics"
+EDIT_URL = ("https://brands.zepto.co.in/ads/campaign-management/edit/{cid}"
+            "?campaignSubType=AUCTION_UP_SELL&campaignType={ctype}&selectedBrand={bid}")
+
+CHROME_CANDIDATES = [
+    Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+    Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+    Path.home() / r"AppData\Local\Google\Chrome\Application\chrome.exe",
+]
+
+
+def find_chrome() -> str | None:
+    for candidate in CHROME_CANDIDATES:
+        if candidate.exists():
+            return str(candidate)
+    return None
+
+
+def session_status() -> str:
+    if not SESSION_META.exists():
+        return "No saved login found. Run the downloader once to log in with OTP."
+    try:
+        ts = datetime.fromisoformat(json.loads(SESSION_META.read_text(encoding="utf-8"))["logged_in_at"])
+    except Exception:
+        return "Saved login file is unreadable. Run the downloader to log in again."
+    age = datetime.now() - ts
+    if age > SESSION_MAX_AGE:
+        return "Saved login has expired. Run the downloader to refresh it."
+    left = int((SESSION_MAX_AGE - age).total_seconds() // 60)
+    return f"Saved login is active, about {left} min left."
+
+
+def build_url(argv) -> str:
+    if len(argv) >= 3 and argv[1] == "--url":
+        return argv[2]
+    if len(argv) == 4:
+        return EDIT_URL.format(cid=argv[1], bid=argv[2], ctype=argv[3].upper())
+    return HOME_URL
+
+
+def main() -> None:
+    chrome = find_chrome()
+    if not chrome:
+        raise SystemExit("Google Chrome was not found. Add your chrome.exe path to CHROME_CANDIDATES.")
+
+    SESSION_DIR.mkdir(parents=True, exist_ok=True)
+    url = build_url(sys.argv)
+
+    print(session_status())
+    print(f"Chrome : {chrome}")
+    print(f"Profile: {SESSION_DIR}")
+    print(f"Opening: {url}")
+
+    subprocess.Popen([
+        chrome,
+        f"--user-data-dir={SESSION_DIR}",
+        "--no-first-run",
+        "--no-default-browser-check",
+        url,
+    ])
+    print("Chrome launched. If it shows the login page, close all Chrome windows and run this again, "
+          "or run the downloader to refresh the login.")
+
+
+if __name__ == "__main__":
+    main()

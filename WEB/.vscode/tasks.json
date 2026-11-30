@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "zeptoPassword",
+      "type": "promptString",
+      "description": "Enter the Zepto account password (used only for this run)",
+      "password": true
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Zepto: Download campaign reports",
+      "type": "process",
+      "command": "python",
+      "args": ["-u", "Test_3.py"],
+      "options": {
+        "cwd": "${workspaceFolder}\\..\\ITC_Zepto_test_1\\Z_Test_3",
+        "env": {
+          "ZEPTO_NIMYLE_SAVLON_PASSWORD": "${input:zeptoPassword}"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Zepto: Merge campaign workbooks",
+      "type": "process",
+      "command": "python",
+      "args": ["-u", "mearging_code_test3.py"],
+      "options": {
+        "cwd": "${workspaceFolder}\\..\\ITC_Zepto_test_1\\Z_Test_3"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

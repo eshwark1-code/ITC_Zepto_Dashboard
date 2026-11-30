@@ -1,0 +1,9 @@
+local_credentials.py
+.env
+.env.*
+__pycache__/
+debug/
+WEB/node_modules/
+WEB/.vite/
+WEB/dist/
+WEB/tsconfig.tsbuildinfo

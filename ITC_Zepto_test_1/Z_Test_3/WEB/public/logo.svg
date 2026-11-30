@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">ITC Zepto Campaign Intelligence</title>
+  <desc id="desc">Blue campaign intelligence mark with rising bars and a spark.</desc>
+  <defs>
+    <linearGradient id="bg" x1="18" y1="14" x2="110" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1683ff"/>
+      <stop offset="1" stop-color="#0057d9"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="32" fill="url(#bg)"/>
+  <path d="M29 88V66a6 6 0 0 1 6-6h8v28h-8a6 6 0 0 1-6-6Zm27 0V48a6 6 0 0 1 6-6h8v46h-8a6 6 0 0 1-6-6Zm27 0V33a6 6 0 0 1 6-6h8v61h-8a6 6 0 0 1-6-6Z" fill="#fff" opacity=".96"/>
+  <path d="m30 48 18-12 15 8 28-20" fill="none" stroke="#bfe1ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+  <path d="m91 24 1 8 8 1-8 2-1 8-2-8-8-2 8-1 2-8Z" fill="#fff"/>
+</svg>

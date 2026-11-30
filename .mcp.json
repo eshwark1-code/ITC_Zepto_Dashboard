@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "graphify": {
+      "command": "C:/Users/ek02/OneDrive - dentsu/Desktop/ITC_Zepto_test_1/graphify/.venv/Scripts/graphify-mcp.exe",
+      "args": [
+        "C:/Users/ek02/OneDrive - dentsu/Desktop/ITC_Zepto_test_1/graphify-out/graph.json"
+      ]
+    }
+  }
+}

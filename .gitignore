@@ -1,0 +1,13 @@
+.git/
+**/.git/
+**/.git.backup/
+**/node_modules/
+**/.vite/
+**/dist/
+**/__pycache__/
+**/.venv/
+**/.env
+**/.env.*
+**/local_credentials.py
+graphify/cache/
+graphify-out/cache/
