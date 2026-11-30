@@ -3398,7 +3398,11 @@ function App() {
     const loadPreferences = async () => {
       try {
         const response = await fetch("/api/dashboard/preferences", { cache: "no-store" });
-        if (!response.ok) throw new Error(`Could not load the saved dashboard file (${response.status}).`);
+        const contentType = response.headers.get("content-type") ?? "";
+        if (!response.ok || !contentType.includes("application/json")) {
+          if (active) setPreferencesError(null);
+          return;
+        }
         const payload: unknown = await response.json();
         if (!isRecordValue(payload) || !Array.isArray(payload.events)) {
           throw new Error("The saved dashboard file returned an invalid response.");
@@ -3756,6 +3760,11 @@ function App() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ preferences: dashboardPreferences, event }),
         });
+        const contentType = response.headers.get("content-type") ?? "";
+        if (!response.ok || !contentType.includes("application/json")) {
+          setPreferencesError(null);
+          return;
+        }
         const payload: unknown = await response.json();
         if (!response.ok) {
           const message = isRecordValue(payload) && typeof payload.error === "string"
