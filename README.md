@@ -60,3 +60,16 @@ Remove the task when needed:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install-auto-push-task.ps1 -Uninstall
 ```
+
+### Manual Git push
+
+From the `ITC_Zepto_test_1` project root, copy and run this single PowerShell block whenever you want to push the latest changes manually:
+
+```powershell
+$commitMessage = "Manual sync $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+git add --all
+git -c user.name="ITC Zepto Auto Sync" -c user.email="itc-zepto-auto-sync@users.noreply.github.com" commit -m $commitMessage
+git push origin HEAD
+```
+
+This stages modified, deleted, and new files, creates a timestamped commit, and pushes the current branch to GitHub.
