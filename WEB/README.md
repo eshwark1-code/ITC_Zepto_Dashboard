@@ -13,22 +13,7 @@ Create a production build with `npm run build`.
 
 ## Develop for Vercel
 
-This app includes [`vercel.json`](./vercel.json) for Vite builds and single-page-app routing. From this `WEB` folder, install the Vercel CLI once and run the Vercel development environment:
-
-```powershell
-npm install --global vercel
-vercel login
-vercel link
-vercel dev
-```
-
-To create a production deployment manually:
-
-```powershell
-vercel --prod
-```
-
-The Vercel project root should be set to `WEB` in the Vercel project settings. If this repository is connected to GitHub, pushing to the configured production branch will deploy automatically.
+All Vercel-specific deployment settings, workflows, and feature notes are maintained in [`../Vercel/README.md`](../Vercel/README.md). This app keeps its local [`vercel.json`](./vercel.json) deployment adapter here so Vercel can discover it.
 
 The dashboard uses the Seashell (`#FFF4EB`), Wheat (`#F6E0B6`), Powder Blue (`#A6BCC9`), French Blue (`#3E4F8E`), and Midnight Violet (`#3D1534`) palette. Use **Light mode** / **Dark mode** in the header to switch appearance; the preference is saved in browser storage. The selected dashboard and comparison date ranges are also saved in this browser and restored on your next visit. The hero layout takes inspiration from [21st.dev's Hero 195](https://21st.dev/?preview=%2F%40shadcnblockscom%2Fcomponents%2Fhero-195-1), adapted for this dashboard and palette.
 

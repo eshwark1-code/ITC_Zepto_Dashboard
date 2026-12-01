@@ -11,6 +11,8 @@ npm run dev
 
 Create a production build with `npm run build`.
 
+Vercel-specific deployment settings, workflows, and feature notes are maintained in [`../../../Vercel/README.md`](../../../Vercel/README.md). This app keeps its local [`vercel.json`](./vercel.json) deployment adapter here so Vercel can discover it.
+
 The dashboard uses the Seashell (`#FFF4EB`), Wheat (`#F6E0B6`), Powder Blue (`#A6BCC9`), French Blue (`#3E4F8E`), and Midnight Violet (`#3D1534`) palette. Use **Light mode** / **Dark mode** in the header to switch appearance; the preference is saved in browser storage. The selected dashboard and comparison date ranges are also saved in this browser and restored on your next visit. The hero layout takes inspiration from [21st.dev's Hero 195](https://21st.dev/?preview=%2F%40shadcnblockscom%2Fcomponents%2Fhero-195-1), adapted for this dashboard and palette.
 
 The dashboard builds PLA and PCA data from `ITC_Zepto_test_1\Z_Test_3\Merged_PLA_PCA_SD.xlsx` and Sponsored Display data from the adjacent `ITC_Zepto_test_1\Merged_PLA_PCA_SD.xlsx`; the latter is the source that matches the supplied MTY Scrum reference. Both workbooks are monitored for changes and regenerate the dashboard data automatically. To rebuild manually, run `python scripts\build_dashboard_data.py` from the `WEB` folder. Use **Match MTY reference** to apply the supplied reference scope: Engage, Fiama, Nimyle, and Savlon; no category, city, or BCG restriction; all ad formats; and the latest month through its latest available date. This excludes Dermafique and unmapped rows from that reference view. Ad-format mapping is PLA = Sponsored Products, PCA = Sponsored Brands, and SD = Sponsored Display.

@@ -1,6 +1,19 @@
 # Vercel workspace
 
-This folder is the central record for Vercel-specific deployment settings, updates, and future features for the ITC Zepto project.
+This folder is the central record for Vercel-specific deployment settings, workflows, updates, and future features for the ITC Zepto project.
+
+Keep new Vercel-related documentation, deployment helpers, and configuration snapshots here. The live app configuration files remain in the app roots because Vercel must discover them there.
+
+## Included features
+
+- Vite production build configuration.
+- Single-page-app browser-refresh routing.
+- Local Vercel development with `vercel dev`.
+- Preview deployments with `vercel`.
+- Production deployments with `vercel --prod`.
+- GitHub-to-Vercel automatic deployment support.
+- Central deployment configuration snapshot in [`config/vercel.json`](./config/vercel.json).
+- Reusable deployment command in [`scripts/deploy-vercel.ps1`](./scripts/deploy-vercel.ps1).
 
 ## Current deployment app
 
@@ -36,9 +49,16 @@ Deploy manually to production with:
 vercel --prod
 ```
 
+Or run the shared deployment helper from the repository root:
+
+```powershell
+.\Vercel\scripts\deploy-vercel.ps1
+.\Vercel\scripts\deploy-vercel.ps1 -Production
+```
+
 ## Change log
 
-Record future Vercel-specific changes here before pushing them. Keep deployment configuration in the app root so Vercel can discover it.
+Record future Vercel-specific changes here before pushing them. Keep deployment configuration in the app root so Vercel can discover it. When changing the configuration, update [`config/vercel.json`](./config/vercel.json) and both app-root `vercel.json` files together.
 
 ### 2026-12-01
 
