@@ -44,3 +44,19 @@ The current graph was built code-only for the whole workspace, so it also includ
 ```powershell
 .\graphify\.venv\Scripts\graphify.exe label . --backend=openai
 ```
+
+### Automatic Git push
+
+The repository includes a Windows scheduled task that checks for changes every 10 minutes. When changes exist, it stages them, creates a timestamped commit, and pushes the current branch to `origin`.
+
+Install or update the task from the workspace root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-auto-push-task.ps1
+```
+
+Remove the task when needed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-auto-push-task.ps1 -Uninstall
+```
