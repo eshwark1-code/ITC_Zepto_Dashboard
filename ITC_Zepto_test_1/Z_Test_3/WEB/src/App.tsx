@@ -791,23 +791,23 @@ function CampaignFilters({
         );
       })}
       {showTypeFilter && (
-        <label className="filter-slicer">
-          <span className="filter-slicer-label">CT · Campaign type</span>
-          <select
-            className="filter-slicer-trigger"
-            value={selectedType}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              onTypeChange(value === "All" || types.includes(value as AdType) ? value as AdType | "All" : "All");
-            }}
-          >
-            <option value="All">All campaign types</option>
-            {types.map((adType) => (
-              <option key={adType} value={adType}>{typeNames[adType]}</option>
-            ))}
-          </select>
-        </label>
-      )}
+  <label className="filter-slicer">
+    <span className="filter-slicer-label">CT · Campaign type</span>
+    <select
+      className="filter-slicer-trigger"
+      value={selectedType}
+      onChange={(event) => {
+        const value = event.currentTarget.value;
+        onTypeChange(value === "All" || types.includes(value as AdType) ? value as AdType | "All" : "All");
+      }}
+    >
+      <option value="All">All campaign types</option>
+      {types.map((adType) => (
+        <option key={adType} value={adType}>{typeNames[adType]}</option>
+      ))}
+    </select>
+  </label>
+)}
       </div>
     </div>
   );
