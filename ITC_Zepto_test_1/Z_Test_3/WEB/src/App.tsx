@@ -791,27 +791,89 @@ function CampaignFilters({
         );
       })}
       {showTypeFilter && (
-  <label className="filter-slicer">
+  <div
+    className={cn("filter-slicer", openFilter === "Campaign type" && "is-open")}
+    onMouseEnter={() => setOpenFilter("Campaign type")}
+    onMouseLeave={(event) => {
+      const nextTarget = event.relatedTarget;
+      if (nextTarget instanceof Node && menuRef.current?.contains(nextTarget)) return;
+      if (pinnedFilter !== "Campaign type") setOpenFilter(null);
+    }}
+  >
     <span className="filter-slicer-label">CT · Campaign type</span>
-    <select
+
+    <button
+      ref={openFilter === "Campaign type" ? triggerRef : null}
+      type="button"
       className="filter-slicer-trigger"
-      value={selectedType}
-      onChange={(event) => {
-        const value = event.currentTarget.value;
-        onTypeChange(value === "All" || types.includes(value as AdType) ? value as AdType | "All" : "All");
+      aria-haspopup="true"
+      aria-expanded={openFilter === "Campaign type"}
+      onClick={() => {
+        if (pinnedFilter === "Campaign type") {
+          setPinnedFilter(null);
+          setOpenFilter(null);
+        } else {
+          setPinnedFilter("Campaign type");
+          setOpenFilter("Campaign type");
+        }
       }}
     >
-      <option value="All">All campaign types</option>
-      {types.map((adType) => (
-        <option key={adType} value={adType}>{typeNames[adType]}</option>
-      ))}
-    </select>
-  </label>
+      <span className="truncate">
+        {selectedType === "All" ? "All campaign types" : typeNames[selectedType]}
+      </span>
+      <span className="filter-slicer-chevron">
+        {openFilter === "Campaign type" ? "⌃" : "⌄"}
+      </span>
+    </button>
+
+    {openFilter === "Campaign type" && createPortal(
+      <div
+        ref={menuRef}
+        className="filter-slicer-menu"
+        role="listbox"
+        aria-label="Campaign type options"
+        style={menuPosition ?? { visibility: "hidden" }}
+        onMouseEnter={() => setOpenFilter("Campaign type")}
+        onMouseLeave={() => {
+          if (pinnedFilter !== "Campaign type") setOpenFilter(null);
+        }}
+      >
+        <div className="filter-slicer-options">
+          {[
+            { value: "All", label: "All campaign types" },
+            ...types.map((adType) => ({
+              value: adType,
+              label: typeNames[adType],
+            })),
+          ].map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              aria-selected={selectedType === option.value}
+              className="filter-slicer-option"
+              onClick={() => {
+                onTypeChange(option.value as AdType | "All");
+                setPinnedFilter(null);
+                setOpenFilter(null);
+              }}
+            >
+              <span className="filter-slicer-checkbox" aria-hidden="true">
+                {selectedType === option.value ? "✓" : ""}
+              </span>
+              <span className="truncate">{option.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>,
+      document.body,
+    )}
+  </div>
 )}
       </div>
     </div>
   );
-}
+} 
 
 const minimumWidgetHeights: Record<DashboardWidgetId, number> = {
   brands: 400,
