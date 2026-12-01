@@ -77,3 +77,5 @@ if ($changes) {
 ```
 
 This stages modified, deleted, and new files, creates a timestamped commit, and pushes the current branch to GitHub.
+
+Vercel-specific deployment settings, updates, and feature notes are maintained in [`Vercel/README.md`](./Vercel/README.md).
