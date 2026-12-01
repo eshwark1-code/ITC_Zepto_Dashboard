@@ -1513,22 +1513,25 @@ body:has(.task-clock-widget) .dashboard-shell {
   padding: 4px;
 }
 
+/* Campaign Type and custom slicer option buttons */
 .filter-slicer-option {
-  position: relative;
-  display: flex;
-  min-height: 34px;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 9px;
-  border-radius: 8px;
-  color: var(--text-primary);
-  font-size: 13px;
-  line-height: 1.35;
-  text-transform: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
+  outline: none;
 }
 
-.filter-slicer-option:hover,
+.filter-slicer-option:hover {
+  background: var(--surface-hover);
+}
+
+.filter-slicer-option[aria-selected="true"] {
+  background: var(--surface-hover);
+}
 .filter-slicer-option.is-selected {
   background: var(--surface-hover);
 }
