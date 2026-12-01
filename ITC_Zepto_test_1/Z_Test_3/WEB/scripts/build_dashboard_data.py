@@ -33,19 +33,27 @@ def normalize_dimension(values: pd.Series) -> pd.Series:
 
 
 def default_workbook_path(project_root: Path) -> Path:
-    return project_root.parent / "ITC_Zepto_test_1" / "Z_Test_3" / "Merged_PLA_PCA_SD.xlsx"
+    return z_test_root(project_root) / "Merged_PLA_PCA_SD.xlsx"
 
 
 def default_sd_workbook_path(project_root: Path) -> Path:
-    return project_root.parent / "ITC_Zepto_test_1" / "Merged_PLA_PCA_SD.xlsx"
+    return z_test_root(project_root).parent / "Merged_PLA_PCA_SD.xlsx"
 
 
 def default_keyword_product_workbook_path(project_root: Path) -> Path:
-    return project_root.parent / "ITC_Zepto_test_1" / "Z_Test_3" / "Merged_PK_SP_SB.xlsx"
+    return z_test_root(project_root) / "Merged_PK_SP_SB.xlsx"
 
 
 def default_campaign_links_path(project_root: Path) -> Path:
-    return project_root.parent / "ITC_Zepto_test_1" / "Z_Test_3" / "Campaign_Links.xlsx"
+    return z_test_root(project_root) / "Campaign_Links.xlsx"
+
+
+def z_test_root(project_root: Path) -> Path:
+    """Find the shared Z_Test_3 data folder from either app checkout."""
+    direct_root = project_root.parent
+    if (direct_root / "Merged_PLA_PCA_SD.xlsx").is_file():
+        return direct_root
+    return direct_root / "ITC_Zepto_test_1" / "Z_Test_3"
 
 
 def load_campaign_links(path: Path) -> dict[tuple[str, str], str]:
