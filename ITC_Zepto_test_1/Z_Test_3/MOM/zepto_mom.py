@@ -1,21 +1,22 @@
 r"""
-PRODUCT DOWNLOADER + MERGER + CAMPAIGN LINK BUILDER (MONTH ON MONTH)
+PRODUCT / KEYWORD DOWNLOADER + MERGER (MONTH ON MONTH)
 --------------------------------------------------------------------------------
 One run does the full month:
 
 1. Scans C_Data for brand / ad-type combinations (SP, SB).
-2. Asks for brand (or All), ad type (SP, SB, or All) and year + month.
-3. Downloads the Product report for every day of that month (1st to month end,
+2. Asks for brand (or All), ad type (SP, SB, or All), data type
+   (Product, Keyword, or Both), and year + month.
+3. Downloads the selected report(s) for every day of that month (1st to month end,
    capped at today), skipping days already saved in OUTPUT_ROOT.
-4. Merges that month's Product files into Merged_PK_SP_SB.xlsx (in MOM folder),
-   adding Month, Date, and Category / City / BCG from LookUp_ITC_Zepto.xlsx.
-5. Writes Campaign_Links.xlsx with one Zepto edit link per unique campaign.
+4. Merges the selected month's files into Merged_PK_SP_SB.xlsx (in MOM folder),
+   adding Month, Date, and Category / City / BCG from the lookup file.
 
 Command line (all optional):
-    python script.py 2026-11 S SP        -> Savlon, Sponsored Products, Nov 2026
-    python script.py 2026-11 ALL SB      -> All brands, Sponsored Brands, Nov 2026
-    python script.py 2026-11 --merge-only -> skip downloads, only merge + links
-    python script.py --clear-session     -> delete saved login
+    python zepto_mom.py 2026-11 S SP PRODUCT    -> Savlon, SP, Product, Nov 2026
+    python zepto_mom.py 2026-11 ALL SB KEYWORD  -> All brands, SB, Keyword, Nov 2026
+    python zepto_mom.py 2026-11 ALL ALL BOTH    -> everything
+    python zepto_mom.py 2026-11 --merge-only    -> skip downloads, only merge
+    python zepto_mom.py --clear-session         -> delete saved login
 
 Session: stored in SESSION_DIR (outside OneDrive). Expires after SESSION_MAX_AGE,
 or when clear_session() is called.
@@ -56,15 +57,12 @@ KILL_STALE_CHROME = False          # never close a browser the user may be using
 # ==============================================================================
 # PATHS
 # ==============================================================================
-ENGAGE_ROOT = Path(__file__).resolve().parent
-CAMPAIGN_ROOT = ENGAGE_ROOT / "C_Data"
+CAMPAIGN_ROOT = Path(r"C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\Z_Test_3\C_Data")
 
 MOM_DIR = Path(r"C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\Z_Test_3\MOM")
 OUTPUT_ROOT = MOM_DIR / "Product and KW data"     # daily downloads land here
-LOOKUP_FILE = MOM_DIR / "LookUp_ITC_Zepto.xlsx"
+LOOKUP_FILE = Path(r"C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\LookUp_ITC_Zepto.xlsx")
 MERGED_FILE = MOM_DIR / "Merged_PK_SP_SB.xlsx"
-LINKS_FILE = MOM_DIR / "Campaign_Links.xlsx"
-LINKS_SHEET = "Campaign Links"
 DEBUG_DIR = OUTPUT_ROOT / "debug"
 
 HEADLESS = True
@@ -87,7 +85,7 @@ OTP_SCAN_LIMIT = 200
 OTP_CODE_RE = re.compile(r"otp\s+code\s+is\s*[:\-]?\s*(\d{4,8})", re.I)
 
 # ==============================================================================
-# BRANDS & TABLES
+# BRANDS, CATEGORIES & REPORT TYPES
 # ==============================================================================
 BRANDS = {
     "S": {"name": "Savlon",     "brand_id": "744f7f04-d82b-43a3-9fed-dc3c01fa6a06"},
@@ -100,7 +98,12 @@ BRANDS = {
 BRAND_NAMES = [b["name"] for b in BRANDS.values()]
 
 CATEGORIES = {"SP": "sponsored_products", "SB": "sponsored_brands"}
-TABLES = {"Product": "Product Performance"}   # Keyword removed for now
+
+# Report types the user can choose from. Key = data type shown in the menu.
+TABLES = {
+    "Product": "Product Performance",
+    "Keyword": "Keyword Performance",
+}
 
 # ==============================================================================
 # DOWNLOAD SETTINGS
@@ -124,6 +127,13 @@ SHEETS_FOLDERS = {
     "Dump SB Product": [f"{b}_SB_Product" for b in "SVEFND"],
     "Dump SB Keyword": [f"{b}_SB_Keyword" for b in "SVEFND"],
 }
+# Which merged sheets belong to each data type.
+SHEET_DATA_TYPE = {
+    "Dump SP Product": "Product",
+    "Dump SB Product": "Product",
+    "Dump SP Keyword": "Keyword",
+    "Dump SB Keyword": "Keyword",
+}
 CAMPAIGN_ALIASES = ("Campaign_name", "CampaignName", "Campaign name", "Campaign")
 BRAND_COL = "BrandName"
 LOOKUP_KEY = "Campaign"
@@ -135,10 +145,6 @@ LOOKUP_COLUMN_ALIASES = {
     "BCG": ("BCG",),
 }
 UNMAPPED = "Unmapped"
-
-BASE_URL = "https://brands.zepto.co.in/ads/campaign-management/edit/{cid}"
-DEFAULT_SUBTYPE = "AUCTION_UP_SELL"
-SHEET_AD_TYPE = {"SP": "PLA", "SB": "PCA"}
 
 
 # ==============================================================================
@@ -308,7 +314,7 @@ def month_bounds(year: int, month: int):
 
 
 # ==============================================================================
-# BRAND & AD TYPE SELECTION
+# BRAND, AD TYPE & DATA TYPE SELECTION
 # ==============================================================================
 def _ask_choice(title, options: dict, allow_all=True):
     print(f"\n{title}")
@@ -332,7 +338,8 @@ def _ask_choice(title, options: dict, allow_all=True):
 
 
 def get_brand_and_category_selection(available_brand_cats):
-    """Command line: python script.py 2026-11 S SP  (brand letter or ALL, SP/SB or ALL)."""
+    """Command line: python zepto_mom.py 2026-11 S SP PRODUCT
+    (brand letter or ALL, SP/SB or ALL, PRODUCT/KEYWORD/BOTH)."""
     available_brands = sorted({b for b, _ in available_brand_cats})
     available_cats = sorted({c for _, c in available_brand_cats})
 
@@ -354,6 +361,30 @@ def get_brand_and_category_selection(available_brand_cats):
     cats_sel = _ask_choice("Select ad type:", cat_options, allow_all=True)
 
     return brands_sel, cats_sel
+
+
+def get_data_type_selection():
+    """Product, Keyword, or Both. Command line 4th argument: PRODUCT / KEYWORD / BOTH."""
+    if len(ARGS) > 3:
+        arg = ARGS[3].upper()
+        if arg in ("PRODUCT", "KEYWORD", "BOTH"):
+            log(f"Data type from command line: {arg}")
+            return ["Product", "Keyword"] if arg == "BOTH" else [arg.title()]
+        log(f"[warn] Invalid data type argument '{ARGS[3]}', asking instead.")
+
+    print("\nSelect data type:")
+    print("  1. Product")
+    print("  2. Keyword")
+    print("  3. Both")
+    while True:
+        raw = input("Enter number: ").strip()
+        if raw == "1":
+            return ["Product"]
+        if raw == "2":
+            return ["Keyword"]
+        if raw == "3":
+            return ["Product", "Keyword"]
+        print("  Please enter 1, 2 or 3.")
 
 
 # ==============================================================================
@@ -766,41 +797,41 @@ def existing_dates(folder: Path):
     return out
 
 
-def build_tasks(brand_cats, days):
+def build_tasks(brand_cats, days, data_types):
     tasks = []
-    table_key = "Product"
-    table_text = TABLES[table_key]
 
     for brand_letter, cat in brand_cats:
-        fname = folder_name(brand_letter, cat, table_key)
-        folder = OUTPUT_ROOT / fname
-        present = existing_dates(folder)
+        for table_key in data_types:
+            fname = folder_name(brand_letter, cat, table_key)
+            folder = OUTPUT_ROOT / fname
+            present = existing_dates(folder)
 
-        for day in days:
-            if day in present:
-                continue
-            tasks.append({
-                "brand_letter": brand_letter,
-                "brand": BRANDS[brand_letter]["name"],
-                "brand_id": BRANDS[brand_letter]["brand_id"],
-                "cat": cat,
-                "slug": CATEGORIES[cat],
-                "table_text": table_text,
-                "date": day,
-                "folder": folder,
-                "folder_name": fname,
-                "prefix": f"{brand_letter}_{cat}_{table_key}_{day.isoformat()}",
-                "label": f"{BRANDS[brand_letter]['name']} {cat} {table_key} {day.isoformat()}",
-            })
+            for day in days:
+                if day in present:
+                    continue
+                tasks.append({
+                    "brand_letter": brand_letter,
+                    "brand": BRANDS[brand_letter]["name"],
+                    "brand_id": BRANDS[brand_letter]["brand_id"],
+                    "cat": cat,
+                    "slug": CATEGORIES[cat],
+                    "table_key": table_key,
+                    "table_text": TABLES[table_key],
+                    "date": day,
+                    "folder": folder,
+                    "folder_name": fname,
+                    "prefix": f"{brand_letter}_{cat}_{table_key}_{day.isoformat()}",
+                    "label": f"{BRANDS[brand_letter]['name']} {cat} {table_key} {day.isoformat()}",
+                })
 
-    tasks.sort(key=lambda t: (t["brand_letter"], t["cat"], t["date"]))
+    tasks.sort(key=lambda t: (t["brand_letter"], t["cat"], t["table_key"], t["date"]))
     return tasks
 
 
 # ==============================================================================
-# STEP 1: DOWNLOAD PRODUCT REPORTS FOR THE SELECTED MONTH
+# STEP 1: DOWNLOAD REPORTS FOR THE SELECTED MONTH
 # ==============================================================================
-def run_downloads(year: int, month: int):
+def run_downloads(year: int, month: int, data_types):
     brand_cats_all = scan_brand_categories()
     if not brand_cats_all:
         log("No campaign files found in C_Data. Skipping downloads.")
@@ -815,6 +846,7 @@ def run_downloads(year: int, month: int):
         log("No matching brand/ad type combination in C_Data. Skipping downloads.")
         return
     log("Selected: " + ", ".join(f"{BRANDS[b]['name']} {c}" for b, c in brand_cats))
+    log("Data type: " + ", ".join(data_types))
 
     start, end = month_bounds(year, month)
     today = date.today()
@@ -827,11 +859,11 @@ def run_downloads(year: int, month: int):
     log(f"Selected period: {start.isoformat()} to {last_day.isoformat()} "
         f"({len(days)} day(s), month end {end.isoformat()}).")
 
-    tasks = build_tasks(brand_cats, days)
+    tasks = build_tasks(brand_cats, days, data_types)
     if not tasks:
         log("Everything for this selection is already downloaded. Skipping login.")
         return
-    log(f"Pre-flight complete: {len(tasks)} Product item(s) queued.")
+    log(f"Pre-flight complete: {len(tasks)} item(s) queued.")
 
     if not LOGIN_PASSWORD:
         raise RuntimeError("ZEPTO_KW_P_PASSWORD is not set. Run: setx ZEPTO_KW_P_PASSWORD \"...\" "
@@ -915,7 +947,7 @@ def run_downloads(year: int, month: int):
 
 
 # ==============================================================================
-# STEP 2: MERGE THIS MONTH'S PRODUCT FILES -> Merged_PK_SP_SB.xlsx
+# STEP 2: MERGE THE SELECTED MONTH'S FILES -> Merged_PK_SP_SB.xlsx
 # ==============================================================================
 def build_lookup():
     if not LOOKUP_FILE.exists():
@@ -1028,25 +1060,31 @@ def _write_workbook(final, path):
                     ws.cell(row=row, column=col).number_format = "DD-MM-YYYY"
 
 
-def step_merge(year, month):
+def step_merge(year, month, data_types):
     log("\n" + "=" * 60)
-    log(f"MERGE: {year}-{month:02d}")
+    log(f"MERGE: {year}-{month:02d}  |  data: {', '.join(data_types)}")
     log(f"Source : {OUTPUT_ROOT}")
     log(f"Output : {MERGED_FILE}")
     if not OUTPUT_ROOT.exists():
         raise SystemExit(f"Source folder not found: {OUTPUT_ROOT}")
 
     maps = build_lookup()
+    selected_sheets = [s for s in SHEETS_FOLDERS if SHEET_DATA_TYPE[s] in data_types]
+
     new_sheets = {}
-    for sheet_name, folders in SHEETS_FOLDERS.items():
+    for sheet_name in selected_sheets:
         log(f"\nSheet: {sheet_name}")
-        new_sheets[sheet_name] = build_sheet(folders, maps, year, month)
+        new_sheets[sheet_name] = build_sheet(SHEETS_FOLDERS[sheet_name], maps, year, month)
 
     existing = _existing_other_sheets()
     final = {}
     for sheet in SHEETS_FOLDERS:
-        combined = merge_brands(sheet, new_sheets[sheet], existing)
-        final[sheet] = combined if not combined.empty else pd.DataFrame({"Campaign_name": []})
+        if sheet in new_sheets:
+            combined = merge_brands(sheet, new_sheets[sheet], existing)
+            final[sheet] = combined if not combined.empty else pd.DataFrame({"Campaign_name": []})
+        elif sheet in existing:
+            # Data type not selected this run: keep the existing sheet untouched.
+            final[sheet] = existing[sheet]
     for sheet, df in existing.items():
         if sheet not in final:
             final[sheet] = df
@@ -1063,89 +1101,6 @@ def step_merge(year, month):
 
 
 # ==============================================================================
-# STEP 3: BUILD CAMPAIGN LINKS
-# ==============================================================================
-LINK_COLS = {
-    "campaign_id": "Campaign_id",
-    "campaign_name": "Campaign_name",
-    "brand_id": "BrandID",
-    "brand_name": "BrandName",
-}
-
-
-def ad_type_from_sheet(sheet: str):
-    for part in sheet.upper().split():
-        if part in SHEET_AD_TYPE:
-            return SHEET_AD_TYPE[part]
-    return None
-
-
-def collect_campaigns(source: Path):
-    sheets = pd.read_excel(source, sheet_name=None)
-    rows = []
-    for sheet, df in sheets.items():
-        if not sheet.lower().startswith("dump"):
-            continue
-        ad_type = ad_type_from_sheet(sheet)
-        if ad_type is None:
-            continue
-        c_id = _find_col(df, (LINK_COLS["campaign_id"],))
-        c_name = _find_col(df, (LINK_COLS["campaign_name"],))
-        b_id = _find_col(df, (LINK_COLS["brand_id"],))
-        b_name = _find_col(df, (LINK_COLS["brand_name"],))
-        if c_id is None:
-            log(f"  [skip] {sheet}: no Campaign_id column")
-            continue
-        used = 0
-        for _, r in df.dropna(subset=[c_id]).iterrows():
-            cid = str(r[c_id]).split(".")[0].strip()
-            if not cid.isdigit():
-                continue
-            rows.append({
-                "Campaign_id": cid,
-                "Campaign_name": r[c_name] if c_name else "",
-                "BrandName": r[b_name] if b_name else "",
-                "BrandID": str(r[b_id]).strip() if b_id else "",
-                "Ad Type": ad_type,
-            })
-            used += 1
-        log(f"  {sheet}: {used} row(s) read")
-    return rows
-
-
-def build_links(rows):
-    if not rows:
-        return pd.DataFrame()
-    df = pd.DataFrame(rows).drop_duplicates(subset=["Campaign_id", "Ad Type"]).copy()
-    df["CampaignSubType"] = DEFAULT_SUBTYPE
-    df["Edit URL"] = [
-        f"{BASE_URL.format(cid=cid)}?campaignSubType={st}&campaignType={at}&selectedBrand={bid}"
-        for cid, st, at, bid in zip(df["Campaign_id"], df["CampaignSubType"],
-                                    df["Ad Type"], df["BrandID"])
-    ]
-    cols = ["Campaign_id", "Campaign_name", "BrandName", "BrandID",
-            "Ad Type", "CampaignSubType", "Edit URL"]
-    return df[cols].sort_values(["BrandName", "Ad Type", "Campaign_id"]).reset_index(drop=True)
-
-
-def step_links(source: Path):
-    log("\n" + "=" * 60)
-    log("CAMPAIGN LINKS")
-    rows = collect_campaigns(source)
-    out = build_links(rows)
-    if out.empty:
-        log("No campaigns found.")
-        return
-    with pd.ExcelWriter(LINKS_FILE, engine="openpyxl") as writer:
-        out.to_excel(writer, sheet_name=LINKS_SHEET, index=False)
-        ws = writer.book[LINKS_SHEET]
-        ws.column_dimensions["B"].width = 60
-        ws.column_dimensions["G"].width = 120
-        ws.freeze_panes = "A2"
-    log(f"Wrote {len(out)} unique campaign(s) to {LINKS_FILE.name}")
-
-
-# ==============================================================================
 # MAIN
 # ==============================================================================
 def main():
@@ -1153,24 +1108,31 @@ def main():
         clear_session()
         return
 
+    if OUTPUT_ROOT.exists() and not OUTPUT_ROOT.is_dir():
+        raise SystemExit(
+            f"'{OUTPUT_ROOT.name}' exists as a file, not a folder.\n"
+            f"Rename or move that file, then run the script again."
+        )
+
     year, month = get_month_selection()
+    data_types = get_data_type_selection()
     MOM_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
 
     log(f"Login email     : {LOGIN_EMAIL}")
     log(f"Campaign source : {CAMPAIGN_ROOT}")
+    log(f"Lookup file     : {LOOKUP_FILE}")
     log(f"Output folder   : {MOM_DIR}")
+    log(f"Data type       : {', '.join(data_types)}")
 
     if "--merge-only" not in FLAGS:
-        run_downloads(year, month)
+        run_downloads(year, month, data_types)
     else:
         log("--merge-only: skipping downloads.")
 
-    written = step_merge(year, month)
-    step_links(written)
+    step_merge(year, month, data_types)
     log("\nAll done.")
 
 
 if __name__ == "__main__":
     main()
-    
