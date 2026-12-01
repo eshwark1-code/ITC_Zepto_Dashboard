@@ -1,21 +1,25 @@
 r"""
-PRODUCT / KEYWORD DOWNLOADER + MERGER (MONTH ON MONTH)
+PRODUCT / KEYWORD DOWNLOADER + MERGER (MONTH ON MONTH, START MONTH -> CURRENT MONTH)
 --------------------------------------------------------------------------------
-One run does the full month:
-
 1. Scans C_Data for brand / ad-type combinations (SP, SB).
 2. Asks for brand (or All), ad type (SP, SB, or All), data type
-   (Product, Keyword, or Both), and year + month.
-3. Downloads the selected report(s) for every day of that month (1st to month end,
-   capped at today), skipping days already saved in OUTPUT_ROOT.
-4. Merges the selected month's files into Merged_PK_SP_SB.xlsx (in MOM folder),
-   adding Month, Date, and Category / City / BCG from the lookup file.
+   (Product, Keyword, or Both), and the START year + month.
+3. Downloads one report per month, from the START month up to the CURRENT month.
+   Each report sets the Zepto date range to the 1st of that month through the
+   month end (the current month stops at today).
+4. Refresh logic (month version of REFRESH_DAYS):
+     - Months inside the REFRESH_MONTHS window (counting back from today) are
+       deleted and downloaded again every run.
+     - Older months are skipped if their file already covers the full month.
+5. Merges all months from the start month to the current month into
+   Merged_PK_SP_SB.xlsx (in MOM folder), adding Month, Start Date, End Date and
+   Category / City / BCG from the lookup file.
 
 Command line (all optional):
-    python zepto_mom.py 2026-11 S SP PRODUCT    -> Savlon, SP, Product, Nov 2026
-    python zepto_mom.py 2026-11 ALL SB KEYWORD  -> All brands, SB, Keyword, Nov 2026
-    python zepto_mom.py 2026-11 ALL ALL BOTH    -> everything
-    python zepto_mom.py 2026-11 --merge-only    -> skip downloads, only merge
+    python zepto_mom.py 2026-04 S SP PRODUCT    -> Savlon, SP, Product, Apr 2026 -> today
+    python zepto_mom.py 2026-04 ALL SB KEYWORD  -> All brands, SB, Keyword, Apr 2026 -> today
+    python zepto_mom.py 2026-04 ALL ALL BOTH    -> everything
+    python zepto_mom.py 2026-04 --merge-only    -> skip downloads, only merge
     python zepto_mom.py --clear-session         -> delete saved login
 
 Session: stored in SESSION_DIR (outside OneDrive). Expires after SESSION_MAX_AGE,
@@ -60,13 +64,21 @@ KILL_STALE_CHROME = False          # never close a browser the user may be using
 CAMPAIGN_ROOT = Path(r"C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\Z_Test_3\C_Data")
 
 MOM_DIR = Path(r"C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\Z_Test_3\MOM")
-OUTPUT_ROOT = MOM_DIR / "Product and KW data"     # daily downloads land here
+OUTPUT_ROOT = MOM_DIR / "Product and KW data"     # monthly downloads land here
 LOOKUP_FILE = Path(r"C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\LookUp_ITC_Zepto.xlsx")
 MERGED_FILE = MOM_DIR / "Merged_PK_SP_SB.xlsx"
 DEBUG_DIR = OUTPUT_ROOT / "debug"
 
 HEADLESS = True
 ZEPTO_LOGIN_URL = "https://brands.zepto.co.in/login"
+
+# ==============================================================================
+# REFRESH (month version of REFRESH_DAYS)
+# 0 = never refresh a month that already has a complete file
+# 1 = refresh only the current month on every run (default)
+# 2 = refresh the current month and the month before it, and so on
+# ==============================================================================
+REFRESH_MONTHS = 1
 
 # ==============================================================================
 # OUTLOOK OTP SETTINGS
@@ -99,7 +111,6 @@ BRAND_NAMES = [b["name"] for b in BRANDS.values()]
 
 CATEGORIES = {"SP": "sponsored_products", "SB": "sponsored_brands"}
 
-# Report types the user can choose from. Key = data type shown in the menu.
 TABLES = {
     "Product": "Product Performance",
     "Keyword": "Keyword Performance",
@@ -116,7 +127,7 @@ FAIL_BACKOFF_SECS = 10
 IST_OFFSET = timedelta(hours=5, minutes=30)
 
 CAMPAIGN_NAME_RE = re.compile(r"^([A-Z])_(SP|SB)_Campaign_(\d{4}-\d{2}-\d{2})", re.I)
-DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
+RANGE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})_to_(\d{4}-\d{2}-\d{2})")
 
 # ==============================================================================
 # MERGE SETTINGS
@@ -127,7 +138,6 @@ SHEETS_FOLDERS = {
     "Dump SB Product": [f"{b}_SB_Product" for b in "SVEFND"],
     "Dump SB Keyword": [f"{b}_SB_Keyword" for b in "SVEFND"],
 }
-# Which merged sheets belong to each data type.
 SHEET_DATA_TYPE = {
     "Dump SP Product": "Product",
     "Dump SB Product": "Product",
@@ -247,7 +257,8 @@ def session_time_left():
 def ensure_logged_in(page):
     """Reuse the saved session if it is fresh and Zepto still accepts it."""
     if session_meta_is_fresh():
-        page.goto(build_analytics_url(BRANDS["S"]["brand_id"], CATEGORIES["SP"], date.today()),
+        today = date.today()
+        page.goto(build_analytics_url(BRANDS["S"]["brand_id"], CATEGORIES["SP"], today, today),
                   wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(3000)
         logged_out = ("/login" in page.url or
@@ -272,7 +283,7 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 
 
 # ==============================================================================
-# MONTH SELECTION
+# START MONTH SELECTION
 # ==============================================================================
 def _parse_year_month(text: str):
     m = re.match(r"^(\d{4})-(\d{1,2})$", text.strip())
@@ -285,17 +296,17 @@ def _parse_year_month(text: str):
 
 
 def get_month_selection():
-    """Year and month come from the first argument (e.g. 2026-11) or from prompts."""
+    """START year and month: first argument (e.g. 2026-04) or prompts."""
     if ARGS:
         parsed = _parse_year_month(ARGS[0])
         if parsed:
-            log(f"Month from command line: {parsed[0]}-{parsed[1]:02d}")
+            log(f"Start month from command line: {parsed[0]}-{parsed[1]:02d}")
             return parsed
         log(f"[warn] Invalid month argument '{ARGS[0]}', asking instead.")
 
     while True:
-        y = input("\nEnter year (for example 2026): ").strip()
-        m = input("Enter month number 1-12 (for example 11 for November): ").strip()
+        y = input("\nEnter START year (for example 2026): ").strip()
+        m = input("Enter START month number 1-12 (for example 4 for April): ").strip()
         try:
             year, month = int(y), int(m)
         except ValueError:
@@ -306,11 +317,33 @@ def get_month_selection():
         print("  Year must be 2000-2100 and month must be 1-12. Try again.")
 
 
-def month_bounds(year: int, month: int):
-    start = date(year, month, 1)
-    next_month_start = date(year + (month == 12), (month % 12) + 1, 1)
-    end = next_month_start - timedelta(days=1)
-    return start, end
+def first_of_month(year: int, month: int) -> date:
+    return date(year, month, 1)
+
+
+def month_end(d: date) -> date:
+    nxt = date(d.year + (d.month == 12), (d.month % 12) + 1, 1)
+    return nxt - timedelta(days=1)
+
+
+def months_back(d: date, n: int) -> date:
+    """First day of the month that is n months before d's month."""
+    y, m = d.year, d.month - n
+    while m < 1:
+        m += 12
+        y -= 1
+    return date(y, m, 1)
+
+
+def month_list(start: date, today: date):
+    """First day of every month from `start` up to the current month."""
+    out = []
+    cur = date(start.year, start.month, 1)
+    last = date(today.year, today.month, 1)
+    while cur <= last:
+        out.append(cur)
+        cur = date(cur.year + (cur.month == 12), (cur.month % 12) + 1, 1)
+    return out
 
 
 # ==============================================================================
@@ -338,7 +371,7 @@ def _ask_choice(title, options: dict, allow_all=True):
 
 
 def get_brand_and_category_selection(available_brand_cats):
-    """Command line: python zepto_mom.py 2026-11 S SP PRODUCT
+    """Command line: python zepto_mom.py 2026-04 S SP PRODUCT
     (brand letter or ALL, SP/SB or ALL, PRODUCT/KEYWORD/BOTH)."""
     available_brands = sorted({b for b, _ in available_brand_cats})
     available_cats = sorted({c for _, c in available_brand_cats})
@@ -530,9 +563,10 @@ class ReportFailed(Exception): pass
 class NoData(Exception): pass
 
 
-def _ist_day_bounds_utc(d: date):
-    start_ist = datetime(d.year, d.month, d.day)
-    end_ist = start_ist + timedelta(days=1) - timedelta(milliseconds=1)
+def _range_bounds_utc(start: date, end: date):
+    """IST start-of-day of `start` to IST end-of-day of `end`, returned in UTC."""
+    start_ist = datetime(start.year, start.month, start.day)
+    end_ist = datetime(end.year, end.month, end.day) + timedelta(days=1) - timedelta(milliseconds=1)
     return start_ist - IST_OFFSET, end_ist - IST_OFFSET
 
 
@@ -540,8 +574,9 @@ def _iso_ms(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%S.") + f"{dt.microsecond // 1000:03d}Z"
 
 
-def build_analytics_url(brand_id: str, slug: str, d: date) -> str:
-    start_utc, end_utc = _ist_day_bounds_utc(d)
+def build_analytics_url(brand_id: str, slug: str, start: date, end: date) -> str:
+    """Analytics page with the date range set to start..end (inclusive)."""
+    start_utc, end_utc = _range_bounds_utc(start, end)
     sp = urllib.parse.quote(_iso_ms(start_utc), safe="")
     ep = urllib.parse.quote(_iso_ms(end_utc), safe="")
     return (f"https://brands.zepto.co.in/ads/analytics"
@@ -578,27 +613,44 @@ def _spend_is_zero(page) -> bool:
         return False
 
 
-def request_table_report(page, table_text, tag):
-    tab_sels = [f"button:has-text('{table_text}')", f"text={table_text}",
-                f"xpath=//*[normalize-space(text())='{table_text}']"]
-
-    tab = None
-    deadline = time.time() + 45
+def _find_tab(page, table_text, timeout_ms=60000):
+    """Find a report tab by label, ignoring case and extra spaces."""
+    words = table_text.split()
+    pattern = re.compile(r"\s*".join(re.escape(w) for w in words), re.I)
+    candidates = [
+        lambda: page.get_by_role("tab", name=pattern),
+        lambda: page.get_by_role("button", name=pattern),
+        lambda: page.get_by_text(pattern),
+    ]
+    deadline = time.time() + timeout_ms / 1000
     while time.time() < deadline:
-        for sel in tab_sels:
-            loc = page.locator(sel)
+        for make in candidates:
             try:
+                loc = make()
                 if loc.count() > 0 and loc.first.is_visible():
-                    tab = loc.first
-                    break
+                    return loc.first
             except Exception:
-                pass
-        if tab is not None:
-            break
+                continue
         page.wait_for_timeout(1000)
+    return None
+
+
+def request_table_report(page, table_text, tag):
+    try:
+        page.wait_for_load_state("networkidle", timeout=20_000)
+    except PWTimeout:
+        pass
+    page.wait_for_timeout(2000)
+
+    tab = _find_tab(page, table_text, timeout_ms=45_000)
+    if tab is None:
+        page.reload(wait_until="domcontentloaded", timeout=60_000)
+        page.wait_for_timeout(5000)
+        tab = _find_tab(page, table_text, timeout_ms=45_000)
     if tab is None:
         dump_dom(page, f"{tag}_tab_dom")
         raise RuntimeError(f"'{table_text}' tab not found (DOM saved to debug/)")
+
     tab.click(timeout=8000)
     page.wait_for_timeout(2500)
 
@@ -609,7 +661,7 @@ def request_table_report(page, table_text, tag):
 
     page.wait_for_timeout(3000)
     if _spend_is_zero(page):
-        raise NoData(f"{table_text} empty for this day (spend = 0)")
+        raise NoData(f"{table_text} empty for this period (spend = 0)")
 
     click_first(
         page,
@@ -760,7 +812,7 @@ def do_login(page):
 
 
 # ==============================================================================
-# C_DATA SCAN & TASK PLANNING
+# C_DATA SCAN & TASK PLANNING (one report per month, with month refresh)
 # ==============================================================================
 def scan_brand_categories():
     combos = set()
@@ -786,29 +838,71 @@ def folder_name(brand_letter, cat, table_key):
     return f"{brand_letter}_{cat}_{table_key}"
 
 
-def existing_dates(folder: Path):
-    out = set()
+def file_range(fname: str):
+    """(start, end) from a name like ..._2026-04-01_to_2026-04-30_....xlsx, or (None, None)."""
+    m = RANGE_RE.search(fname)
+    if not m:
+        return None, None
+    return (datetime.strptime(m.group(1), "%Y-%m-%d").date(),
+            datetime.strptime(m.group(2), "%Y-%m-%d").date())
+
+
+def existing_files_for_start(folder: Path, start: date):
+    """All saved files in `folder` whose range starts on `start`."""
+    out = []
     if folder.exists():
         for f in folder.glob("*.xlsx"):
-            if not f.name.startswith("~$"):
-                m = DATE_RE.search(f.name)
-                if m:
-                    out.add(date.fromisoformat(m.group(1)))
+            if f.name.startswith("~$"):
+                continue
+            f_start, _ = file_range(f.name)
+            if f_start == start:
+                out.append(f)
     return out
 
 
-def build_tasks(brand_cats, days, data_types):
-    tasks = []
+def delete_month_files(folder: Path, start: date):
+    """Delete saved files for this month so they can be downloaded again."""
+    files = existing_files_for_start(folder, start)
+    for f in files:
+        f.unlink()
+    if files:
+        log(f"  [Refresh] {folder.name}: deleted {len(files)} old file(s) for {start:%B %Y}.")
 
+
+def is_refresh_month(month_start: date, today: date) -> bool:
+    """True if this month falls inside the REFRESH_MONTHS window (counting back from today)."""
+    if REFRESH_MONTHS <= 0:
+        return False
+    cutoff = months_back(today, REFRESH_MONTHS - 1)
+    return month_start >= cutoff
+
+
+def build_tasks(brand_cats, data_types, months, today: date):
+    """One task per brand / ad type / data type / month.
+
+    For every month from the start month to the current month:
+      - range = 1st of the month to the month end (current month: to today)
+      - months in the refresh window are deleted and downloaded again
+      - older months are skipped only if their file already covers the full range
+        (a file saved while the month was still running is downloaded again)
+    """
+    tasks = []
     for brand_letter, cat in brand_cats:
         for table_key in data_types:
             fname = folder_name(brand_letter, cat, table_key)
             folder = OUTPUT_ROOT / fname
-            present = existing_dates(folder)
 
-            for day in days:
-                if day in present:
-                    continue
+            for m_start in months:
+                m_end = min(month_end(m_start), today)
+                refresh = is_refresh_month(m_start, today)
+                already = existing_files_for_start(folder, m_start)
+                complete = any(file_range(f.name)[1] == m_end for f in already)
+
+                if complete and not refresh:
+                    continue                    # finished month, already downloaded
+                if already:
+                    delete_month_files(folder, m_start)
+
                 tasks.append({
                     "brand_letter": brand_letter,
                     "brand": BRANDS[brand_letter]["name"],
@@ -817,19 +911,20 @@ def build_tasks(brand_cats, days, data_types):
                     "slug": CATEGORIES[cat],
                     "table_key": table_key,
                     "table_text": TABLES[table_key],
-                    "date": day,
+                    "start": m_start,
+                    "end": m_end,
                     "folder": folder,
                     "folder_name": fname,
-                    "prefix": f"{brand_letter}_{cat}_{table_key}_{day.isoformat()}",
-                    "label": f"{BRANDS[brand_letter]['name']} {cat} {table_key} {day.isoformat()}",
+                    "prefix": f"{brand_letter}_{cat}_{table_key}_{m_start.isoformat()}_to_{m_end.isoformat()}",
+                    "label": f"{BRANDS[brand_letter]['name']} {cat} {table_key} {m_start:%B %Y}",
                 })
 
-    tasks.sort(key=lambda t: (t["brand_letter"], t["cat"], t["table_key"], t["date"]))
+    tasks.sort(key=lambda t: (t["brand_letter"], t["cat"], t["table_key"], t["start"]))
     return tasks
 
 
 # ==============================================================================
-# STEP 1: DOWNLOAD REPORTS FOR THE SELECTED MONTH
+# STEP 1: DOWNLOAD MONTHLY REPORTS (START MONTH -> CURRENT MONTH)
 # ==============================================================================
 def run_downloads(year: int, month: int, data_types):
     brand_cats_all = scan_brand_categories()
@@ -848,22 +943,23 @@ def run_downloads(year: int, month: int, data_types):
     log("Selected: " + ", ".join(f"{BRANDS[b]['name']} {c}" for b, c in brand_cats))
     log("Data type: " + ", ".join(data_types))
 
-    start, end = month_bounds(year, month)
     today = date.today()
+    start = first_of_month(year, month)
     if start > today:
         log(f"{start:%B %Y} has not started yet. Nothing to download.")
         return
 
-    last_day = min(end, today)
-    days = [start + timedelta(days=i) for i in range((last_day - start).days + 1)]
-    log(f"Selected period: {start.isoformat()} to {last_day.isoformat()} "
-        f"({len(days)} day(s), month end {end.isoformat()}).")
+    months = month_list(start, today)
+    log(f"Start month: {start:%B %Y}  ->  current month: {today:%B %Y}  ({len(months)} month(s))")
+    log("Months: " + ", ".join(f"{m:%b %Y}" for m in months))
+    log(f"Refresh window: last {REFRESH_MONTHS} month(s)"
+        if REFRESH_MONTHS > 0 else "Refresh window: off (complete months are skipped)")
 
-    tasks = build_tasks(brand_cats, days, data_types)
+    tasks = build_tasks(brand_cats, data_types, months, today)
     if not tasks:
-        log("Everything for this selection is already downloaded. Skipping login.")
+        log("Everything is already downloaded and nothing is in the refresh window. Skipping login.")
         return
-    log(f"Pre-flight complete: {len(tasks)} item(s) queued.")
+    log(f"Pre-flight complete: {len(tasks)} monthly report(s) queued.")
 
     if not LOGIN_PASSWORD:
         raise RuntimeError("ZEPTO_KW_P_PASSWORD is not set. Run: setx ZEPTO_KW_P_PASSWORD \"...\" "
@@ -891,10 +987,11 @@ def run_downloads(year: int, month: int, data_types):
                 current_brand = task["brand"]
                 log(f"\n--- Processing brand: {current_brand.upper()} ---")
 
-            log(f"Fetching {task['label']}")
+            log(f"Fetching {task['label']}  ({task['start'].isoformat()} to {task['end'].isoformat()})")
             for attempt in range(1, MAX_ATTEMPTS + 1):
                 try:
-                    page.goto(build_analytics_url(task["brand_id"], task["slug"], task["date"]),
+                    page.goto(build_analytics_url(task["brand_id"], task["slug"],
+                                                  task["start"], task["end"]),
                               wait_until="domcontentloaded", timeout=45000)
                     page.wait_for_timeout(3000)
 
@@ -906,9 +1003,9 @@ def run_downloads(year: int, month: int, data_types):
                     break
 
                 except NoData:
-                    log("  -> Skipping: no spend on Zepto for this day")
+                    log("  -> Skipping: no spend on Zepto for this month")
                     no_data_list.append({"Brand": task["brand"], "Category": task["cat"],
-                                         "Date": task["date"].isoformat(),
+                                         "Date": task["start"].isoformat(),
                                          "Folder": task["folder_name"],
                                          "Reason": "No data on Zepto (spend = 0)"})
                     break
@@ -917,7 +1014,7 @@ def run_downloads(year: int, month: int, data_types):
                     log(f"  -> Attempt {attempt}/{MAX_ATTEMPTS} failed: {str(e)[:60]}")
                     if attempt == MAX_ATTEMPTS:
                         failed_list.append({"Brand": task["brand"], "Category": task["cat"],
-                                            "Date": task["date"].isoformat(),
+                                            "Date": task["start"].isoformat(),
                                             "Folder": task["folder_name"],
                                             "Reason": str(e)[:50] + "..."})
                     else:
@@ -930,7 +1027,7 @@ def run_downloads(year: int, month: int, data_types):
     log("\n" + "=" * 96)
     log("                     DOWNLOAD SUMMARY")
     log("=" * 96)
-    log(f"Period     : {start.isoformat()} to {last_day.isoformat()}")
+    log(f"Period     : {start.isoformat()} to {today.isoformat()}")
     log(f"Downloaded : {len(results)}")
     log(f"No data    : {len(no_data_list)}")
     log(f"Failed     : {len(failed_list)}")
@@ -938,16 +1035,16 @@ def run_downloads(year: int, month: int, data_types):
     problems = no_data_list + failed_list
     if problems:
         log("-" * 96)
-        log(f"{'BRAND':<12} | {'CATEGORY':<8} | {'DATE':<12} | {'FOLDER':<18} | {'REASON / STATUS'}")
+        log(f"{'BRAND':<12} | {'CATEGORY':<8} | {'MONTH START':<12} | {'FOLDER':<22} | {'REASON / STATUS'}")
         log("-" * 96)
         for item in problems:
             log(f"{item['Brand']:<12} | {item['Category']:<8} | {item['Date']:<12} | "
-                f"{item['Folder']:<18} | {item['Reason']}")
+                f"{item['Folder']:<22} | {item['Reason']}")
     log("=" * 96)
 
 
 # ==============================================================================
-# STEP 2: MERGE THE SELECTED MONTH'S FILES -> Merged_PK_SP_SB.xlsx
+# STEP 2: MERGE ALL MONTHS (START MONTH -> CURRENT MONTH) -> Merged_PK_SP_SB.xlsx
 # ==============================================================================
 def build_lookup():
     if not LOOKUP_FILE.exists():
@@ -981,24 +1078,19 @@ def _report_files(folder: Path):
     return sorted(f for f in folder.glob("*.xlsx") if not f.name.startswith("~$"))
 
 
-def _file_date(fname: str):
-    m = DATE_RE.search(fname)
-    if not m:
-        return None
-    return datetime.strptime(m.group(1), "%Y-%m-%d").date()
-
-
-def build_sheet(folder_names, maps, year, month):
+def build_sheet(folder_names, maps, first_month: date, last_month: date):
+    """Stack every monthly file whose start month is between first_month and last_month."""
     frames = []
     for folder_name_ in folder_names:
         for f in _report_files(OUTPUT_ROOT / folder_name_):
-            dte = _file_date(f.name)
-            if dte is None or dte.year != year or dte.month != month:
+            start, end = file_range(f.name)
+            if start is None or start < first_month or start > last_month:
                 continue
             df = pd.read_excel(f)
-            df = df.drop(columns=[c for c in ("Month", "Date") if c in df.columns])
-            df.insert(0, "Month", dte.strftime("%B"))
-            df.insert(1, "Date", dte)
+            df = df.drop(columns=[c for c in ("Month", "Start Date", "End Date") if c in df.columns])
+            df.insert(0, "Month", start.strftime("%B %Y"))
+            df.insert(1, "Start Date", start)
+            df.insert(2, "End Date", end)
             frames.append(df)
     if not frames:
         return pd.DataFrame()
@@ -1009,7 +1101,8 @@ def build_sheet(folder_names, maps, year, month):
     for field in LOOKUP_FIELDS:
         out[field] = key.map(maps.get(field, {})).fillna(UNMAPPED)
 
-    front = [c for c in ["Month", "Date", camp_col] + LOOKUP_FIELDS if c and c in out.columns]
+    front = [c for c in ["Month", "Start Date", "End Date", camp_col] + LOOKUP_FIELDS
+             if c and c in out.columns]
     rest = [c for c in out.columns if c not in front]
     out = out[front + rest]
     matched = int((out["Category"] != UNMAPPED).sum())
@@ -1018,7 +1111,7 @@ def build_sheet(folder_names, maps, year, month):
 
 
 def _existing_other_sheets():
-    """Read the existing merged workbook so other brands / sheets are kept."""
+    """Read the existing merged workbook so other months / brands / sheets are kept."""
     if not MERGED_FILE.exists():
         return {}
     try:
@@ -1035,12 +1128,14 @@ def _existing_other_sheets():
         return {}
 
 
-def merge_brands(sheet, new_df, existing):
-    """Replace managed-brand rows with the new month's rows; keep other brands."""
+def merge_brands(sheet, new_df, existing, month_labels):
+    """Replace managed-brand rows for the merged months only; keep other months and brands."""
     old = existing.get(sheet, pd.DataFrame())
-    if not old.empty and BRAND_COL in old.columns:
+    if not old.empty and BRAND_COL in old.columns and "Month" in old.columns:
         managed = {b.lower() for b in BRAND_NAMES}
-        old = old[~old[BRAND_COL].astype(str).str.strip().str.lower().isin(managed)]
+        is_managed = old[BRAND_COL].astype(str).str.strip().str.lower().isin(managed)
+        is_in_range = old["Month"].astype(str).str.strip().isin(month_labels)
+        old = old[~(is_managed & is_in_range)]
     if old.empty:
         return new_df
     if new_df.empty:
@@ -1054,15 +1149,22 @@ def _write_workbook(final, path):
             df.to_excel(writer, sheet_name=sheet, index=False)
         for ws in writer.book.worksheets:
             headers = [c.value for c in ws[1]]
-            if "Date" in headers:
-                col = headers.index("Date") + 1
-                for row in range(2, ws.max_row + 1):
-                    ws.cell(row=row, column=col).number_format = "DD-MM-YYYY"
+            for name in ("Start Date", "End Date"):
+                if name in headers:
+                    col = headers.index(name) + 1
+                    for row in range(2, ws.max_row + 1):
+                        ws.cell(row=row, column=col).number_format = "DD-MM-YYYY"
 
 
 def step_merge(year, month, data_types):
+    today = date.today()
+    first_month = first_of_month(year, month)
+    last_month = date(today.year, today.month, 1)
+    months = month_list(first_month, today)
+    month_labels = {m.strftime("%B %Y") for m in months}
+
     log("\n" + "=" * 60)
-    log(f"MERGE: {year}-{month:02d}  |  data: {', '.join(data_types)}")
+    log(f"MERGE: {first_month:%B %Y} -> {last_month:%B %Y}  |  data: {', '.join(data_types)}")
     log(f"Source : {OUTPUT_ROOT}")
     log(f"Output : {MERGED_FILE}")
     if not OUTPUT_ROOT.exists():
@@ -1074,13 +1176,13 @@ def step_merge(year, month, data_types):
     new_sheets = {}
     for sheet_name in selected_sheets:
         log(f"\nSheet: {sheet_name}")
-        new_sheets[sheet_name] = build_sheet(SHEETS_FOLDERS[sheet_name], maps, year, month)
+        new_sheets[sheet_name] = build_sheet(SHEETS_FOLDERS[sheet_name], maps, first_month, last_month)
 
     existing = _existing_other_sheets()
     final = {}
     for sheet in SHEETS_FOLDERS:
         if sheet in new_sheets:
-            combined = merge_brands(sheet, new_sheets[sheet], existing)
+            combined = merge_brands(sheet, new_sheets[sheet], existing, month_labels)
             final[sheet] = combined if not combined.empty else pd.DataFrame({"Campaign_name": []})
         elif sheet in existing:
             # Data type not selected this run: keep the existing sheet untouched.
