@@ -12,6 +12,7 @@ Keep new Vercel-related documentation, deployment helpers, and configuration sna
 - Preview deployments with `vercel`.
 - Production deployments with `vercel --prod`.
 - GitHub-to-Vercel automatic deployment support.
+- GitHub-linked commit identity so Vercel can associate automatic deployments with the project owner.
 - Central deployment configuration snapshot in [`config/vercel.json`](./config/vercel.json).
 - Reusable deployment command in [`scripts/deploy-vercel.ps1`](./scripts/deploy-vercel.ps1).
 
@@ -59,6 +60,8 @@ Or run the shared deployment helper from the repository root:
 ## Change log
 
 Record future Vercel-specific changes here before pushing them. Keep deployment configuration in the app root so Vercel can discover it. When changing the configuration, update [`config/vercel.json`](./config/vercel.json) and both app-root `vercel.json` files together.
+
+Automatic Git commits use the GitHub-linked identity `eshwark1-code <eshwark1-code@users.noreply.github.com>`. This is important for Vercel projects that block deployments from commit authors who are not recognized as project or team members.
 
 ### 2026-12-01
 

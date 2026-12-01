@@ -32,8 +32,8 @@ if ($LASTEXITCODE -eq 0) {
 }
 
 Invoke-Git -Arguments @(
-    "-c", "user.name=ITC Zepto Auto Sync",
-    "-c", "user.email=itc-zepto-auto-sync@users.noreply.github.com",
+    "-c", "user.name=eshwark1-code",
+    "-c", "user.email=eshwark1-code@users.noreply.github.com",
     "commit", "-m", "Auto-sync project changes ($timestamp)"
 )
 Invoke-Git -Arguments @("push", "origin", "HEAD")

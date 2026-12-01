@@ -69,7 +69,7 @@ From the `ITC_Zepto_test_1` project root, copy and run this single PowerShell bl
 $changes = git status --porcelain
 if ($changes) {
     git add --all
-    git -c user.name="ITC Zepto Auto Sync" -c user.email="itc-zepto-auto-sync@users.noreply.github.com" commit -m "Manual sync $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    git -c user.name="eshwark1-code" -c user.email="eshwark1-code@users.noreply.github.com" commit -m "Manual sync $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     git push origin HEAD
 } else {
     Write-Host "No changes to push."
