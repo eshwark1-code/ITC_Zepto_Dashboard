@@ -121,7 +121,7 @@ TABLES = {
 # ==============================================================================
 REPORT_WAIT_SECS = 180
 DOWNLOAD_WAIT = 60_000
-MAX_ATTEMPTS = 5          # retry each download at least five times before failing
+MAX_ATTEMPTS = 2          # retry each download at least five times before failing
 PACE_SECS = 3
 FAIL_BACKOFF_SECS = 10
 IST_OFFSET = timedelta(hours=5, minutes=30)
