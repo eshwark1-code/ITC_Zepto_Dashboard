@@ -77,7 +77,11 @@ type MonthlyBreakdown = Totals & {
   daysCovered: number;
 };
 
-const reportTypes: ReportType[] = ["Product", "Keyword", "Campaign"];
+const reportTypes: Array<{ value: ReportType; label: string }> = [
+  { value: "Campaign", label: "Campaign level" },
+  { value: "Product", label: "Product level" },
+  { value: "Keyword", label: "Keyword level" },
+];
 const adTypes: AdType[] = ["SP", "SB", "SD"];
 const allComparisonMetrics: PeriodComparisonMetric[] = [
   { key: "spend", label: "Spend", format: "currency" },
@@ -117,7 +121,7 @@ function isMonthOnMonthRow(value: unknown): value is MonthOnMonthRow {
   ];
   return stringFields.every((field) => typeof value[field] === "string") &&
     numericFields.every((field) => typeof value[field] === "number" && Number.isFinite(value[field])) &&
-    reportTypes.includes(value.reportType as ReportType) &&
+    reportTypes.some(({ value: reportType }) => reportType === value.reportType) &&
     adTypes.includes(value.adType as AdType);
 }
 
@@ -291,7 +295,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [downloading, setDownloading] = React.useState(false);
   const [startMonth, setStartMonth] = React.useState("");
   const [reportType, setReportType] = React.useState<ReportType>("Product");
-  const [selectedAdTypes, setSelectedAdTypes] = React.useState<AdType[]>(adTypes);
+  const [selectedAdTypes, setSelectedAdTypes] = React.useState<AdType[]>(["SP", "SB"]);
   const [selectedBrand, setSelectedBrand] = React.useState("all");
   const [selectedCategory, setSelectedCategory] = React.useState("all");
   const [selectedCity, setSelectedCity] = React.useState("all");
@@ -313,6 +317,10 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [visibleCount, setVisibleCount] = React.useState(100);
   const baselineVersionRef = React.useRef<string | null>(null);
   const previousRunRef = React.useRef<RunnerRun | null>(null);
+
+  React.useEffect(() => {
+    setSelectedAdTypes(reportType === "Campaign" ? adTypes : ["SP", "SB"]);
+  }, [reportType]);
 
   const loadRows = React.useCallback(async () => {
     setLoading(true);
@@ -418,6 +426,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
     () => [...new Set(rows.map((row) => row.monthKey))].sort(),
     [rows],
   );
+  const availableAdTypes: AdType[] = reportType === "Campaign" ? adTypes : ["SP", "SB"];
   React.useEffect(() => {
     if (!monthOptions.length) return;
     if (!startMonth || !monthOptions.includes(startMonth)) setStartMonth(monthOptions[0]);
@@ -436,7 +445,11 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   }, [monthOptions, startMonth]);
 
   const reportRows = React.useMemo(
-    () => rows.filter((row) => row.reportType === reportType && selectedAdTypes.includes(row.adType)),
+    () => rows.filter((row) =>
+      row.reportType === reportType &&
+      (reportType === "Campaign" || row.adType !== "SD") &&
+      selectedAdTypes.includes(row.adType),
+    ),
     [reportType, rows, selectedAdTypes],
   );
   const brandFilterOptions = React.useMemo(() => uniqueValues(reportRows, "brandName"), [reportRows]);
@@ -975,7 +988,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                   onChange={(event) => setReportType(event.currentTarget.value as ReportType)}
                   className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 >
-                  {reportTypes.map((option) => <option key={option} value={option}>{option}</option>)}
+                  {reportTypes.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
               <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
@@ -1049,17 +1062,17 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                 </span>
               </label>
               <fieldset className="sm:col-span-2 lg:col-span-4">
-                <legend className="mb-2 text-xs text-[var(--text-secondary)]">Ad format · {selectedAdTypes.length ? selectedAdTypes.length : 0} selected</legend>
+                <legend className="mb-2 text-xs text-[var(--text-secondary)]">Ad format · {selectedAdTypes.length} selected</legend>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    aria-pressed={selectedAdTypes.length === adTypes.length}
-                    onClick={() => setSelectedAdTypes(adTypes)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-semibold ${selectedAdTypes.length === adTypes.length ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
+                    aria-pressed={availableAdTypes.every((adType) => selectedAdTypes.includes(adType))}
+                    onClick={() => setSelectedAdTypes(availableAdTypes)}
+                    className={`rounded-lg border px-3 py-2 text-xs font-semibold ${availableAdTypes.every((adType) => selectedAdTypes.includes(adType)) ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
                   >
                     All formats
                   </button>
-                  {adTypes.map((adType) => (
+                  {availableAdTypes.map((adType) => (
                     <button
                       key={adType}
                       type="button"
