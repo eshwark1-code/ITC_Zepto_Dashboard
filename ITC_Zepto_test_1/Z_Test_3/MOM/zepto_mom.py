@@ -1,8 +1,8 @@
 r"""
 PRODUCT / KEYWORD / CAMPAIGN DOWNLOADER + MERGER (MONTH ON MONTH, START MONTH -> CURRENT MONTH)
 --------------------------------------------------------------------------------
-1. Scans C_Data for brand / ad-type combinations (SP, SB).
-2. Asks for brand (or All), ad type (SP, SB, or All), data type
+1. Scans C_Data for brand / ad-type combinations (SP, SB, SD).
+2. Asks for brand (or All), ad type (SP, SB, SD, or All), data type
    (Product, Keyword, Campaign, or All), and the START year + month.
 3. Downloads one report per month, from the START month up to the CURRENT month.
    Each report sets the Zepto date range to the 1st of that month through the
@@ -13,12 +13,12 @@ PRODUCT / KEYWORD / CAMPAIGN DOWNLOADER + MERGER (MONTH ON MONTH, START MONTH ->
      - Older months are skipped if their file already covers the full month.
 5. Merges all months from the start month to the current month into
    Merged_PK_SP_SB.xlsx (in MOM folder), adding Month, Start Date, End Date and
-   Category / City / BCG from the lookup file.
+   Category / City / BCG (plus PCA for Scrum on SB Campaign) from the lookup file.
 
 Command line (all optional):
     python zepto_mom.py 2026-04 S SP PRODUCT     -> Savlon, SP, Product, Apr 2026 -> today
-    python zepto_mom.py 2026-04 ALL SB KEYWORD   -> All brands, SB, Keyword
-    python zepto_mom.py 2026-04 ALL ALL CAMPAIGN -> All brands, SP + SB, Campaign
+    python zepto_mom.py 2026-04 ALL SD CAMPAIGN  -> All brands, SD, Campaign
+    python zepto_mom.py 2026-04 ALL ALL CAMPAIGN -> All brands, SP + SB + SD, Campaign
     python zepto_mom.py 2026-04 ALL ALL ALL      -> everything (Product + Keyword + Campaign)
     python zepto_mom.py 2026-04 --merge-only     -> skip downloads, only merge
     python zepto_mom.py --clear-session          -> delete saved login
@@ -110,7 +110,18 @@ BRANDS = {
 }
 BRAND_NAMES = [b["name"] for b in BRANDS.values()]
 
-CATEGORIES = {"SP": "sponsored_products", "SB": "sponsored_brands"}
+CATEGORIES = {
+    "SP": "sponsored_products",
+    "SB": "sponsored_brands",
+    "SD": "sponsored_display",
+}
+CATEGORY_LABELS = {
+    "SP": "Sponsored Products",
+    "SB": "Sponsored Brands",
+    "SD": "Sponsored Display",
+}
+CAMPAIGN_AD_TYPES = ("SP", "SB", "SD")
+TABLE_AD_TYPES = ("SP", "SB")
 
 # Report types. Key = data type shown in the menu, value = heading on the Zepto page.
 TABLES = {
@@ -135,7 +146,7 @@ PACE_SECS = 3
 FAIL_BACKOFF_SECS = 10
 IST_OFFSET = timedelta(hours=5, minutes=30)
 
-CAMPAIGN_NAME_RE = re.compile(r"^([A-Z])_(SP|SB)_Campaign_(\d{4}-\d{2}-\d{2})", re.I)
+CAMPAIGN_NAME_RE = re.compile(r"^([A-Z])_(SP|SB|SD)_Campaign_(\d{4}-\d{2}-\d{2})", re.I)
 RANGE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})_to_(\d{4}-\d{2}-\d{2})")
 
 # ==============================================================================
@@ -148,7 +159,9 @@ SHEETS_FOLDERS = {
     "Dump SB Product":  [f"{b}_SB_Product"  for b in "SVEFND"],
     "Dump SB Keyword":  [f"{b}_SB_Keyword"  for b in "SVEFND"],
     "Dump SB Campaign": [f"{b}_SB_Campaign" for b in "SVEFND"],
+    "Dump SD Campaign": [f"{b}_SD_Campaign" for b in "SVEFND"],
 }
+CAMPAIGN_SHEETS = ("Dump SP Campaign", "Dump SB Campaign", "Dump SD Campaign")
 SHEET_DATA_TYPE = {
     "Dump SP Product": "Product",
     "Dump SB Product": "Product",
@@ -156,16 +169,19 @@ SHEET_DATA_TYPE = {
     "Dump SB Keyword": "Keyword",
     "Dump SP Campaign": "Campaign",
     "Dump SB Campaign": "Campaign",
+    "Dump SD Campaign": "Campaign",
 }
 CAMPAIGN_ALIASES = ("Campaign_name", "CampaignName", "Campaign name", "Campaign")
 BRAND_COL = "BrandName"
 LOOKUP_KEY = "Campaign"
 LOOKUP_FIELDS = ["Category", "City", "BCG"]
+PCA_FIELD = ("PCA for Scrum", "PCA")
 LOOKUP_COLUMN_ALIASES = {
     "Campaign": ("Campaign", "CAMP", "Campaign_name", "CampaignName"),
     "Category": ("Category", "cat"),
     "City": ("City",),
     "BCG": ("BCG",),
+    "PCA": ("PCA",),
 }
 UNMAPPED = "Unmapped"
 
@@ -383,32 +399,6 @@ def _ask_choice(title, options: dict, allow_all=True):
         print("  That number is not in the list. Try again.")
 
 
-def get_brand_and_category_selection(available_brand_cats):
-    """Command line: python zepto_mom.py 2026-04 S SP PRODUCT
-    (brand letter or ALL, SP/SB or ALL, PRODUCT/KEYWORD/CAMPAIGN/ALL)."""
-    available_brands = sorted({b for b, _ in available_brand_cats})
-    available_cats = sorted({c for _, c in available_brand_cats})
-
-    if len(ARGS) > 2:
-        b_arg = ARGS[1].upper()
-        c_arg = ARGS[2].upper()
-        brands_sel = available_brands if b_arg == "ALL" else [b_arg]
-        cats_sel = available_cats if c_arg == "ALL" else [c_arg]
-        if all(b in available_brands for b in brands_sel) and all(c in available_cats for c in cats_sel):
-            log(f"Selection from command line: brands={brands_sel}, ad types={cats_sel}")
-            return brands_sel, cats_sel
-        log("[warn] Invalid brand or ad type argument, asking instead.")
-
-    brand_options = {b: BRANDS[b]["name"] for b in available_brands}
-    brands_sel = _ask_choice("Select brand:", brand_options, allow_all=True)
-
-    cat_options = {c: ("Sponsored Products" if c == "SP" else "Sponsored Brands")
-                   for c in available_cats}
-    cats_sel = _ask_choice("Select ad type:", cat_options, allow_all=True)
-
-    return brands_sel, cats_sel
-
-
 def get_data_type_selection():
     """Product, Keyword, Campaign, or All.
     Command line 4th argument: PRODUCT / KEYWORD / CAMPAIGN / ALL (BOTH = Product + Keyword)."""
@@ -426,6 +416,33 @@ def get_data_type_selection():
         log(f"[warn] Invalid data type argument '{ARGS[3]}', asking instead.")
 
     return _ask_choice("Select data type:", DATA_TYPE_LABELS, allow_all=True)
+
+
+def get_brand_and_category_selection(available_brand_cats, data_types):
+    """Command line: python zepto_mom.py 2026-04 S SD CAMPAIGN
+    (brand letter or ALL, SP/SB/SD or ALL, PRODUCT/KEYWORD/CAMPAIGN/ALL)."""
+    allowed_cats = CAMPAIGN_AD_TYPES if data_types == ["Campaign"] else tuple(CATEGORIES.keys())
+    filtered_pairs = [(b, c) for b, c in available_brand_cats if c in allowed_cats] or list(available_brand_cats)
+    available_brands = sorted({b for b, _ in filtered_pairs})
+    available_cats = sorted({c for _, c in filtered_pairs}, key=lambda item: list(CATEGORIES.keys()).index(item) if item in CATEGORIES else 99)
+
+    if len(ARGS) > 2:
+        b_arg = ARGS[1].upper()
+        c_arg = ARGS[2].upper()
+        brands_sel = available_brands if b_arg == "ALL" else [b_arg]
+        cats_sel = available_cats if c_arg == "ALL" else [c_arg]
+        if all(b in available_brands for b in brands_sel) and all(c in available_cats for c in cats_sel):
+            log(f"Selection from command line: brands={brands_sel}, ad types={cats_sel}")
+            return brands_sel, cats_sel
+        log("[warn] Invalid brand or ad type argument, asking instead.")
+
+    brand_options = {b: BRANDS[b]["name"] for b in available_brands}
+    brands_sel = _ask_choice("Select brand:", brand_options, allow_all=True)
+
+    cat_options = {c: CATEGORY_LABELS.get(c, c) for c in available_cats}
+    cats_sel = _ask_choice("Select ad type:", cat_options, allow_all=True)
+
+    return brands_sel, cats_sel
 
 
 # ==============================================================================
@@ -689,8 +706,7 @@ def request_table_report(page, table_text, tag):
 
 
 def request_campaign_report(page, tag):
-    """Campaign: the 'Campaign Performance' table is on the analytics page itself
-    (same logic as the reference campaign downloader)."""
+    """Campaign: the 'Campaign Performance' table is on the analytics page itself."""
     heading = page.get_by_text("Campaign Performance", exact=True).first
     heading.scroll_into_view_if_needed(timeout=STEP_TIMEOUT)
 
@@ -889,7 +905,7 @@ def scan_brand_categories():
             brand_letter, cat = m.group(1).upper(), m.group(2).upper()
             if brand_letter in BRANDS and cat in CATEGORIES:
                 combos.add((brand_letter, cat))
-    return sorted(combos)
+    return sorted(combos, key=lambda item: (item[0], list(CATEGORIES.keys()).index(item[1])))
 
 
 def folder_name(brand_letter, cat, table_key):
@@ -946,6 +962,8 @@ def build_tasks(brand_cats, data_types, months, today: date):
     tasks = []
     for brand_letter, cat in brand_cats:
         for table_key in data_types:
+            if table_key != "Campaign" and cat not in TABLE_AD_TYPES:
+                continue
             fname = folder_name(brand_letter, cat, table_key)
             folder = OUTPUT_ROOT / fname
 
@@ -992,7 +1010,7 @@ def run_downloads(year: int, month: int, data_types):
     log("Brand/category pairs found in C_Data: " +
         ", ".join(f"{BRANDS[b]['name']} {c}" for b, c in brand_cats_all))
 
-    brands_sel, cats_sel = get_brand_and_category_selection(brand_cats_all)
+    brands_sel, cats_sel = get_brand_and_category_selection(brand_cats_all, data_types)
     brand_cats = [(b, c) for b, c in brand_cats_all if b in brands_sel and c in cats_sel]
     if not brand_cats:
         log("No matching brand/ad type combination in C_Data. Skipping downloads.")
@@ -1119,10 +1137,11 @@ def build_lookup():
 
     lu["_k"] = lu[LOOKUP_KEY].map(_norm)
     maps = {}
-    for field in LOOKUP_FIELDS:
+    for field in LOOKUP_FIELDS + [PCA_FIELD[0]]:
+        src_col = PCA_FIELD[1] if field == PCA_FIELD[0] else field
         m = {}
-        if field in lu.columns:
-            for k, v in zip(lu["_k"], lu[field]):
+        if src_col in lu.columns:
+            for k, v in zip(lu["_k"], lu[src_col]):
                 if k and k not in m and pd.notna(v) and str(v).strip():
                     m[k] = str(v).strip()
         maps[field] = m
@@ -1135,7 +1154,7 @@ def _report_files(folder: Path):
     return sorted(f for f in folder.glob("*.xlsx") if not f.name.startswith("~$"))
 
 
-def build_sheet(folder_names, maps, first_month: date, last_month: date):
+def build_sheet(folder_names, maps, first_month: date, last_month: date, with_pca: bool = False):
     """Stack every monthly file whose start month is between first_month and last_month."""
     frames = []
     for folder_name_ in folder_names:
@@ -1144,7 +1163,7 @@ def build_sheet(folder_names, maps, first_month: date, last_month: date):
             if start is None or start < first_month or start > last_month:
                 continue
             df = pd.read_excel(f)
-            df = df.drop(columns=[c for c in ("Month", "Start Date", "End Date") if c in df.columns])
+            df = df.drop(columns=[c for c in ("Month", "Start Date", "End Date", PCA_FIELD[0]) if c in df.columns])
             df.insert(0, "Month", start.strftime("%B %Y"))
             df.insert(1, "Start Date", start)
             df.insert(2, "End Date", end)
@@ -1155,14 +1174,15 @@ def build_sheet(folder_names, maps, first_month: date, last_month: date):
     out = pd.concat(frames, ignore_index=True, sort=False)
     camp_col = _find_col(out, CAMPAIGN_ALIASES)
     key = out[camp_col].map(_norm) if camp_col else pd.Series([""] * len(out), index=out.index)
-    for field in LOOKUP_FIELDS:
-        out[field] = key.map(maps.get(field, {})).fillna(UNMAPPED)
+    add_cols = list(LOOKUP_FIELDS) + ([PCA_FIELD[0]] if with_pca else [])
+    for col in add_cols:
+        out[col] = key.map(maps.get(col, {})).fillna(UNMAPPED)
 
-    front = [c for c in ["Month", "Start Date", "End Date", camp_col] + LOOKUP_FIELDS
+    front = [c for c in ["Month", "Start Date", "End Date", camp_col] + add_cols
              if c and c in out.columns]
     rest = [c for c in out.columns if c not in front]
     out = out[front + rest]
-    matched = int((out["Category"] != UNMAPPED).sum())
+    matched = int((out["Category"] != UNMAPPED).sum()) if "Category" in out.columns else 0
     log(f"  {len(frames)} file(s) -> {len(out)} rows ({matched} mapped, {len(out) - matched} unmapped)")
     return out
 
@@ -1233,7 +1253,13 @@ def step_merge(year, month, data_types):
     new_sheets = {}
     for sheet_name in selected_sheets:
         log(f"\nSheet: {sheet_name}")
-        new_sheets[sheet_name] = build_sheet(SHEETS_FOLDERS[sheet_name], maps, first_month, last_month)
+        new_sheets[sheet_name] = build_sheet(
+            SHEETS_FOLDERS[sheet_name],
+            maps,
+            first_month,
+            last_month,
+            with_pca=(sheet_name == "Dump SB Campaign"),
+        )
 
     existing = _existing_other_sheets()
     final = {}
