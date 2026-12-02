@@ -12,6 +12,7 @@ AD_TYPES = {
     "Dump PCA": "PCA",
     "Dump SD": "SD",
 }
+MOM_LINK_AD_TYPES = {"SP": "PLA", "SB": "PCA", "SD": "SD"}
 DIMENSIONS = ["brand", "adType", "date", "category", "city", "bcg"]
 SOURCE_METRICS = {
     "Spend": "spend",
@@ -52,10 +53,23 @@ def default_campaign_links_path(project_root: Path) -> Path:
     return project_root.parent / "ITC_Zepto_test_1" / "Z_Test_3" / "Campaign_Links.xlsx"
 
 
-def load_campaign_links(path: Path) -> dict[tuple[str, str], str]:
-    """Load campaign edit URLs keyed by normalized campaign name and ad type."""
+def normalize_campaign_id(value: Any) -> str:
+    if pd.isna(value):
+        return ""
+    campaign_id = str(value).strip()
+    if campaign_id.casefold() in {"", "nan", "<na>"}:
+        return ""
+    if campaign_id.endswith(".0") and campaign_id[:-2].isdigit():
+        return campaign_id[:-2]
+    return campaign_id
+
+
+def load_campaign_links(
+    path: Path,
+) -> tuple[dict[tuple[str, str], str], dict[tuple[str, str], str]]:
+    """Load campaign edit URLs keyed by campaign name and campaign ID."""
     if not path.is_file():
-        return {}
+        return {}, {}
 
     links = pd.read_excel(path, sheet_name="Campaign Links")
     required = {"Campaign_name", "Ad Type", "Edit URL"}
@@ -63,14 +77,33 @@ def load_campaign_links(path: Path) -> dict[tuple[str, str], str]:
         missing = ", ".join(sorted(required - set(links.columns)))
         raise ValueError(f"Campaign links workbook is missing: {missing}")
 
-    lookup: dict[tuple[str, str], str] = {}
+    name_lookup: dict[tuple[str, str], str] = {}
+    id_lookup: dict[tuple[str, str], str] = {}
     for _, row in links.iterrows():
-        campaign_name = str(row["Campaign_name"]).strip()
+        campaign_name = "" if pd.isna(row["Campaign_name"]) else str(row["Campaign_name"]).strip()
         ad_type = str(row["Ad Type"]).strip().upper()
-        edit_url = str(row["Edit URL"]).strip()
-        if campaign_name and ad_type and edit_url and edit_url.casefold() != "nan":
-            lookup.setdefault((campaign_name.casefold(), ad_type), edit_url)
-    return lookup
+        edit_url = "" if pd.isna(row["Edit URL"]) else str(row["Edit URL"]).strip()
+        campaign_id = normalize_campaign_id(row.get("Campaign_id", ""))
+        if ad_type and edit_url and edit_url.casefold() != "nan":
+            if campaign_name:
+                name_lookup.setdefault((campaign_name.casefold(), ad_type), edit_url)
+            if campaign_id:
+                id_lookup.setdefault((campaign_id, ad_type), edit_url)
+    return name_lookup, id_lookup
+
+
+def resolve_campaign_url(
+    campaign_name: str,
+    campaign_id: Any,
+    ad_type: str,
+    name_lookup: dict[tuple[str, str], str],
+    id_lookup: dict[tuple[str, str], str],
+) -> str:
+    normalized_id = normalize_campaign_id(campaign_id)
+    normalized_ad_type = ad_type.strip().upper()
+    if normalized_id:
+        return id_lookup.get((normalized_id, normalized_ad_type), "")
+    return name_lookup.get((campaign_name.strip().casefold(), normalized_ad_type), "")
 
 
 def build_dashboard_data(
@@ -81,11 +114,17 @@ def build_dashboard_data(
     campaign_links: Path | None = None,
 ) -> tuple[int, int]:
     frames: list[pd.DataFrame] = []
-    campaign_link_lookup = load_campaign_links(campaign_links) if campaign_links else {}
+    campaign_link_by_name, campaign_link_by_id = (
+        load_campaign_links(campaign_links) if campaign_links else ({}, {})
+    )
     for sheet_name, ad_type in AD_TYPES.items():
         # Use the shared Scrum merge for SD; its MTY totals match the supplied reference.
         source_workbook = sd_workbook if sheet_name == "Dump SD" and sd_workbook else workbook
         frame = pd.read_excel(source_workbook, sheet_name=sheet_name)
+        campaign_ids = (
+            frame["Campaign_id"].map(normalize_campaign_id)
+            if "Campaign_id" in frame.columns else pd.Series("", index=frame.index)
+        )
         name = frame["CampaignName"].fillna("").astype(str).str.strip()
         if "Campaign_name" in frame.columns:
             alternate_name = frame["Campaign_name"].fillna("").astype(str).str.strip()
@@ -106,8 +145,8 @@ def build_dashboard_data(
             },
         })
         frame["campaignUrl"] = [
-            campaign_link_lookup.get((campaign_name.casefold(), ad_type), "")
-            for campaign_name in frame["campaignName"]
+            resolve_campaign_url(campaign_name, campaign_id, ad_type, campaign_link_by_name, campaign_link_by_id)
+            for campaign_name, campaign_id in zip(frame["campaignName"], campaign_ids)
         ]
         if frame["date"].isna().any():
             raise ValueError(f"{sheet_name} contains rows with invalid dates")
@@ -225,8 +264,15 @@ def build_keyword_product_report(workbook: Path, output_directory: Path) -> tupl
     return product_count, keyword_count
 
 
-def build_month_on_month_report(workbook: Path, output: Path) -> int:
+def build_month_on_month_report(
+    workbook: Path,
+    output: Path,
+    campaign_links: Path | None = None,
+) -> int:
     """Build the monthly product, keyword, and campaign rows from the MOM workbook."""
+    campaign_link_by_name, campaign_link_by_id = (
+        load_campaign_links(campaign_links) if campaign_links else ({}, {})
+    )
     sheet_specs = (
         ("Dump SP Product", "SP", "Product", "ProductName"),
         ("Dump SB Product", "SB", "Product", "ProductName"),
@@ -277,6 +323,10 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
         month_labels = frame["Month"].fillna("").astype(str).str.strip()
         month_labels = month_labels.mask(month_labels.eq(""), start_dates.dt.strftime("%B %Y"))
         campaign_names = frame[campaign_column].fillna("").astype(str).str.strip()
+        campaign_ids = (
+            frame["Campaign_id"].map(normalize_campaign_id)
+            if "Campaign_id" in frame.columns else pd.Series("", index=frame.index)
+        )
         item_names = campaign_names if entity_column is None else frame[entity_column].fillna("").astype(str).str.strip()
         prepared = pd.DataFrame({
             "month": month_labels,
@@ -299,8 +349,7 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
             if "KeywordMatchType" in frame.columns else "",
             "productId": frame["ProductID"].fillna("").astype(str).str.strip()
             if "ProductID" in frame.columns else "",
-            "campaignId": frame["Campaign_id"].fillna("").astype(str).str.strip()
-            if "Campaign_id" in frame.columns else "",
+            "campaignId": campaign_ids,
             **{
                 target: pd.to_numeric(
                     frame[source] if source in frame.columns else pd.Series(0, index=frame.index),
@@ -309,6 +358,11 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
                 for target, source in numeric_columns.items()
             },
         })
+        link_ad_type = MOM_LINK_AD_TYPES[ad_type]
+        prepared["campaignUrl"] = [
+            resolve_campaign_url(campaign_name, campaign_id, link_ad_type, campaign_link_by_name, campaign_link_by_id)
+            for campaign_name, campaign_id in zip(campaign_names, campaign_ids)
+        ]
         rows.append(prepared)
 
     if not rows:
@@ -353,6 +407,7 @@ def main() -> None:
     month_on_month_count = build_month_on_month_report(
         args.month_on_month_workbook,
         project_root / "public" / "data" / "month-on-month.json",
+        args.campaign_links,
     )
     print(f"Wrote {month_on_month_count} month-on-month rows")
     product_count, keyword_count = build_keyword_product_report(

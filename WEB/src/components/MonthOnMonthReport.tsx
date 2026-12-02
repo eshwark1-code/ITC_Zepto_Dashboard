@@ -1,5 +1,5 @@
 import * as React from "react";
-import { IconArrowLeft, IconDownload, IconRefresh, IconSearch } from "@tabler/icons-react";
+import { IconArrowLeft, IconDownload, IconExternalLink, IconRefresh, IconSearch } from "@tabler/icons-react";
 import {
   PeriodComparisonMatrix,
   type PeriodComparisonDataRow,
@@ -40,6 +40,7 @@ type MonthOnMonthRow = {
   matchType: string;
   productId: string;
   campaignId: string;
+  campaignUrl?: string;
   atc: number;
   impressions: number;
   clicks: number;
@@ -205,6 +206,7 @@ function isMonthOnMonthRow(value: unknown): value is MonthOnMonthRow {
     "atc", "impressions", "clicks", "orders", "revenue", "spend", "sameSkuOrders", "otherSkuOrders", "dailyBudget",
   ];
   return stringFields.every((field) => typeof value[field] === "string") &&
+    (value.campaignUrl === undefined || typeof value.campaignUrl === "string") &&
     numericFields.every((field) => typeof value[field] === "number" && Number.isFinite(value[field])) &&
     reportTypes.some(({ value: reportType }) => reportType === value.reportType) &&
     adTypes.includes(value.adType as AdType);
@@ -1204,7 +1206,19 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                               ? gap > 0 ? "period-comparison-positive" : gap < 0 ? "period-comparison-negative" : ""
                               : ""}
                           >
-                            {formatRowValue(row, columnKey)}
+                            {columnKey === "campaignName" && row.campaignUrl ? (
+                              <a
+                                href={row.campaignUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Open campaign in Zepto"
+                                aria-label={`Open campaign ${row.campaignName} in Zepto`}
+                                className="inline-flex max-w-full items-center gap-1 text-[var(--accent-primary)] underline decoration-transparent underline-offset-2 transition hover:decoration-current"
+                              >
+                                <span className="truncate">{formatRowValue(row, columnKey)}</span>
+                                <IconExternalLink size={14} aria-hidden="true" />
+                              </a>
+                            ) : formatRowValue(row, columnKey)}
                           </td>
                         ))}
                       </tr>

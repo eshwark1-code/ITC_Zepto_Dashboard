@@ -766,7 +766,12 @@ def run_pipeline():
     SESSION_DIR.mkdir(parents=True, exist_ok=True)
     results, no_data_list, failed_list = [], [], []
 
-    with browser_profile_lock(SESSION_DIR.parent / "kw_p.lock"), sync_playwright() as p:
+    with browser_profile_lock(
+        SESSION_DIR.parent / "kw_p.lock",
+        profile_dir=SESSION_DIR,
+        wait_timeout_seconds=6 * 60 * 60,
+        on_wait=log,
+    ), sync_playwright() as p:
         # Persistent profile: cookies stay here between runs.
         try:
             context = p.chromium.launch_persistent_context(
@@ -775,7 +780,7 @@ def run_pipeline():
         except PlaywrightError as exc:
             raise BrowserProfileError(
                 f"Chrome could not open the saved profile at {SESSION_DIR}. "
-                "Another downloader may still be using it; wait for that run to finish and retry. "
+                "The profile may be unavailable or damaged. Check the browser log details below. "
                 f"Playwright error: {exc}"
             ) from exc
         context.set_default_timeout(45000)
