@@ -1,9 +1,9 @@
 r"""
-PRODUCT / KEYWORD DOWNLOADER + MERGER (MONTH ON MONTH, START MONTH -> CURRENT MONTH)
+PRODUCT / KEYWORD / CAMPAIGN DOWNLOADER + MERGER (MONTH ON MONTH, START MONTH -> CURRENT MONTH)
 --------------------------------------------------------------------------------
 1. Scans C_Data for brand / ad-type combinations (SP, SB).
 2. Asks for brand (or All), ad type (SP, SB, or All), data type
-   (Product, Keyword, or Both), and the START year + month.
+   (Product, Keyword, Campaign, or All), and the START year + month.
 3. Downloads one report per month, from the START month up to the CURRENT month.
    Each report sets the Zepto date range to the 1st of that month through the
    month end (the current month stops at today).
@@ -16,11 +16,12 @@ PRODUCT / KEYWORD DOWNLOADER + MERGER (MONTH ON MONTH, START MONTH -> CURRENT MO
    Category / City / BCG from the lookup file.
 
 Command line (all optional):
-    python zepto_mom.py 2026-04 S SP PRODUCT    -> Savlon, SP, Product, Apr 2026 -> today
-    python zepto_mom.py 2026-04 ALL SB KEYWORD  -> All brands, SB, Keyword, Apr 2026 -> today
-    python zepto_mom.py 2026-04 ALL ALL BOTH    -> everything
-    python zepto_mom.py 2026-04 --merge-only    -> skip downloads, only merge
-    python zepto_mom.py --clear-session         -> delete saved login
+    python zepto_mom.py 2026-04 S SP PRODUCT     -> Savlon, SP, Product, Apr 2026 -> today
+    python zepto_mom.py 2026-04 ALL SB KEYWORD   -> All brands, SB, Keyword
+    python zepto_mom.py 2026-04 ALL ALL CAMPAIGN -> All brands, SP + SB, Campaign
+    python zepto_mom.py 2026-04 ALL ALL ALL      -> everything (Product + Keyword + Campaign)
+    python zepto_mom.py 2026-04 --merge-only     -> skip downloads, only merge
+    python zepto_mom.py --clear-session          -> delete saved login
 
 Session: stored in SESSION_DIR (outside OneDrive). Expires after SESSION_MAX_AGE,
 or when clear_session() is called.
@@ -111,17 +112,25 @@ BRAND_NAMES = [b["name"] for b in BRANDS.values()]
 
 CATEGORIES = {"SP": "sponsored_products", "SB": "sponsored_brands"}
 
+# Report types. Key = data type shown in the menu, value = heading on the Zepto page.
 TABLES = {
     "Product": "Product Performance",
     "Keyword": "Keyword Performance",
+    "Campaign": "Campaign Performance",
+}
+DATA_TYPE_LABELS = {
+    "Product": "Product data",
+    "Keyword": "Keyword data",
+    "Campaign": "Campaign data",
 }
 
 # ==============================================================================
 # DOWNLOAD SETTINGS
 # ==============================================================================
 REPORT_WAIT_SECS = 180
+STEP_TIMEOUT = 20_000
 DOWNLOAD_WAIT = 60_000
-MAX_ATTEMPTS = 2          # retry each download at least five times before failing
+MAX_ATTEMPTS = 5          # retry each download at least five times before failing
 PACE_SECS = 3
 FAIL_BACKOFF_SECS = 10
 IST_OFFSET = timedelta(hours=5, minutes=30)
@@ -133,16 +142,20 @@ RANGE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})_to_(\d{4}-\d{2}-\d{2})")
 # MERGE SETTINGS
 # ==============================================================================
 SHEETS_FOLDERS = {
-    "Dump SP Product": [f"{b}_SP_Product" for b in "SVEFND"],
-    "Dump SP Keyword": [f"{b}_SP_Keyword" for b in "SVEFND"],
-    "Dump SB Product": [f"{b}_SB_Product" for b in "SVEFND"],
-    "Dump SB Keyword": [f"{b}_SB_Keyword" for b in "SVEFND"],
+    "Dump SP Product":  [f"{b}_SP_Product"  for b in "SVEFND"],
+    "Dump SP Keyword":  [f"{b}_SP_Keyword"  for b in "SVEFND"],
+    "Dump SP Campaign": [f"{b}_SP_Campaign" for b in "SVEFND"],
+    "Dump SB Product":  [f"{b}_SB_Product"  for b in "SVEFND"],
+    "Dump SB Keyword":  [f"{b}_SB_Keyword"  for b in "SVEFND"],
+    "Dump SB Campaign": [f"{b}_SB_Campaign" for b in "SVEFND"],
 }
 SHEET_DATA_TYPE = {
     "Dump SP Product": "Product",
     "Dump SB Product": "Product",
     "Dump SP Keyword": "Keyword",
     "Dump SB Keyword": "Keyword",
+    "Dump SP Campaign": "Campaign",
+    "Dump SB Campaign": "Campaign",
 }
 CAMPAIGN_ALIASES = ("Campaign_name", "CampaignName", "Campaign name", "Campaign")
 BRAND_COL = "BrandName"
@@ -372,7 +385,7 @@ def _ask_choice(title, options: dict, allow_all=True):
 
 def get_brand_and_category_selection(available_brand_cats):
     """Command line: python zepto_mom.py 2026-04 S SP PRODUCT
-    (brand letter or ALL, SP/SB or ALL, PRODUCT/KEYWORD/BOTH)."""
+    (brand letter or ALL, SP/SB or ALL, PRODUCT/KEYWORD/CAMPAIGN/ALL)."""
     available_brands = sorted({b for b, _ in available_brand_cats})
     available_cats = sorted({c for _, c in available_brand_cats})
 
@@ -397,27 +410,22 @@ def get_brand_and_category_selection(available_brand_cats):
 
 
 def get_data_type_selection():
-    """Product, Keyword, or Both. Command line 4th argument: PRODUCT / KEYWORD / BOTH."""
+    """Product, Keyword, Campaign, or All.
+    Command line 4th argument: PRODUCT / KEYWORD / CAMPAIGN / ALL (BOTH = Product + Keyword)."""
     if len(ARGS) > 3:
         arg = ARGS[3].upper()
-        if arg in ("PRODUCT", "KEYWORD", "BOTH"):
+        if arg == "ALL":
+            log("Data type from command line: ALL")
+            return list(TABLES.keys())
+        if arg == "BOTH":
+            log("Data type from command line: BOTH (Product + Keyword)")
+            return ["Product", "Keyword"]
+        if arg.title() in TABLES:
             log(f"Data type from command line: {arg}")
-            return ["Product", "Keyword"] if arg == "BOTH" else [arg.title()]
+            return [arg.title()]
         log(f"[warn] Invalid data type argument '{ARGS[3]}', asking instead.")
 
-    print("\nSelect data type:")
-    print("  1. Product")
-    print("  2. Keyword")
-    print("  3. Both")
-    while True:
-        raw = input("Enter number: ").strip()
-        if raw == "1":
-            return ["Product"]
-        if raw == "2":
-            return ["Keyword"]
-        if raw == "3":
-            return ["Product", "Keyword"]
-        print("  Please enter 1, 2 or 3.")
+    return _ask_choice("Select data type:", DATA_TYPE_LABELS, allow_all=True)
 
 
 # ==============================================================================
@@ -636,6 +644,7 @@ def _find_tab(page, table_text, timeout_ms=60000):
 
 
 def request_table_report(page, table_text, tag):
+    """Product / Keyword: open the tab, then click its download icon."""
     try:
         page.wait_for_load_state("networkidle", timeout=20_000)
     except PWTimeout:
@@ -677,6 +686,55 @@ def request_table_report(page, table_text, tag):
     except PWTimeout:
         pass
     page.wait_for_timeout(1000)
+
+
+def request_campaign_report(page, tag):
+    """Campaign: the 'Campaign Performance' table is on the analytics page itself
+    (same logic as the reference campaign downloader)."""
+    heading = page.get_by_text("Campaign Performance", exact=True).first
+    heading.scroll_into_view_if_needed(timeout=STEP_TIMEOUT)
+
+    SETTLE_SECS = 8
+    start = time.time()
+    deadline = start + 60
+    while time.time() < deadline:
+        try:
+            if page.get_by_text(re.compile(r"^(Active|Paused|Completed|Ended)$")).count() > 0:
+                break
+            if (time.time() - start > SETTLE_SECS and
+                    page.get_by_text(re.compile(r"changing the filters|find the data you were looking", re.I)).count() > 0):
+                raise NoData("Campaign Performance table is empty for this period")
+        except NoData:
+            raise
+        except Exception:
+            pass
+        page.wait_for_timeout(1000)
+
+    page.wait_for_timeout(1500)
+    heading.scroll_into_view_if_needed(timeout=STEP_TIMEOUT)
+
+    click_first(
+        page,
+        ["xpath=//*[text()='Campaign Performance']/following::img[@alt='download icon'][1]",
+         "xpath=//*[text()='Campaign Performance']/following::img[contains(@src, 'download')][1]",
+         "xpath=//*[text()='Campaign Performance']/following::button[.//img][1]"],
+        "Campaign Performance download icon", tag,
+    )
+    page.wait_for_timeout(1500)
+
+    try:
+        page.get_by_text("Request successful").wait_for(timeout=30_000)
+    except PWTimeout:
+        pass
+    page.wait_for_timeout(1000)
+
+
+def request_report(page, task):
+    """Pick the right request routine for the task's data type."""
+    if task["table_key"] == "Campaign":
+        request_campaign_report(page, task["prefix"])
+    else:
+        request_table_report(page, task["table_text"], task["prefix"])
 
 
 def download_latest_report(page, brand_id: str, dest_dir: Path, prefix: str, seen: set) -> Path:
@@ -884,7 +942,6 @@ def build_tasks(brand_cats, data_types, months, today: date):
       - range = 1st of the month to the month end (current month: to today)
       - months in the refresh window are deleted and downloaded again
       - older months are skipped only if their file already covers the full range
-        (a file saved while the month was still running is downloaded again)
     """
     tasks = []
     for brand_letter, cat in brand_cats:
@@ -995,7 +1052,7 @@ def run_downloads(year: int, month: int, data_types):
                               wait_until="domcontentloaded", timeout=45000)
                     page.wait_for_timeout(3000)
 
-                    request_table_report(page, task["table_text"], task["prefix"])
+                    request_report(page, task)
                     saved = download_latest_report(page, task["brand_id"], task["folder"],
                                                    task["prefix"], seen)
                     log(f"  -> Saved: {saved.name}")
@@ -1003,11 +1060,11 @@ def run_downloads(year: int, month: int, data_types):
                     break
 
                 except NoData:
-                    log("  -> Skipping: no spend on Zepto for this month")
+                    log("  -> Skipping: no data on Zepto for this month")
                     no_data_list.append({"Brand": task["brand"], "Category": task["cat"],
                                          "Date": task["start"].isoformat(),
                                          "Folder": task["folder_name"],
-                                         "Reason": "No data on Zepto (spend = 0)"})
+                                         "Reason": "No data on Zepto (empty table)"})
                     break
 
                 except Exception as e:

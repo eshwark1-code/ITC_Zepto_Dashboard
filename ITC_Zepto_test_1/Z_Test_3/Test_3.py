@@ -145,7 +145,7 @@ BRANDS_CONFIG = {
 }
 
 # DOWNLOAD VARIABLES
-FIXED_START = date(2026, 11, 25)   # Forces script to ignore earlier dates.
+FIXED_START = date(2026, 11, 29)   # Forces script to ignore earlier dates.
 WINDOW_DAYS = 2
 REFRESH_DAYS = 1    # backfill window for re-download of recent days (e.g., 7-day refresh)
 DATA_LAG_DAYS = 1
