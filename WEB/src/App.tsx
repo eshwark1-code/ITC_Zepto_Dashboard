@@ -38,6 +38,7 @@ import CategoryWorkspace from "@/components/ui/category-workspace";
 import PeriodComparisonTable from "@/components/ui/period-comparison-table";
 import TerminalPage from "@/components/TerminalPage";
 import ProductKeywordReport, { reportIcons } from "@/components/ProductKeywordReport";
+import MonthOnMonthReport from "@/components/MonthOnMonthReport";
 
 type AdType = "PLA" | "PCA" | "SD";
 type ComparisonRange = { from: string; to: string };
@@ -79,7 +80,7 @@ type CampaignRawRecord = {
   impressions: number;
 };
 type Totals = Omit<CampaignMetric, "brand" | "adType" | "date" | "category" | "city" | "bcg">;
-type DashboardTab = "overview" | "brands" | "formats" | "product-report" | "keyword-report";
+type DashboardTab = "overview" | "brands" | "formats" | "product-report" | "keyword-report" | "month-on-month";
 type ReportView = "product" | "keyword";
 type DashboardWidgetId = "brands" | "categories" | "pulse" | "revenue" | "spend" | "engage-daily" | "analytics-insights" | "hover-trace" | "brand-performance" | "formats";
 type WidgetLayout = { columns: number; height: number; order: number };
@@ -2897,7 +2898,14 @@ function normalizeDashboardPreferences(
     next.widgetVisibility = visibility;
   }
   if (value.colorMode === "dark" || value.colorMode === "light") next.colorMode = value.colorMode;
-  if (value.activeTab === "overview" || value.activeTab === "brands" || value.activeTab === "formats" || value.activeTab === "product-report" || value.activeTab === "keyword-report") {
+  if (
+    value.activeTab === "overview" ||
+    value.activeTab === "brands" ||
+    value.activeTab === "formats" ||
+    value.activeTab === "product-report" ||
+    value.activeTab === "keyword-report" ||
+    value.activeTab === "month-on-month"
+  ) {
     next.activeTab = value.activeTab;
   }
 
@@ -3276,6 +3284,7 @@ const timedTaskLabels: Record<string, string> = {
   retry: "Task 03 · Retry missing data",
   productKeyword: "Task 04 · Product & keyword download",
   keywordMerge: "Task 05 · Product & keyword merge",
+  mom: "Month-on-month data download",
 };
 
 function formatTaskClock(milliseconds: number): string {
@@ -4250,6 +4259,7 @@ function App() {
     { id: "formats", label: "Ad formats", icon: <IconTargetArrow size={17} /> },
     { id: "product-report", label: "Product Report", icon: reportIcons.product },
     { id: "keyword-report", label: "Keyword Report", icon: reportIcons.keyword },
+    { id: "month-on-month", label: "Month on Month", icon: <IconChartLine size={17} /> },
   ];
   const dashboardDestinations: Array<{
     label: string;
@@ -4275,6 +4285,7 @@ function App() {
     { label: "Revenue raw data", description: "Open revenue campaign data", detail: "revenue" },
     { label: "Product Report", description: "Open the product-level report", tab: "product-report" },
     { label: "Keyword Report", description: "Open the keyword-level report", tab: "keyword-report" },
+    { label: "Month on Month", description: "Explore monthly product and keyword performance", tab: "month-on-month" },
   ];
   const matchingDestinations = dashboardDestinations
     .filter(({ label, description }) =>
@@ -4293,6 +4304,10 @@ function App() {
         setReportView(destination.tab === "product-report" ? "product" : "keyword");
         return;
       }
+      if (destination.tab === "month-on-month") {
+        setReportView(null);
+        return;
+      }
     }
     if (destination.elementId) {
       document.getElementById(destination.elementId)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -4308,6 +4323,15 @@ function App() {
           onToggleColorMode={toggleColorMode}
           onBack={returnToDashboard}
         />
+      </>
+    );
+  }
+
+  if (activeTab === "month-on-month") {
+    return (
+      <>
+        <TaskClockWidget />
+        <MonthOnMonthReport onBack={() => setActiveTab("overview")} />
       </>
     );
   }
@@ -4541,6 +4565,10 @@ function App() {
                       setActiveTab(item.id);
                       if (item.id === "product-report" || item.id === "keyword-report") {
                         setReportView(item.id === "product-report" ? "product" : "keyword");
+                        return;
+                      }
+                      if (item.id === "month-on-month") {
+                        setReportView(null);
                         return;
                       }
                       const targetId = item.id === "brands"

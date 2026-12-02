@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 
-type RunAction = "download" | "merge" | "retry" | "productKeyword" | "keywordMerge" | "lookupMerge" | "login";
+type RunAction = "download" | "merge" | "retry" | "productKeyword" | "keywordMerge" | "lookupMerge" | "login" | "mom";
 type RunStatus = "running" | "completed" | "failed" | "cancelled";
 type RunState = {
   action: RunAction;
@@ -38,11 +38,13 @@ const scriptByAction: Record<RunAction, string> = {
   keywordMerge: "mearge_PD_KW.py",
   lookupMerge: "mearging_code_test3.py",
   login: "Missing_test_3.py",
+  mom: "MOM/zepto_mom.py",
 };
 const fixedStartScript = `${scriptDirectory}${scriptByAction.download}`;
 const mergedWorkbookPath = `${scriptDirectory}Merged_PLA_PCA_SD.xlsx`;
 const keywordWorkbookPath = `${scriptDirectory}Merged_PK_SP_SB.xlsx`;
 const keywordProductWorkbookPath = keywordWorkbookPath;
+const monthOnMonthWorkbookPath = fileURLToPath(new URL("../ITC_Zepto_test_1/Z_Test_3/MOM/Merged_PK_SP_SB.xlsx", import.meta.url));
 const zeptoProfileDirectory = join(homedir(), "zepto-dashboard-profile");
 const displayWorkbookPath = fileURLToPath(new URL("../ITC_Zepto_test_1/Merged_PLA_PCA_SD.xlsx", import.meta.url));
 const dashboardProjectDirectory = fileURLToPath(new URL(".", import.meta.url));
@@ -53,6 +55,7 @@ const dashboardMetricsPath = fileURLToPath(new URL("./public/data/metrics.json",
 const dashboardCampaignsPath = fileURLToPath(new URL("./public/data/campaigns.json", import.meta.url));
 const dashboardProductReportPath = fileURLToPath(new URL("./public/data/product-report.json", import.meta.url));
 const dashboardKeywordReportPath = fileURLToPath(new URL("./public/data/keyword-report.json", import.meta.url));
+const dashboardMonthOnMonthPath = fileURLToPath(new URL("./public/data/month-on-month.json", import.meta.url));
 const campaignConfirmationsPath = `${scriptDirectory}campaign-confirmations.txt`;
 const localDataDirectory = join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "Dentsu", "Zepto");
 const dashboardPreferencesPath = join(localDataDirectory, "dashboard-preferences.json");
@@ -62,7 +65,7 @@ const maximumDataBuildOutputLength = 20_000;
 const fixedStartAssignment = /^([ \t]*FIXED_START[ \t]*=[ \t]*date\()(\d{4}),[ \t]*(\d{1,2}),[ \t]*(\d{1,2})(\)[^\r\n]*)$/gm;
 const refreshDaysAssignment = /^([ \t]*REFRESH_DAYS[ \t]*=[ \t]*)(\d+)([^\r\n]*)$/gm;
 const allowedRefreshDays = [1, 2, 3, 5, 7] as const;
-const timedTaskActions: RunAction[] = ["download", "merge", "retry", "productKeyword", "keywordMerge"];
+const timedTaskActions: RunAction[] = ["download", "merge", "retry", "productKeyword", "keywordMerge", "mom"];
 
 type TaskDurationRecord = {
   action: RunAction;
@@ -101,7 +104,7 @@ async function averageTaskDuration(action: RunAction): Promise<number | null> {
 }
 
 async function averageTaskItemDuration(action: RunAction): Promise<{ averageMs: number | null; count: number }> {
-  if (!["download", "productKeyword", "retry"].includes(action)) return { averageMs: null, count: 0 };
+  if (!["download", "productKeyword", "retry", "mom"].includes(action)) return { averageMs: null, count: 0 };
   const records = (await readTaskDurationHistory()).filter((entry) => entry.action === action).slice(-30);
   const samples = records.flatMap((entry) => {
     const measured = entry.itemDurationsMs?.filter((value) => Number.isFinite(value) && value >= 0) ?? [];
@@ -164,6 +167,14 @@ function isValidIsoDate(value: string): boolean {
   const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   return day >= 1 && day <= daysInMonth[month - 1];
+}
+
+function isValidYearMonth(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  return year >= 2000 && year <= 2100 && month >= 1 && month <= 12;
 }
 
 function formatPythonDate(year: string, month: string, day: string): string {
@@ -463,13 +474,19 @@ export function terminalRunnerPlugin(): Plugin {
     if (dataBuildInProgress) return;
     dataBuildInProgress = true;
     try {
-      const [workbook, displayWorkbook, keywordProductWorkbook] = await Promise.all([
+      const [workbook, displayWorkbook, keywordProductWorkbook, monthOnMonthWorkbook] = await Promise.all([
         stat(mergedWorkbookPath),
         stat(displayWorkbookPath),
         stat(keywordProductWorkbookPath),
+        stat(monthOnMonthWorkbookPath),
       ]);
-      const sourceTimestamp = Math.max(workbook.mtimeMs, displayWorkbook.mtimeMs, keywordProductWorkbook.mtimeMs);
-      const fingerprint = `${workbook.size}:${workbook.mtimeMs}|${displayWorkbook.size}:${displayWorkbook.mtimeMs}|${keywordProductWorkbook.size}:${keywordProductWorkbook.mtimeMs}`;
+      const sourceTimestamp = Math.max(
+        workbook.mtimeMs,
+        displayWorkbook.mtimeMs,
+        keywordProductWorkbook.mtimeMs,
+        monthOnMonthWorkbook.mtimeMs,
+      );
+      const fingerprint = `${workbook.size}:${workbook.mtimeMs}|${displayWorkbook.size}:${displayWorkbook.mtimeMs}|${keywordProductWorkbook.size}:${keywordProductWorkbook.mtimeMs}|${monthOnMonthWorkbook.size}:${monthOnMonthWorkbook.mtimeMs}`;
       if (fingerprint === lastWorkbookFingerprint && dashboardDataStatus.state === "ready") return;
       lastWorkbookFingerprint = fingerprint;
 
@@ -478,6 +495,7 @@ export function terminalRunnerPlugin(): Plugin {
         stat(dashboardCampaignsPath),
         stat(dashboardProductReportPath),
         stat(dashboardKeywordReportPath),
+        stat(dashboardMonthOnMonthPath),
       ]);
       if (generatedFiles.every((file) => file.mtimeMs >= sourceTimestamp)) {
         dashboardDataStatus = { state: "ready", version: fingerprint, error: null };
@@ -486,10 +504,11 @@ export function terminalRunnerPlugin(): Plugin {
 
       dashboardDataStatus = { state: "building", version: dashboardDataStatus.version, error: null };
       await rebuildDashboardData();
-      const [latestWorkbook, latestDisplayWorkbook, latestKeywordProductWorkbook] = await Promise.all([
+      const [latestWorkbook, latestDisplayWorkbook, latestKeywordProductWorkbook, latestMonthOnMonthWorkbook] = await Promise.all([
         stat(mergedWorkbookPath),
         stat(displayWorkbookPath),
         stat(keywordProductWorkbookPath),
+        stat(monthOnMonthWorkbookPath),
       ]);
       if (
         latestWorkbook.size !== workbook.size ||
@@ -497,17 +516,26 @@ export function terminalRunnerPlugin(): Plugin {
         latestDisplayWorkbook.size !== displayWorkbook.size ||
         latestDisplayWorkbook.mtimeMs !== displayWorkbook.mtimeMs ||
         latestKeywordProductWorkbook.size !== keywordProductWorkbook.size ||
-        latestKeywordProductWorkbook.mtimeMs !== keywordProductWorkbook.mtimeMs
+        latestKeywordProductWorkbook.mtimeMs !== keywordProductWorkbook.mtimeMs ||
+        latestMonthOnMonthWorkbook.size !== monthOnMonthWorkbook.size ||
+        latestMonthOnMonthWorkbook.mtimeMs !== monthOnMonthWorkbook.mtimeMs
       ) {
         lastWorkbookFingerprint = null;
         dashboardDataStatus = { state: "checking", version: dashboardDataStatus.version, error: null };
         return;
       }
-      const refreshedFiles = await Promise.all([stat(dashboardMetricsPath), stat(dashboardCampaignsPath)]);
+      const refreshedFiles = await Promise.all([
+        stat(dashboardMetricsPath),
+        stat(dashboardCampaignsPath),
+        stat(dashboardProductReportPath),
+        stat(dashboardKeywordReportPath),
+        stat(dashboardMonthOnMonthPath),
+      ]);
       const latestSourceTimestamp = Math.max(
         latestWorkbook.mtimeMs,
         latestDisplayWorkbook.mtimeMs,
         latestKeywordProductWorkbook.mtimeMs,
+        latestMonthOnMonthWorkbook.mtimeMs,
       );
       if (refreshedFiles.some((file) => file.mtimeMs < latestSourceTimestamp)) {
         throw new Error("Generated dashboard data is older than a source workbook.");
@@ -526,8 +554,8 @@ export function terminalRunnerPlugin(): Plugin {
     if (!runState) return;
     runState.output = (runState.output + text).slice(-maximumOutputLength);
     runState.output = runState.output.replace(/(OTP\s+(?:selected(?:\s+at\s+timeout)?|code)\s*[:=]\s*)\d{4,8}/gi, "$1[redacted]");
-    const queued = runState.output.match(/Pre-Flight Complete:\s*(\d+)\s+items? queued|Pre-flight complete:\s*(\d+)\s+Product\/Keyword item\(s\) queued|Successfully parsed\s+(\d+)\s+targeted job\(s\)/i);
-    if (queued) runState.queuedCount = Number(queued[1] ?? queued[2] ?? queued[3]);
+    const queued = runState.output.match(/Pre-Flight Complete:\s*(\d+)\s+items? queued|Pre-flight complete:\s*(\d+)\s+Product\/Keyword item\(s\) queued|Successfully parsed\s+(\d+)\s+targeted job\(s\)|Pre-flight complete:\s*(\d+)\s+monthly report\(s\) queued/i);
+    if (queued) runState.queuedCount = Number(queued[1] ?? queued[2] ?? queued[3] ?? queued[4]);
     const fetchingLines = runState.output.match(/^.*\bFetching\b.*$/gm);
     if (fetchingLines?.length) {
       runState.processedCount = runState.queuedCount === null
@@ -568,7 +596,13 @@ export function terminalRunnerPlugin(): Plugin {
     const requestUrl = new URL(request.url ?? "/", "http://localhost");
     const isDashboardDataStatusRequest = requestUrl.pathname === "/api/dashboard/data-status";
     const isDashboardPreferencesRequest = requestUrl.pathname === "/api/dashboard/preferences";
-    if (!requestUrl.pathname.startsWith("/api/terminal") && !isDashboardDataStatusRequest && !isDashboardPreferencesRequest) {
+    const isMonthOnMonthDownloadRequest = requestUrl.pathname === "/api/mom/download";
+    if (
+      !requestUrl.pathname.startsWith("/api/terminal") &&
+      !isDashboardDataStatusRequest &&
+      !isDashboardPreferencesRequest &&
+      !isMonthOnMonthDownloadRequest
+    ) {
       next();
       return;
     }
@@ -636,6 +670,27 @@ export function terminalRunnerPlugin(): Plugin {
       } catch (error) {
         sendJson(response, 500, {
           error: error instanceof Error ? `Could not scan unmapped campaigns: ${error.message}` : "Could not scan unmapped campaigns.",
+        });
+      }
+      return;
+    }
+
+    if (isMonthOnMonthDownloadRequest && request.method === "GET") {
+      try {
+        const workbook = await readFile(monthOnMonthWorkbookPath);
+        response.writeHead(200, {
+          "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Content-Disposition": 'attachment; filename="Merged_PK_SP_SB.xlsx"',
+          "Content-Length": workbook.byteLength,
+          "Cache-Control": "no-store",
+        });
+        response.end(workbook);
+      } catch (error) {
+        const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
+        sendJson(response, missing ? 404 : 500, {
+          error: missing
+            ? `Month-on-month workbook not found: ${monthOnMonthWorkbookPath}`
+            : `Could not read the month-on-month workbook: ${error instanceof Error ? error.message : "unknown error"}`,
         });
       }
       return;
@@ -931,7 +986,8 @@ export function terminalRunnerPlugin(): Plugin {
         body.action === "productKeyword" ||
         body.action === "keywordMerge" ||
         body.action === "lookupMerge" ||
-        body.action === "login"
+        body.action === "login" ||
+        body.action === "mom"
       )) {
         sendJson(response, 400, { error: "Choose an available campaign task." });
         return;
@@ -949,12 +1005,16 @@ export function terminalRunnerPlugin(): Plugin {
         sendJson(response, 400, { error: "Enter a valid product and keyword start date in YYYY-MM-DD format." });
         return;
       }
+      if (action === "mom" && (typeof body.startMonth !== "string" || !isValidYearMonth(body.startMonth))) {
+        sendJson(response, 400, { error: "Enter a valid month-on-month start month in YYYY-MM format." });
+        return;
+      }
       if (runState?.status === "running") {
         sendJson(response, 409, { error: "A campaign task is already running." });
         return;
       }
 
-      const scriptPath = `${scriptDirectory}${scriptByAction[action]}`;
+      const scriptPath = join(scriptDirectory, scriptByAction[action]);
       if (!existsSync(scriptPath)) {
         sendJson(response, 500, { error: `Could not find the campaign script: ${scriptByAction[action]}` });
         return;
@@ -965,12 +1025,17 @@ export function terminalRunnerPlugin(): Plugin {
       const productKeywordStartDate = action === "productKeyword" && typeof body.startDate === "string"
         ? body.startDate
         : null;
+      const monthOnMonthStartMonth = action === "mom" && typeof body.startMonth === "string"
+        ? body.startMonth
+        : null;
       const averageItemDuration = await averageTaskItemDuration(action);
-      const scriptArguments = productKeywordStartDate
-        ? [productKeywordStartDate]
-        : action === "login"
-          ? ["--login-only"]
-          : [];
+      const scriptArguments = monthOnMonthStartMonth
+        ? [monthOnMonthStartMonth, "ALL", "ALL", "ALL"]
+        : productKeywordStartDate
+          ? [productKeywordStartDate]
+          : action === "login"
+            ? ["--login-only"]
+            : [];
       runState = {
         action,
         status: "running",

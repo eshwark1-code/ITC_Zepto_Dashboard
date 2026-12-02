@@ -1,7 +1,7 @@
 import * as React from "react";
 import { IconAlertCircle, IconArrowLeft, IconCircleCheck, IconDatabasePlus, IconTerminal2, IconX } from "@tabler/icons-react";
 
-type TerminalAction = "download" | "merge" | "retry" | "productKeyword" | "keywordMerge" | "lookupMerge" | "login";
+type TerminalAction = "download" | "merge" | "retry" | "productKeyword" | "keywordMerge" | "lookupMerge" | "login" | "mom";
 type RunStatus = "running" | "completed" | "failed" | "cancelled";
 type TerminalRun = {
   action: TerminalAction;
@@ -94,11 +94,12 @@ function actionLabel(action: TerminalAction): string {
   if (action === "merge") return "Merge workbooks";
   if (action === "retry") return "Retry missing data";
   if (action === "productKeyword") return "Download product & keyword data";
+  if (action === "mom") return "Download month-on-month data";
   if (action === "lookupMerge") return "Update lookup & rebuild campaign report";
   return "Merge product & keyword data";
 }
 
-const timedTaskActions: TerminalAction[] = ["download", "merge", "retry", "productKeyword", "keywordMerge"];
+const timedTaskActions: TerminalAction[] = ["download", "merge", "retry", "productKeyword", "keywordMerge", "mom"];
 
 export default function TerminalPage({
   colorMode,
@@ -170,7 +171,9 @@ export default function TerminalPage({
       key,
       tone: completedSuccessfully ? "success" : "error",
       title: isTimedTask
-        ? `Task ${completedRun.action === "download" ? "01" : completedRun.action === "merge" ? "02" : completedRun.action === "retry" ? "03" : completedRun.action === "productKeyword" ? "04" : "05"} ${completedRun.status === "completed" ? "finished" : "failed"}`
+        ? completedRun.action === "mom"
+          ? `Month-on-month download ${completedRun.status === "completed" ? "finished" : "failed"}`
+          : `Task ${completedRun.action === "download" ? "01" : completedRun.action === "merge" ? "02" : completedRun.action === "retry" ? "03" : completedRun.action === "productKeyword" ? "04" : "05"} ${completedRun.status === "completed" ? "finished" : "failed"}`
         : completedRun.action === "login"
         ? "Zepto login complete"
         : completedRun.action === "lookupMerge"

@@ -44,6 +44,10 @@ def default_keyword_product_workbook_path(project_root: Path) -> Path:
     return project_root.parent / "ITC_Zepto_test_1" / "Z_Test_3" / "Merged_PK_SP_SB.xlsx"
 
 
+def default_month_on_month_workbook_path(project_root: Path) -> Path:
+    return project_root.parent / "ITC_Zepto_test_1" / "Z_Test_3" / "MOM" / "Merged_PK_SP_SB.xlsx"
+
+
 def default_campaign_links_path(project_root: Path) -> Path:
     return project_root.parent / "ITC_Zepto_test_1" / "Z_Test_3" / "Campaign_Links.xlsx"
 
@@ -221,12 +225,88 @@ def build_keyword_product_report(workbook: Path, output_directory: Path) -> tupl
     return product_count, keyword_count
 
 
+def build_month_on_month_report(workbook: Path, output: Path) -> int:
+    """Build the monthly product and keyword rows from the MOM merged workbook."""
+    sheet_specs = (
+        ("Dump SP Product", "SP", "Product", "ProductName"),
+        ("Dump SB Product", "SB", "Product", "ProductName"),
+        ("Dump SP Keyword", "SP", "Keyword", "KeywordName"),
+        ("Dump SB Keyword", "SB", "Keyword", "KeywordName"),
+    )
+    numeric_columns = {
+        "atc": "Atc",
+        "impressions": "Impressions",
+        "clicks": "Clicks",
+        "orders": "Orders",
+        "revenue": "Revenue",
+        "spend": "Spend",
+        "sameSkuOrders": "Same_skus",
+        "otherSkuOrders": "Other_skus",
+    }
+    rows = []
+    for sheet_name, ad_type, report_type, entity_column in sheet_specs:
+        frame = pd.read_excel(workbook, sheet_name=sheet_name)
+        campaign_column = next(
+            (column for column in ("Campaign_name", "CampaignName", "Campaign name", "Campaign") if column in frame.columns),
+            None,
+        )
+        required = {
+            "Month", "Start Date", "End Date", "BrandName", "Category", "City", "BCG",
+            entity_column, *numeric_columns.values(),
+        }
+        if campaign_column:
+            required.add(campaign_column)
+        missing = sorted(required - set(frame.columns))
+        if missing:
+            raise ValueError(f"{sheet_name} is missing required columns: {', '.join(missing)}")
+        if campaign_column is None:
+            raise ValueError(f"{sheet_name} is missing a campaign name column.")
+
+        start_dates = pd.to_datetime(frame["Start Date"], errors="coerce")
+        end_dates = pd.to_datetime(frame["End Date"], errors="coerce")
+        if start_dates.isna().any() or end_dates.isna().any():
+            raise ValueError(f"{sheet_name} contains invalid month date ranges.")
+        month_labels = frame["Month"].fillna("").astype(str).str.strip()
+        month_labels = month_labels.mask(month_labels.eq(""), start_dates.dt.strftime("%B %Y"))
+        prepared = pd.DataFrame({
+            "month": month_labels,
+            "monthKey": start_dates.dt.strftime("%Y-%m"),
+            "startDate": start_dates.dt.strftime("%Y-%m-%d"),
+            "endDate": end_dates.dt.strftime("%Y-%m-%d"),
+            "reportType": report_type,
+            "adType": ad_type,
+            "brandName": normalize_dimension(frame["BrandName"]),
+            "category": normalize_dimension(frame["Category"]),
+            "city": normalize_dimension(frame["City"]),
+            "bcg": normalize_dimension(frame["BCG"]),
+            "itemName": frame[entity_column].fillna("").astype(str).str.strip(),
+            "campaignName": frame[campaign_column].fillna("").astype(str).str.strip(),
+            "matchType": frame["KeywordMatchType"].fillna("").astype(str).str.strip()
+            if "KeywordMatchType" in frame.columns else "",
+            "productId": frame["ProductID"].fillna("").astype(str).str.strip()
+            if "ProductID" in frame.columns else "",
+            "campaignId": frame["Campaign_id"].fillna("").astype(str).str.strip()
+            if "Campaign_id" in frame.columns else "",
+            **{
+                target: pd.to_numeric(frame[source], errors="coerce").fillna(0)
+                for target, source in numeric_columns.items()
+            },
+        })
+        rows.append(prepared)
+
+    combined = pd.concat(rows, ignore_index=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(combined.to_json(orient="records", force_ascii=False) + "\n", encoding="utf-8")
+    return len(combined)
+
+
 def main() -> None:
     project_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description="Build the dashboard metrics and campaign-level data from the merged workbook.")
     parser.add_argument("--workbook", type=Path, default=default_workbook_path(project_root))
     parser.add_argument("--sd-workbook", type=Path, default=default_sd_workbook_path(project_root))
     parser.add_argument("--keyword-product-workbook", type=Path, default=default_keyword_product_workbook_path(project_root))
+    parser.add_argument("--month-on-month-workbook", type=Path, default=default_month_on_month_workbook_path(project_root))
     parser.add_argument("--campaign-links", type=Path, default=default_campaign_links_path(project_root))
     parser.add_argument("--keyword-product-only", action="store_true", help="Refresh product/keyword report data without rebuilding campaign dashboard data.")
     args = parser.parse_args()
@@ -236,6 +316,8 @@ def main() -> None:
         raise FileNotFoundError(f"Sponsored Display source workbook not found: {args.sd_workbook}")
     if not args.keyword_product_workbook.is_file():
         raise FileNotFoundError(f"Keyword/product workbook not found: {args.keyword_product_workbook}")
+    if not args.month_on_month_workbook.is_file():
+        raise FileNotFoundError(f"Month-on-month workbook not found: {args.month_on_month_workbook}")
 
     if not args.keyword_product_only:
         metrics_output = project_root / "public" / "data" / "metrics.json"
@@ -249,6 +331,11 @@ def main() -> None:
         )
         print(f"Wrote {metrics_count} metric groups to {metrics_output}")
         print(f"Wrote {campaign_count} campaign groups to {campaigns_output}")
+    month_on_month_count = build_month_on_month_report(
+        args.month_on_month_workbook,
+        project_root / "public" / "data" / "month-on-month.json",
+    )
+    print(f"Wrote {month_on_month_count} month-on-month rows")
     product_count, keyword_count = build_keyword_product_report(
         args.keyword_product_workbook,
         project_root / "public" / "data",
