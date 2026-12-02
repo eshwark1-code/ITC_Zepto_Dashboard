@@ -51,6 +51,7 @@ type RunnerRun = {
   output: string;
   exitCode: number | null;
   awaitingOtp: boolean;
+  awaitingInput: boolean;
 };
 
 type DataStatus = {
@@ -132,7 +133,8 @@ function isRunnerRun(value: unknown): value is RunnerRun {
     typeof value.startedAt === "string" &&
     typeof value.output === "string" &&
     (typeof value.exitCode === "number" || value.exitCode === null) &&
-    typeof value.awaitingOtp === "boolean";
+    typeof value.awaitingOtp === "boolean" &&
+    typeof value.awaitingInput === "boolean";
 }
 
 function isDataStatus(value: unknown): value is DataStatus {
@@ -292,6 +294,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [run, setRun] = React.useState<RunnerRun | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [otp, setOtp] = React.useState("");
+  const [terminalInput, setTerminalInput] = React.useState("");
   const [downloading, setDownloading] = React.useState(false);
   const [startMonth, setStartMonth] = React.useState("");
   const [reportType, setReportType] = React.useState<ReportType>("Product");
@@ -578,6 +581,38 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
       setOtp("");
     } catch (error) {
       setRunnerError(error instanceof Error ? error.message : "Could not submit the OTP.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitTerminalInput = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const input = terminalInput.trim();
+    if (!input || input.length > 500) {
+      setRunnerError("Enter a response of up to 500 characters.");
+      return;
+    }
+    if (!run?.awaitingInput) {
+      setRunnerError("The script is not currently waiting for input.");
+      return;
+    }
+    setBusy(true);
+    setRunnerError(null);
+    try {
+      const payload = await readJson(await fetch("/api/terminal/input", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input }),
+      }));
+      if (!isRecord(payload) || !isRunnerRun(payload.run)) {
+        throw new Error("The local runner did not return a valid task status.");
+      }
+      previousRunRef.current = payload.run;
+      setRun(payload.run);
+      setTerminalInput("");
+    } catch (error) {
+      setRunnerError(error instanceof Error ? error.message : "Could not send input to the downloader.");
     } finally {
       setBusy(false);
     }
@@ -888,9 +923,34 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                 )}
               </div>
               {run.output && (
-                <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/5 p-3 text-xs text-[var(--text-secondary)]">
+                <pre role="log" aria-live="polite" aria-label="MOM downloader terminal output" className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/5 p-3 text-xs text-[var(--text-secondary)]">
                   {run.output}
                 </pre>
+              )}
+              {run.status === "running" && (
+                <form onSubmit={(event) => void submitTerminalInput(event)} className="mt-3 flex flex-wrap items-end gap-2">
+                  <label htmlFor="mom-terminal-input" className="grid min-w-[220px] flex-1 gap-1 text-xs text-[var(--text-secondary)]">
+                    {run.awaitingInput ? "The script is waiting for input" : "Terminal input"}
+                    <input
+                      id="mom-terminal-input"
+                      type="text"
+                      maxLength={500}
+                      autoComplete="off"
+                      value={terminalInput}
+                      onChange={(event) => setTerminalInput(event.currentTarget.value)}
+                      disabled={!run.awaitingInput || busy}
+                      placeholder={run.awaitingInput ? "Enter the response shown in the output" : "Input will be enabled when the script prompts"}
+                      className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={!run.awaitingInput || busy || !terminalInput.trim()}
+                    className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {busy && run.awaitingInput ? "Sending..." : "Send input"}
+                  </button>
+                </form>
               )}
             </div>
           )}

@@ -17,6 +17,7 @@ type RunState = {
   finishedAt?: string;
   exitCode: number | null;
   awaitingOtp: boolean;
+  awaitingInput: boolean;
   awaitingRows: boolean;
   elapsedMs: number;
   averageDurationMs: number | null;
@@ -579,6 +580,15 @@ export function terminalRunnerPlugin(): Plugin {
       runState.output.lastIndexOf("Re-enter OTP"),
     );
     runState.awaitingOtp = lastOtpPrompt > runState.output.lastIndexOf("[OTP submitted]");
+    const lastInputPrompt = Math.max(
+      runState.output.lastIndexOf("Enter START year (for example 2026):"),
+      runState.output.lastIndexOf("Enter START month number 1-12 (for example 4 for April):"),
+      runState.output.lastIndexOf("Enter number:"),
+    );
+    runState.awaitingInput =
+      runState.action === "mom" &&
+      !runState.awaitingOtp &&
+      lastInputPrompt > runState.output.lastIndexOf("[Input submitted]");
     runState.awaitingRows =
       runState.action === "retry" &&
       runState.output.lastIndexOf("PASTE TERMINAL LOG ROWS BELOW") >
@@ -1043,6 +1053,7 @@ export function terminalRunnerPlugin(): Plugin {
         startedAt: new Date().toISOString(),
         exitCode: null,
         awaitingOtp: false,
+        awaitingInput: false,
         awaitingRows: false,
         elapsedMs: 0,
         averageDurationMs: await averageTaskDuration(action),
@@ -1113,6 +1124,7 @@ export function terminalRunnerPlugin(): Plugin {
           runState!.exitCode = code;
           runState!.finishedAt = finishedAt.toISOString();
           runState!.awaitingOtp = false;
+          runState!.awaitingInput = false;
           runState!.awaitingRows = false;
           childProcess = null;
         })();
@@ -1146,11 +1158,26 @@ export function terminalRunnerPlugin(): Plugin {
         childProcess.stdin.write(`${rows}\n\n`);
         appendOutput("[Retry rows submitted]\n");
         runState.awaitingRows = false;
+      } else if (
+        runState.action === "mom" &&
+        runState.awaitingInput &&
+        typeof body.input === "string" &&
+        body.input.trim().length > 0 &&
+        body.input.length <= 500 &&
+        !/[\r\n]/.test(body.input)
+      ) {
+        childProcess.stdin.write(`${body.input.trim()}\n`);
+        runState.awaitingInput = false;
+        appendOutput("[Input submitted]\n");
       } else {
         sendJson(response, 400, {
           error: runState.awaitingOtp
             ? "Enter a 4–8 digit OTP only when the task asks for it."
-            : "Paste retry rows only when the missing-data task asks for them.",
+            : runState.awaitingRows
+              ? "Paste retry rows only when the missing-data task asks for them."
+              : runState.awaitingInput
+                ? "Enter one line of text (up to 500 characters) only when the MOM script asks for it."
+                : "The active task is not waiting for input.",
         });
         return;
       }

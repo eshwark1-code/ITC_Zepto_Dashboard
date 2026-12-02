@@ -11,6 +11,7 @@ type TerminalRun = {
   finishedAt?: string;
   exitCode: number | null;
   awaitingOtp: boolean;
+  awaitingInput: boolean;
   awaitingRows: boolean;
   elapsedMs: number;
   averageDurationMs: number | null;
@@ -112,6 +113,7 @@ export default function TerminalPage({
 }) {
   const [run, setRun] = React.useState<TerminalRun | null>(null);
   const [otp, setOtp] = React.useState("");
+  const [terminalInput, setTerminalInput] = React.useState("");
   const [retryRows, setRetryRows] = React.useState("");
   const [productKeywordStartDate, setProductKeywordStartDate] = React.useState("");
   const [runnerError, setRunnerError] = React.useState<string | null>(null);
@@ -141,7 +143,7 @@ export default function TerminalPage({
   const [lookupOptions, setLookupOptions] = React.useState<LookupOptions>({ category: [], city: [], bcg: [], matchType: [], pca: [] });
   const [pendingLookupCampaigns, setPendingLookupCampaigns] = React.useState<string[]>(readPendingLookupCampaigns);
   const [customLookupFields, setCustomLookupFields] = React.useState<Record<LookupOptionField, boolean>>({ category: false, city: false, bcg: false, matchType: false, pca: false });
-  const [busyAction, setBusyAction] = React.useState<TerminalAction | "stop" | "otp" | null>(null);
+  const [busyAction, setBusyAction] = React.useState<TerminalAction | "stop" | "otp" | "input" | null>(null);
   const [completionNotification, setCompletionNotification] = React.useState<CompletionNotification | null>(null);
   const outputRef = React.useRef<HTMLPreElement>(null);
   const previousRunRef = React.useRef<TerminalRun | null>(null);
@@ -335,6 +337,31 @@ export default function TerminalPage({
       else setOtp("");
     } catch (error) {
       setRunnerError(error instanceof Error ? error.message : "Could not submit the OTP.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const submitTerminalInput = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const input = terminalInput.trim();
+    if (!input || input.length > 500) {
+      setRunnerError("Enter a response of up to 500 characters.");
+      return;
+    }
+    setBusyAction("input");
+    setRunnerError(null);
+    try {
+      const response = await fetch("/api/terminal/input", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input }),
+      });
+      const payload = await readApiResponse(response);
+      setRun(payload.run ?? null);
+      setTerminalInput("");
+    } catch (error) {
+      setRunnerError(error instanceof Error ? error.message : "Could not send input to the task.");
     } finally {
       setBusyAction(null);
     }
@@ -1066,6 +1093,32 @@ export default function TerminalPage({
                     className="self-end rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-[var(--palette-seashell)] disabled:opacity-50"
                   >
                     {busyAction === "otp" ? "Sending…" : "Submit rows"}
+                  </button>
+                </div>
+              </form>
+            )}
+            {run?.awaitingInput && running && (
+              <form className="terminal-input-row" onSubmit={(event) => void submitTerminalInput(event)}>
+                <label htmlFor="terminal-script-input" className="text-xs font-semibold">
+                  The script is waiting for input
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    id="terminal-script-input"
+                    type="text"
+                    maxLength={500}
+                    autoComplete="off"
+                    value={terminalInput}
+                    onChange={(event) => setTerminalInput(event.currentTarget.value)}
+                    className="min-w-0 flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                    placeholder="Enter the response shown in the output"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busyAction !== null || !terminalInput.trim()}
+                    className="self-end rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-[var(--palette-seashell)] disabled:opacity-50"
+                  >
+                    {busyAction === "input" ? "Sending…" : "Send input"}
                   </button>
                 </div>
               </form>
