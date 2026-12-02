@@ -7,6 +7,12 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $repoRoot
 
+$graphifyBuildLock = Join-Path $repoRoot "graphify-out\.rebuild.lock"
+if (Test-Path -LiteralPath $graphifyBuildLock) {
+    if (-not $Quiet) { Write-Host "Graphify rebuild is in progress; auto-sync will retry on its next run." }
+    exit 0
+}
+
 function Invoke-Git {
     param([Parameter(Mandatory)][string[]]$Arguments)
 

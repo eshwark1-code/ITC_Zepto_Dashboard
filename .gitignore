@@ -11,3 +11,4 @@
 **/local_credentials.py
 graphify/cache/
 graphify-out/cache/
+graphify-out/.rebuild.lock

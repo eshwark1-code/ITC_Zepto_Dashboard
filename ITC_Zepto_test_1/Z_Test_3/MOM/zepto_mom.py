@@ -40,8 +40,11 @@ import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from browser_profile_lock import BrowserProfileError, browser_profile_lock
+
 import pandas as pd
-from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+from playwright.sync_api import Error as PlaywrightError, sync_playwright, TimeoutError as PWTimeout
 
 # ==============================================================================
 # LOGIN
@@ -1043,10 +1046,17 @@ def run_downloads(year: int, month: int, data_types):
     SESSION_DIR.mkdir(parents=True, exist_ok=True)
     results, no_data_list, failed_list = [], [], []
 
-    with sync_playwright() as p:
-        context = p.chromium.launch_persistent_context(
-            str(SESSION_DIR), channel="chrome", headless=HEADLESS,
-            accept_downloads=True, args=["--no-first-run", "--no-default-browser-check"])
+    with browser_profile_lock(SESSION_DIR.parent / "kw_p.lock"), sync_playwright() as p:
+        try:
+            context = p.chromium.launch_persistent_context(
+                str(SESSION_DIR), channel="chrome", headless=HEADLESS,
+                accept_downloads=True, args=["--no-first-run", "--no-default-browser-check"])
+        except PlaywrightError as exc:
+            raise BrowserProfileError(
+                f"Chrome could not open the saved profile at {SESSION_DIR}. "
+                "Another downloader may still be using it; wait for that run to finish and retry. "
+                f"Playwright error: {exc}"
+            ) from exc
         context.set_default_timeout(45000)
         context.set_default_navigation_timeout(60000)
         page = context.pages[0] if context.pages else context.new_page()
@@ -1320,4 +1330,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BrowserProfileError as error:
+        log(f"[error] {error}")
+        raise SystemExit(1) from None
