@@ -629,7 +629,9 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
 
   const toggleBrand = (brand: string) => {
     setSelectedBrands((current) => {
-      const selected = current ?? brandFilterOptions;
+      const selected = current === null
+        ? brandFilterOptions
+        : current.filter((item) => brandFilterOptions.includes(item));
       const next = selected.includes(brand)
         ? selected.filter((item) => item !== brand)
         : [...selected, brand];
@@ -640,7 +642,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
     const latestMonth = monthOptions[monthOptions.length - 1];
     if (!latestMonth) return;
     const priorMonth = monthOptions[monthOptions.length - 2] ?? latestMonth;
-    setSelectedBrands(MTY_REFERENCE_BRANDS.filter((brand) => brandFilterOptions.includes(brand)));
+    setSelectedBrands(MTY_REFERENCE_BRANDS);
     setSelectedCategory("all");
     setSelectedCity("all");
     setSelectedBcg("all");
@@ -1367,166 +1369,137 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
           </p>
         )}
 
-        <section className="panel space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="mom-report-layout">
+          <aside className="panel mom-report-filter-rail space-y-3">
             <div>
-              <p className="eyebrow">Month-only period selection</p>
-              <h2 className="mt-1 text-base font-semibold">Choose comparison periods</h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Each period includes complete calendar months, including the first and last month selected.
+              <h2 className="text-sm font-bold">Campaign filters</h2>
+              <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                Reference scope: Engage, Fiama, Nimyle, and Savlon; excludes Dermafique and unmapped rows.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => {
-                setPeriodA(periodB);
-                setPeriodB(periodA);
-              }}
-              className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
+              onClick={applyMtyReferenceScope}
+              disabled={!monthOptions.length || loading}
+              className="w-full rounded-xl border border-[var(--accent-primary)] bg-[var(--surface-selected)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Swap periods
+              Match MTY reference
             </button>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {([
-              ["Period A", periodA, setPeriodA],
-              ["Period B", periodB, setPeriodB],
-            ] as const).map(([label, range, setter]) => (
-              <fieldset key={label} className="grid gap-3 rounded-xl border border-[var(--border-color)] p-3 sm:grid-cols-2">
-                <legend className="px-1 text-xs font-semibold">{label}</legend>
-                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                  From month
-                  <input
-                    type="month"
-                    value={range.from}
-                    min={monthOptions[0]}
-                    max={monthOptions[monthOptions.length - 1]}
-                    onChange={(event) => selectRangeMonth(setter, "from", event.currentTarget.value)}
-                    disabled={!monthOptions.length}
-                    className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-                  />
-                </label>
-                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                  To month
-                  <input
-                    type="month"
-                    value={range.to}
-                    min={monthOptions[0]}
-                    max={monthOptions[monthOptions.length - 1]}
-                    onChange={(event) => selectRangeMonth(setter, "to", event.currentTarget.value)}
-                    disabled={!monthOptions.length}
-                    className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-                  />
-                </label>
-              </fieldset>
-            ))}
-          </div>
-        </section>
-
-        <section className="panel space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="eyebrow">Report controls</p>
-              <h2 className="mt-1 text-base font-semibold">Filter the data shown</h2>
-            </div>
             <button
               type="button"
               onClick={() => setShowFilters((visible) => !visible)}
-              className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
+              aria-expanded={showFilters}
+              className="w-full rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
             >
               {showFilters ? "Hide filters" : "Show filters"}
             </button>
-          </div>
-          {showFilters && (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                Report
-                <select
-                  value={reportType}
-                  onChange={(event) => setReportType(event.currentTarget.value as ReportType)}
-                  className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-                >
-                  {reportTypes.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                Brand
-                <select value={selectedBrand} onChange={(event) => setSelectedBrand(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                  <option value="all">All brands</option>
-                  {brandFilterOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                Category
-                <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                  <option value="all">All categories</option>
-                  {categoryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                City
-                <select value={selectedCity} onChange={(event) => setSelectedCity(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                  <option value="all">All cities</option>
-                  {cityOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                BCG
-                <select value={selectedBcg} onChange={(event) => setSelectedBcg(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                  <option value="all">All BCG values</option>
-                  {bcgOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                Campaign contains
-                <input
-                  type="search"
-                  list="mom-campaign-options"
-                  value={selectedCampaign === "all" ? "" : selectedCampaign}
-                  onChange={(event) => setSelectedCampaign(event.currentTarget.value || "all")}
-                  placeholder="All campaigns"
-                  autoComplete="off"
-                  className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-                />
-                <datalist id="mom-campaign-options">
-                  {campaignOptions.map((option) => <option key={option} value={option} />)}
-                </datalist>
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                Campaign type
-                <select value={selectedCampaignType} onChange={(event) => setSelectedCampaignType(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                  <option value="all">All campaign types</option>
-                  {campaignTypeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
-                Detail month
-                <select value={selectedMonth} onChange={(event) => setSelectedMonth(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                  <option value="all">All months in period</option>
-                  {monthOptions.map((option) => <option key={option} value={option}>{formatMonth(option)}</option>)}
-                </select>
-              </label>
-              <label className="relative grid gap-1 text-xs text-[var(--text-secondary)]">
-                Search
-                <span className="relative">
-                  <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+            {showFilters && (
+              <div className="grid gap-3">
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  Report
+                  <select
+                    value={reportType}
+                    onChange={(event) => setReportType(event.currentTarget.value as ReportType)}
+                    className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                  >
+                    {reportTypes.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <details className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)]">
+                  <summary className="cursor-pointer px-3 py-2 text-sm text-[var(--text-primary)]">
+                    Brand · {selectedBrands === null ? "All brands" : selectedBrands.length === 0 ? "None selected" : `${selectedBrands.length} selected`}
+                  </summary>
+                  <div className="grid max-h-48 gap-1 overflow-y-auto border-t border-[var(--border-color)] p-2 text-xs text-[var(--text-secondary)]">
+                    <label className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-[var(--surface-hover)]">
+                      <input
+                        type="checkbox"
+                        checked={selectedBrands === null}
+                        onChange={(event) => setSelectedBrands(event.currentTarget.checked ? null : [])}
+                      />
+                      All brands
+                    </label>
+                    {brandFilterOptions.map((brand) => (
+                      <label key={brand} className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-[var(--surface-hover)]">
+                        <input
+                          type="checkbox"
+                          checked={selectedBrands === null || selectedBrands.includes(brand)}
+                          onChange={() => toggleBrand(brand)}
+                        />
+                        <span className="truncate">{brand}</span>
+                      </label>
+                    ))}
+                  </div>
+                </details>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  Category
+                  <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                    <option value="all">All categories</option>
+                    {categoryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  City
+                  <select value={selectedCity} onChange={(event) => setSelectedCity(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                    <option value="all">All cities</option>
+                    {cityOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  BCG
+                  <select value={selectedBcg} onChange={(event) => setSelectedBcg(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                    <option value="all">All BCG values</option>
+                    {bcgOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  Campaign contains
                   <input
                     type="search"
-                    value={search}
-                    onChange={(event) => setSearch(event.currentTarget.value)}
-                    placeholder="Product, keyword, campaign..."
-                    className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)]"
+                    list="mom-campaign-options"
+                    value={selectedCampaign === "all" ? "" : selectedCampaign}
+                    onChange={(event) => setSelectedCampaign(event.currentTarget.value || "all")}
+                    placeholder="All campaigns"
+                    autoComplete="off"
+                    className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
                   />
-                </span>
-              </label>
-              <fieldset className="sm:col-span-2 lg:col-span-4">
-                <legend className="mb-2 text-xs text-[var(--text-secondary)]">Ad format · {selectedAdTypes.length} selected</legend>
-                <div className="flex flex-wrap gap-2">
+                  <datalist id="mom-campaign-options">
+                    {campaignOptions.map((option) => <option key={option} value={option} />)}
+                  </datalist>
+                </label>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  Campaign type
+                  <select value={selectedCampaignType} onChange={(event) => setSelectedCampaignType(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                    <option value="all">All campaign types</option>
+                    {campaignTypeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  Detail month
+                  <select value={selectedMonth} onChange={(event) => setSelectedMonth(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                    <option value="all">All months in period</option>
+                    {monthOptions.map((option) => <option key={option} value={option}>{formatMonth(option)}</option>)}
+                  </select>
+                </label>
+                <label className="relative grid gap-1 text-xs text-[var(--text-secondary)]">
+                  Search
+                  <span className="relative">
+                    <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(event) => setSearch(event.currentTarget.value)}
+                      placeholder="Product, keyword, campaign..."
+                      className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)]"
+                    />
+                  </span>
+                </label>
+                <fieldset className="grid gap-2">
+                  <legend className="mb-1 text-xs text-[var(--text-secondary)]">Ad format · {selectedAdTypes.length} selected</legend>
                   <button
                     type="button"
                     aria-pressed={availableAdTypes.every((adType) => selectedAdTypes.includes(adType))}
                     onClick={() => setSelectedAdTypes(availableAdTypes)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-semibold ${availableAdTypes.every((adType) => selectedAdTypes.includes(adType)) ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
+                    className={`w-full rounded-lg border px-3 py-2 text-left text-xs font-semibold ${availableAdTypes.every((adType) => selectedAdTypes.includes(adType)) ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
                   >
                     All formats
                   </button>
@@ -1536,23 +1509,79 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                       type="button"
                       aria-pressed={selectedAdTypes.includes(adType)}
                       onClick={() => toggleAdType(adType)}
-                      className={`rounded-lg border px-3 py-2 text-xs font-semibold ${selectedAdTypes.includes(adType) ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
+                      className={`w-full rounded-lg border px-3 py-2 text-left text-xs font-semibold ${selectedAdTypes.includes(adType) ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
                     >
                       {adType === "SP" ? "Sponsored Products (SP)" : adType === "SB" ? "Sponsored Brands (SB)" : "Sponsored Display (SD)"}
                     </button>
                   ))}
-                </div>
-              </fieldset>
+                </fieldset>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2 border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
+              <span>{loading ? "Loading workbook data..." : `${formatCount(filteredRows.length)} matching rows`}</span>
+              <span>·</span>
+              <span>{reportType}</span>
+              <span>·</span>
+              <span>{activeAdTypes} formats</span>
             </div>
-          )}
-          <div className="flex flex-wrap gap-2 border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
-            <span>{loading ? "Loading workbook data..." : `${formatCount(filteredRows.length)} matching rows`}</span>
-            <span>·</span>
-            <span>{reportType}</span>
-            <span>·</span>
-            <span>{activeAdTypes} formats</span>
-          </div>
-        </section>
+          </aside>
+
+          <div className="mom-report-content space-y-5">
+            <section className="panel space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="eyebrow">Month-only period selection</p>
+                  <h2 className="mt-1 text-base font-semibold">Choose comparison periods</h2>
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    Each period includes complete calendar months, including the first and last month selected.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPeriodA(periodB);
+                    setPeriodB(periodA);
+                  }}
+                  className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
+                >
+                  Swap periods
+                </button>
+              </div>
+              <div className="grid gap-4 lg:grid-cols-2">
+                {([
+                  ["Period A", periodA, setPeriodA],
+                  ["Period B", periodB, setPeriodB],
+                ] as const).map(([label, range, setter]) => (
+                  <fieldset key={label} className="grid gap-3 rounded-xl border border-[var(--border-color)] p-3 sm:grid-cols-2">
+                    <legend className="px-1 text-xs font-semibold">{label}</legend>
+                    <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                      From month
+                      <input
+                        type="month"
+                        value={range.from}
+                        min={monthOptions[0]}
+                        max={monthOptions[monthOptions.length - 1]}
+                        onChange={(event) => selectRangeMonth(setter, "from", event.currentTarget.value)}
+                        disabled={!monthOptions.length}
+                        className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                      />
+                    </label>
+                    <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                      To month
+                      <input
+                        type="month"
+                        value={range.to}
+                        min={monthOptions[0]}
+                        max={monthOptions[monthOptions.length - 1]}
+                        onChange={(event) => selectRangeMonth(setter, "to", event.currentTarget.value)}
+                        disabled={!monthOptions.length}
+                        className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                      />
+                    </label>
+                  </fieldset>
+                ))}
+              </div>
+            </section>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {kpiCards.map((card) => (
@@ -1654,6 +1683,8 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
 
         {renderRowsTable(detailRowsA, "Period A detail", "A", selectedRowsA)}
         {renderRowsTable(detailRowsB, "Period B detail", "B", selectedRowsB)}
+          </div>
+        </div>
       </div>
     </main>
   );
