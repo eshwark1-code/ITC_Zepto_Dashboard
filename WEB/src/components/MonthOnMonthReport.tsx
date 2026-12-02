@@ -88,6 +88,7 @@ const reportTypes: Array<{ value: ReportType; label: string }> = [
   { value: "Keyword", label: "Keyword level" },
 ];
 const adTypes: AdType[] = ["SP", "SB", "SD"];
+const MTY_REFERENCE_BRANDS = ["Engage", "Fiama", "Nimyle", "Savlon"];
 const detailColumnDefinitions: Array<{ key: DetailSortKey; label: string }> = [
   { key: "campaignName", label: "Campaign name" },
   { key: "itemName", label: "Product / keyword" },
@@ -449,7 +450,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [startMonth, setStartMonth] = React.useState("");
   const [reportType, setReportType] = React.useState<ReportType>("Product");
   const [selectedAdTypes, setSelectedAdTypes] = React.useState<AdType[]>(["SP", "SB"]);
-  const [selectedBrand, setSelectedBrand] = React.useState("all");
+  const [selectedBrands, setSelectedBrands] = React.useState<string[] | null>(null);
   const [selectedCategory, setSelectedCategory] = React.useState("all");
   const [selectedCity, setSelectedCity] = React.useState("all");
   const [selectedBcg, setSelectedBcg] = React.useState("all");
@@ -626,10 +627,36 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const campaignOptions = React.useMemo(() => uniqueValues(reportRows, "campaignName"), [reportRows]);
   const campaignTypeOptions = React.useMemo(() => uniqueValues(reportRows, "campaignType"), [reportRows]);
 
+  const toggleBrand = (brand: string) => {
+    setSelectedBrands((current) => {
+      const selected = current ?? brandFilterOptions;
+      const next = selected.includes(brand)
+        ? selected.filter((item) => item !== brand)
+        : [...selected, brand];
+      return next.length === brandFilterOptions.length ? null : next;
+    });
+  };
+  const applyMtyReferenceScope = () => {
+    const latestMonth = monthOptions[monthOptions.length - 1];
+    if (!latestMonth) return;
+    const priorMonth = monthOptions[monthOptions.length - 2] ?? latestMonth;
+    setSelectedBrands(MTY_REFERENCE_BRANDS.filter((brand) => brandFilterOptions.includes(brand)));
+    setSelectedCategory("all");
+    setSelectedCity("all");
+    setSelectedBcg("all");
+    setSelectedCampaign("all");
+    setSelectedCampaignType("all");
+    setSelectedMonth("all");
+    setSelectedAdTypes(availableAdTypes);
+    setSearch("");
+    setPeriodA({ from: latestMonth, to: latestMonth });
+    setPeriodB({ from: priorMonth, to: priorMonth });
+  };
+
   const filteredRows = React.useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return reportRows.filter((row) =>
-      (selectedBrand === "all" || row.brandName === selectedBrand) &&
+      (selectedBrands === null || selectedBrands.includes(row.brandName)) &&
       (selectedCategory === "all" || row.category === selectedCategory) &&
       (selectedCity === "all" || row.city === selectedCity) &&
       (selectedBcg === "all" || row.bcg === selectedBcg) &&
@@ -641,7 +668,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
       ].join(" ").toLocaleLowerCase().includes(query)),
     );
   }, [
-    reportRows, search, selectedBrand, selectedCampaign, selectedCampaignType, selectedCategory, selectedCity, selectedBcg,
+    reportRows, search, selectedBrands, selectedCampaign, selectedCampaignType, selectedCategory, selectedCity, selectedBcg,
   ]);
 
   const periodDatesA = React.useMemo(() => monthRangeToDates(periodA), [periodA]);
@@ -692,7 +719,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
 
   React.useEffect(() => {
     setVisibleCount(100);
-  }, [search, selectedAdTypes, selectedBrand, selectedCampaign, selectedCampaignType, selectedCategory, selectedCity, selectedBcg, selectedMonth, reportType, periodA, periodB]);
+  }, [search, selectedAdTypes, selectedBrands, selectedCampaign, selectedCampaignType, selectedCategory, selectedCity, selectedBcg, selectedMonth, reportType, periodA, periodB]);
 
   const startDownload = async () => {
     if (!startMonth) {
