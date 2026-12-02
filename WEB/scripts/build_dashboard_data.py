@@ -226,12 +226,15 @@ def build_keyword_product_report(workbook: Path, output_directory: Path) -> tupl
 
 
 def build_month_on_month_report(workbook: Path, output: Path) -> int:
-    """Build the monthly product and keyword rows from the MOM merged workbook."""
+    """Build the monthly product, keyword, and campaign rows from the MOM workbook."""
     sheet_specs = (
         ("Dump SP Product", "SP", "Product", "ProductName"),
         ("Dump SB Product", "SB", "Product", "ProductName"),
         ("Dump SP Keyword", "SP", "Keyword", "KeywordName"),
         ("Dump SB Keyword", "SB", "Keyword", "KeywordName"),
+        ("Dump SP Campaign", "SP", "Campaign", None),
+        ("Dump SB Campaign", "SB", "Campaign", None),
+        ("Dump SD Campaign", "SD", "Campaign", None),
     )
     numeric_columns = {
         "atc": "Atc",
@@ -242,9 +245,14 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
         "spend": "Spend",
         "sameSkuOrders": "Same_skus",
         "otherSkuOrders": "Other_skus",
+        "dailyBudget": "Daily_budget",
     }
+    with pd.ExcelFile(workbook) as excel_file:
+        available_sheets = set(excel_file.sheet_names)
     rows = []
     for sheet_name, ad_type, report_type, entity_column in sheet_specs:
+        if sheet_name not in available_sheets:
+            continue
         frame = pd.read_excel(workbook, sheet_name=sheet_name)
         campaign_column = next(
             (column for column in ("Campaign_name", "CampaignName", "Campaign name", "Campaign") if column in frame.columns),
@@ -252,10 +260,10 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
         )
         required = {
             "Month", "Start Date", "End Date", "BrandName", "Category", "City", "BCG",
-            entity_column, *numeric_columns.values(),
+            "Atc", "Impressions", "Clicks", "Orders", "Revenue", "Spend", "Same_skus", "Other_skus",
         }
-        if campaign_column:
-            required.add(campaign_column)
+        if entity_column:
+            required.add(entity_column)
         missing = sorted(required - set(frame.columns))
         if missing:
             raise ValueError(f"{sheet_name} is missing required columns: {', '.join(missing)}")
@@ -268,6 +276,8 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
             raise ValueError(f"{sheet_name} contains invalid month date ranges.")
         month_labels = frame["Month"].fillna("").astype(str).str.strip()
         month_labels = month_labels.mask(month_labels.eq(""), start_dates.dt.strftime("%B %Y"))
+        campaign_names = frame[campaign_column].fillna("").astype(str).str.strip()
+        item_names = campaign_names if entity_column is None else frame[entity_column].fillna("").astype(str).str.strip()
         prepared = pd.DataFrame({
             "month": month_labels,
             "monthKey": start_dates.dt.strftime("%Y-%m"),
@@ -279,8 +289,12 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
             "category": normalize_dimension(frame["Category"]),
             "city": normalize_dimension(frame["City"]),
             "bcg": normalize_dimension(frame["BCG"]),
-            "itemName": frame[entity_column].fillna("").astype(str).str.strip(),
-            "campaignName": frame[campaign_column].fillna("").astype(str).str.strip(),
+            "itemName": item_names,
+            "campaignName": campaign_names,
+            "campaignType": frame["CampaignType"].fillna("").astype(str).str.strip()
+            if "CampaignType" in frame.columns else "",
+            "campaignStatus": frame["Status"].fillna("").astype(str).str.strip()
+            if "Status" in frame.columns else "",
             "matchType": frame["KeywordMatchType"].fillna("").astype(str).str.strip()
             if "KeywordMatchType" in frame.columns else "",
             "productId": frame["ProductID"].fillna("").astype(str).str.strip()
@@ -288,12 +302,17 @@ def build_month_on_month_report(workbook: Path, output: Path) -> int:
             "campaignId": frame["Campaign_id"].fillna("").astype(str).str.strip()
             if "Campaign_id" in frame.columns else "",
             **{
-                target: pd.to_numeric(frame[source], errors="coerce").fillna(0)
+                target: pd.to_numeric(
+                    frame[source] if source in frame.columns else pd.Series(0, index=frame.index),
+                    errors="coerce",
+                ).fillna(0)
                 for target, source in numeric_columns.items()
             },
         })
         rows.append(prepared)
 
+    if not rows:
+        raise ValueError("The month-on-month workbook has no supported Product, Keyword, or Campaign sheets.")
     combined = pd.concat(rows, ignore_index=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(combined.to_json(orient="records", force_ascii=False) + "\n", encoding="utf-8")

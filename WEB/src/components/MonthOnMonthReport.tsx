@@ -1,19 +1,35 @@
 import * as React from "react";
 import { IconArrowLeft, IconDownload, IconRefresh, IconSearch } from "@tabler/icons-react";
+import {
+  PeriodComparisonMatrix,
+  type PeriodComparisonDataRow,
+  type PeriodComparisonMetric,
+  type PeriodComparisonMetricKey,
+  type PeriodComparisonPreferences,
+  type PeriodComparisonRange,
+} from "./ui/period-comparison-matrix";
+
+type ReportType = "Product" | "Keyword" | "Campaign";
+type AdType = "SP" | "SB" | "SD";
+type MonthRange = { from: string; to: string };
+type DetailSortKey = "monthKey" | "brandName" | "itemName" | "campaignName" | "spend" | "revenue" | "orders" | "clicks" | "impressions";
+type SortDirection = "asc" | "desc";
 
 type MonthOnMonthRow = {
   month: string;
   monthKey: string;
   startDate: string;
   endDate: string;
-  reportType: "Product" | "Keyword";
-  adType: "SP" | "SB";
+  reportType: ReportType;
+  adType: AdType;
   brandName: string;
   category: string;
   city: string;
   bcg: string;
   itemName: string;
   campaignName: string;
+  campaignType: string;
+  campaignStatus: string;
   matchType: string;
   productId: string;
   campaignId: string;
@@ -25,6 +41,7 @@ type MonthOnMonthRow = {
   spend: number;
   sameSkuOrders: number;
   otherSkuOrders: number;
+  dailyBudget: number;
 };
 
 type RunnerRun = {
@@ -42,6 +59,49 @@ type DataStatus = {
   error: string | null;
 };
 
+type Totals = {
+  spend: number;
+  revenue: number;
+  impressions: number;
+  clicks: number;
+  orders: number;
+  sameSkuOrders: number;
+  otherSkuOrders: number;
+  atc: number;
+  dailyBudget: number;
+  campaignCount: number;
+};
+
+type MonthlyBreakdown = Totals & {
+  monthKey: string;
+  daysCovered: number;
+};
+
+const reportTypes: ReportType[] = ["Product", "Keyword", "Campaign"];
+const adTypes: AdType[] = ["SP", "SB", "SD"];
+const allComparisonMetrics: PeriodComparisonMetric[] = [
+  { key: "spend", label: "Spend", format: "currency" },
+  { key: "revenue", label: "Revenue", format: "currency" },
+  { key: "impressions", label: "Impressions", format: "number" },
+  { key: "clicks", label: "Clicks", format: "number" },
+  { key: "orders", label: "Orders", format: "number" },
+  { key: "sameSkuOrders", label: "Same SKU orders", format: "number" },
+  { key: "otherSkuOrders", label: "Other SKU orders", format: "number" },
+  { key: "aov", label: "AOV", format: "currency" },
+  { key: "ctr", label: "CTR", format: "percent" },
+  { key: "cvr", label: "CVR", format: "percent" },
+  { key: "cpc", label: "CPC", format: "currency" },
+  { key: "roas", label: "ROAS", format: "ratio" },
+  { key: "acos", label: "ACOS", format: "percent" },
+];
+
+const initialComparisonPreferences: PeriodComparisonPreferences = {
+  visibleMetrics: allComparisonMetrics.map(({ key }) => key),
+  selectedMetric: "spend",
+  sortKey: "change",
+  sortDirection: "desc",
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
@@ -50,15 +110,15 @@ function isMonthOnMonthRow(value: unknown): value is MonthOnMonthRow {
   if (!isRecord(value)) return false;
   const stringFields = [
     "month", "monthKey", "startDate", "endDate", "brandName", "category", "city", "bcg",
-    "itemName", "campaignName", "matchType", "productId", "campaignId",
+    "itemName", "campaignName", "campaignType", "campaignStatus", "matchType", "productId", "campaignId",
   ];
   const numericFields = [
-    "atc", "impressions", "clicks", "orders", "revenue", "spend", "sameSkuOrders", "otherSkuOrders",
+    "atc", "impressions", "clicks", "orders", "revenue", "spend", "sameSkuOrders", "otherSkuOrders", "dailyBudget",
   ];
   return stringFields.every((field) => typeof value[field] === "string") &&
     numericFields.every((field) => typeof value[field] === "number" && Number.isFinite(value[field])) &&
-    (value.reportType === "Product" || value.reportType === "Keyword") &&
-    (value.adType === "SP" || value.adType === "SB");
+    reportTypes.includes(value.reportType as ReportType) &&
+    adTypes.includes(value.adType as AdType);
 }
 
 function isRunnerRun(value: unknown): value is RunnerRun {
@@ -110,6 +170,115 @@ function formatMonth(monthKey: string): string {
   return new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
 }
 
+function monthRangeToDates(range: MonthRange): PeriodComparisonRange {
+  const [year, month] = range.to.split("-").map(Number);
+  const lastDay = year && month ? new Date(year, month, 0).getDate() : 31;
+  return {
+    from: range.from ? `${range.from}-01` : "0000-01-01",
+    to: range.to ? `${range.to}-${String(lastDay).padStart(2, "0")}` : "9999-12-31",
+  };
+}
+
+function daysBetweenInclusive(startDate: string, endDate: string): number {
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  const end = Date.parse(`${endDate}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return 0;
+  return Math.floor((end - start) / 86_400_000) + 1;
+}
+
+function emptyTotals(): Totals {
+  return {
+    spend: 0,
+    revenue: 0,
+    impressions: 0,
+    clicks: 0,
+    orders: 0,
+    sameSkuOrders: 0,
+    otherSkuOrders: 0,
+    atc: 0,
+    dailyBudget: 0,
+    campaignCount: 0,
+  };
+}
+
+function campaignKey(row: MonthOnMonthRow): string {
+  return row.campaignId || `${row.brandName}:${row.campaignName || row.itemName}`;
+}
+
+function sumRows(rows: MonthOnMonthRow[]): Totals {
+  const campaignKeys = new Set<string>();
+  const totals = rows.reduce((result, row) => {
+    if (row.campaignName || row.campaignId) campaignKeys.add(campaignKey(row));
+    return {
+      spend: result.spend + row.spend,
+      revenue: result.revenue + row.revenue,
+      impressions: result.impressions + row.impressions,
+      clicks: result.clicks + row.clicks,
+      orders: result.orders + row.orders,
+      sameSkuOrders: result.sameSkuOrders + row.sameSkuOrders,
+      otherSkuOrders: result.otherSkuOrders + row.otherSkuOrders,
+      atc: result.atc + row.atc,
+      dailyBudget: result.dailyBudget + row.dailyBudget,
+      campaignCount: result.campaignCount,
+    };
+  }, emptyTotals());
+  return { ...totals, campaignCount: campaignKeys.size };
+}
+
+function metricValue(totals: Totals, key: PeriodComparisonMetricKey): number {
+  if (key === "aov") return totals.orders > 0 ? totals.revenue / totals.orders : 0;
+  if (key === "ctr") return totals.impressions > 0 ? totals.clicks / totals.impressions : 0;
+  if (key === "cvr") return totals.clicks > 0 ? totals.orders / totals.clicks : 0;
+  if (key === "cpc") return totals.clicks > 0 ? totals.spend / totals.clicks : 0;
+  if (key === "roas") return totals.spend > 0 ? totals.revenue / totals.spend : 0;
+  if (key === "acos") return totals.revenue > 0 ? totals.spend / totals.revenue : 0;
+  return totals[key];
+}
+
+function uniqueValues(rows: MonthOnMonthRow[], field: "brandName" | "category" | "city" | "bcg" | "campaignName" | "campaignType"): string[] {
+  return [...new Set(rows.map((row) => row[field].trim()).filter(Boolean))]
+    .sort((left, right) => left.localeCompare(right));
+}
+
+function selectRangeMonth(
+  setter: React.Dispatch<React.SetStateAction<MonthRange>>,
+  edge: "from" | "to",
+  value: string,
+): void {
+  setter((current) => {
+    const updated = { ...current, [edge]: value };
+    if (updated.from && updated.to && updated.from > updated.to) {
+      return edge === "from"
+        ? { from: value, to: value }
+        : { from: value, to: value };
+    }
+    return updated;
+  });
+}
+
+function monthBreakdownFor(rows: MonthOnMonthRow[]): MonthlyBreakdown[] {
+  const byMonth = new Map<string, MonthOnMonthRow[]>();
+  rows.forEach((row) => {
+    const existing = byMonth.get(row.monthKey) ?? [];
+    existing.push(row);
+    byMonth.set(row.monthKey, existing);
+  });
+  return [...byMonth.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([monthKey, monthRows]) => {
+    const totals = sumRows(monthRows);
+    const startDate = monthRows.map((row) => row.startDate).sort()[0];
+    const endDate = monthRows.map((row) => row.endDate).sort().at(-1) ?? startDate;
+    return {
+      ...totals,
+      monthKey,
+      daysCovered: daysBetweenInclusive(startDate, endDate),
+    };
+  });
+}
+
+function rowSortValue(row: MonthOnMonthRow, key: DetailSortKey): string | number {
+  return row[key];
+}
+
 export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [rows, setRows] = React.useState<MonthOnMonthRow[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -121,12 +290,27 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [otp, setOtp] = React.useState("");
   const [downloading, setDownloading] = React.useState(false);
   const [startMonth, setStartMonth] = React.useState("");
-  const [selectedMonth, setSelectedMonth] = React.useState("all");
-  const [selectedReport, setSelectedReport] = React.useState("all");
-  const [selectedAdType, setSelectedAdType] = React.useState("all");
+  const [reportType, setReportType] = React.useState<ReportType>("Product");
+  const [selectedAdTypes, setSelectedAdTypes] = React.useState<AdType[]>(adTypes);
   const [selectedBrand, setSelectedBrand] = React.useState("all");
+  const [selectedCategory, setSelectedCategory] = React.useState("all");
+  const [selectedCity, setSelectedCity] = React.useState("all");
+  const [selectedBcg, setSelectedBcg] = React.useState("all");
+  const [selectedCampaign, setSelectedCampaign] = React.useState("all");
+  const [selectedCampaignType, setSelectedCampaignType] = React.useState("all");
+  const [selectedMonth, setSelectedMonth] = React.useState("all");
   const [search, setSearch] = React.useState("");
-  const [visibleCount, setVisibleCount] = React.useState(200);
+  const [showFilters, setShowFilters] = React.useState(true);
+  const [showCampaignName, setShowCampaignName] = React.useState(true);
+  const [periodA, setPeriodA] = React.useState<MonthRange>({ from: "", to: "" });
+  const [periodB, setPeriodB] = React.useState<MonthRange>({ from: "", to: "" });
+  const [comparisonPreferences, setComparisonPreferences] =
+    React.useState<PeriodComparisonPreferences>(initialComparisonPreferences);
+  const [detailSort, setDetailSort] = React.useState<{ key: DetailSortKey; direction: SortDirection }>({
+    key: "spend",
+    direction: "desc",
+  });
+  const [visibleCount, setVisibleCount] = React.useState(100);
   const baselineVersionRef = React.useRef<string | null>(null);
   const previousRunRef = React.useRef<RunnerRun | null>(null);
 
@@ -234,40 +418,101 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
     () => [...new Set(rows.map((row) => row.monthKey))].sort(),
     [rows],
   );
-  const brandOptions = React.useMemo(
-    () => [...new Set(rows.map((row) => row.brandName))].sort((a, b) => a.localeCompare(b)),
-    [rows],
-  );
   React.useEffect(() => {
-    if (!startMonth && monthOptions.length) setStartMonth(monthOptions[0]);
+    if (!monthOptions.length) return;
+    if (!startMonth || !monthOptions.includes(startMonth)) setStartMonth(monthOptions[0]);
+    const latestMonth = monthOptions[monthOptions.length - 1];
+    const priorMonth = monthOptions[monthOptions.length - 2] ?? latestMonth;
+    setPeriodA((current) =>
+      current.from && monthOptions.includes(current.from) && monthOptions.includes(current.to)
+        ? current
+        : { from: latestMonth, to: latestMonth },
+    );
+    setPeriodB((current) =>
+      current.from && monthOptions.includes(current.from) && monthOptions.includes(current.to)
+        ? current
+        : { from: priorMonth, to: priorMonth },
+    );
   }, [monthOptions, startMonth]);
+
+  const reportRows = React.useMemo(
+    () => rows.filter((row) => row.reportType === reportType && selectedAdTypes.includes(row.adType)),
+    [reportType, rows, selectedAdTypes],
+  );
+  const brandFilterOptions = React.useMemo(() => uniqueValues(reportRows, "brandName"), [reportRows]);
+  const categoryOptions = React.useMemo(() => uniqueValues(reportRows, "category"), [reportRows]);
+  const cityOptions = React.useMemo(() => uniqueValues(reportRows, "city"), [reportRows]);
+  const bcgOptions = React.useMemo(() => uniqueValues(reportRows, "bcg"), [reportRows]);
+  const campaignOptions = React.useMemo(() => uniqueValues(reportRows, "campaignName"), [reportRows]);
+  const campaignTypeOptions = React.useMemo(() => uniqueValues(reportRows, "campaignType"), [reportRows]);
 
   const filteredRows = React.useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return rows.filter((row) =>
-      (selectedMonth === "all" || row.monthKey === selectedMonth) &&
-      (selectedReport === "all" || row.reportType === selectedReport) &&
-      (selectedAdType === "all" || row.adType === selectedAdType) &&
+    return reportRows.filter((row) =>
       (selectedBrand === "all" || row.brandName === selectedBrand) &&
+      (selectedCategory === "all" || row.category === selectedCategory) &&
+      (selectedCity === "all" || row.city === selectedCity) &&
+      (selectedBcg === "all" || row.bcg === selectedBcg) &&
+      (selectedCampaign === "all" || row.campaignName.toLocaleLowerCase().includes(selectedCampaign.toLocaleLowerCase())) &&
+      (selectedCampaignType === "all" || row.campaignType === selectedCampaignType) &&
       (!query || [
         row.month, row.brandName, row.adType, row.reportType, row.itemName, row.campaignName,
-        row.category, row.city, row.bcg, row.matchType, row.productId,
+        row.campaignType, row.matchType, row.category, row.city, row.bcg, row.productId, row.campaignId,
       ].join(" ").toLocaleLowerCase().includes(query)),
     );
-  }, [rows, search, selectedAdType, selectedBrand, selectedMonth, selectedReport]);
+  }, [
+    reportRows, search, selectedBrand, selectedCampaign, selectedCampaignType, selectedCategory, selectedCity, selectedBcg,
+  ]);
+
+  const periodDatesA = React.useMemo(() => monthRangeToDates(periodA), [periodA]);
+  const periodDatesB = React.useMemo(() => monthRangeToDates(periodB), [periodB]);
+  const rowsA = React.useMemo(
+    () => filteredRows.filter((row) => row.monthKey >= periodA.from && row.monthKey <= periodA.to),
+    [filteredRows, periodA],
+  );
+  const rowsB = React.useMemo(
+    () => filteredRows.filter((row) => row.monthKey >= periodB.from && row.monthKey <= periodB.to),
+    [filteredRows, periodB],
+  );
+  const totalsA = React.useMemo(() => sumRows(rowsA), [rowsA]);
+  const comparisonRows = React.useMemo<PeriodComparisonDataRow[]>(() => {
+    const byMonth = new Map<string, MonthOnMonthRow[]>();
+    filteredRows.forEach((row) => {
+      const existing = byMonth.get(row.monthKey) ?? [];
+      existing.push(row);
+      byMonth.set(row.monthKey, existing);
+    });
+    return [...byMonth.entries()].map(([monthKey, monthRows]) => {
+      const totals = sumRows(monthRows);
+      return {
+        date: `${monthKey}-01`,
+        spend: totals.spend,
+        impressions: totals.impressions,
+        clicks: totals.clicks,
+        revenue: totals.revenue,
+        orders: totals.orders,
+        sameSkuOrders: totals.sameSkuOrders,
+        otherSkuOrders: totals.otherSkuOrders,
+      };
+    });
+  }, [filteredRows]);
+
+  const monthlyBreakdown = React.useMemo(() => {
+    const months = monthBreakdownFor(rowsA);
+    return selectedMonth === "all" ? months : months.filter(({ monthKey }) => monthKey === selectedMonth);
+  }, [rowsA, selectedMonth]);
+  const detailRowsA = React.useMemo(
+    () => rowsA.filter((row) => selectedMonth === "all" || row.monthKey === selectedMonth),
+    [rowsA, selectedMonth],
+  );
+  const detailRowsB = React.useMemo(
+    () => rowsB.filter((row) => selectedMonth === "all" || row.monthKey === selectedMonth),
+    [rowsB, selectedMonth],
+  );
 
   React.useEffect(() => {
-    setVisibleCount(200);
-  }, [search, selectedAdType, selectedBrand, selectedMonth, selectedReport]);
-
-  const totals = React.useMemo(
-    () => filteredRows.reduce((result, row) => ({
-      spend: result.spend + row.spend,
-      revenue: result.revenue + row.revenue,
-      orders: result.orders + row.orders,
-    }), { spend: 0, revenue: 0, orders: 0 }),
-    [filteredRows],
-  );
+    setVisibleCount(100);
+  }, [search, selectedAdTypes, selectedBrand, selectedCampaign, selectedCampaignType, selectedCategory, selectedCity, selectedBcg, selectedMonth, reportType, periodA, periodB]);
 
   const startDownload = async () => {
     if (!startMonth) {
@@ -369,13 +614,163 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
     }
   };
 
-  const shownRows = filteredRows.slice(0, visibleCount);
+  const toggleAdType = (adType: AdType) => {
+    setSelectedAdTypes((current) =>
+      current.includes(adType) ? current.filter((value) => value !== adType) : [...current, adType],
+    );
+  };
+
+  const updateDetailSort = (key: DetailSortKey) => {
+    setDetailSort((current) => ({
+      key,
+      direction: current.key === key && current.direction === "desc" ? "asc" : "desc",
+    }));
+  };
+
+  const renderRowsTable = (tableRows: MonthOnMonthRow[], title: string) => {
+    const sortedRows = [...tableRows].sort((left, right) => {
+      const leftValue = rowSortValue(left, detailSort.key);
+      const rightValue = rowSortValue(right, detailSort.key);
+      const comparison = typeof leftValue === "number" && typeof rightValue === "number"
+        ? leftValue - rightValue
+        : String(leftValue).localeCompare(String(rightValue));
+      return detailSort.direction === "asc" ? comparison : -comparison;
+    });
+    const visibleRows = sortedRows.slice(0, visibleCount);
+    const sortableHeader = (key: DetailSortKey, label: string) => (
+      <th key={key} scope="col">
+        <button type="button" onClick={() => updateDetailSort(key)} className="whitespace-nowrap font-semibold">
+          {label}{detailSort.key === key ? (detailSort.direction === "asc" ? " ↑" : " ↓") : ""}
+        </button>
+      </th>
+    );
+    const cell = (value: string | number, className = "") => <td className={className}>{value || "—"}</td>;
+    return (
+      <section className="panel min-w-0 space-y-3">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold">{title}</h3>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {formatCount(tableRows.length)} matching rows · showing {formatCount(visibleRows.length)}
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <input
+              type="checkbox"
+              checked={showCampaignName}
+              onChange={(event) => setShowCampaignName(event.currentTarget.checked)}
+              className="accent-[var(--accent-primary)]"
+            />
+            Show campaign name
+          </label>
+        </header>
+        {tableRows.length === 0 ? (
+          <p className="rounded-xl bg-[var(--surface-raised)] p-4 text-sm text-[var(--text-secondary)]">
+            No rows match this period and the selected filters.
+          </p>
+        ) : (
+          <>
+            <div className="overflow-x-auto rounded-xl border border-[var(--border-color)]">
+              <table className="data-table min-w-[1900px]">
+                <thead>
+                  <tr>
+                    {sortableHeader("monthKey", "Month")}
+                    <th scope="col">Ad type</th>
+                    {sortableHeader("brandName", "Brand")}
+                    {sortableHeader("itemName", reportType === "Campaign" ? "Campaign" : "Product / keyword")}
+                    {showCampaignName && reportType !== "Campaign" && sortableHeader("campaignName", "Campaign name")}
+                    <th scope="col">Campaign type</th>
+                    <th scope="col">Match type</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">City</th>
+                    <th scope="col">BCG</th>
+                    <th scope="col">ATC</th>
+                    <th scope="col">Daily budget</th>
+                    {sortableHeader("spend", "Spend")}
+                    <th scope="col">Budget gap</th>
+                    {sortableHeader("revenue", "Revenue")}
+                    {sortableHeader("orders", "Orders")}
+                    {sortableHeader("clicks", "Clicks")}
+                    {sortableHeader("impressions", "Impressions")}
+                    <th scope="col">Same SKU orders</th>
+                    <th scope="col">Other SKU orders</th>
+                    <th scope="col">CPC</th>
+                    <th scope="col">AOV</th>
+                    <th scope="col">CTR</th>
+                    <th scope="col">CVR</th>
+                    <th scope="col">ROAS</th>
+                    <th scope="col">ACOS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleRows.map((row, index) => {
+                    const coveredDays = daysBetweenInclusive(row.startDate, row.endDate);
+                    const targetBudget = row.dailyBudget * coveredDays;
+                    return (
+                      <tr key={`${row.monthKey}-${row.reportType}-${row.adType}-${row.campaignId}-${row.productId}-${index}`}>
+                        {cell(formatMonth(row.monthKey))}
+                        {cell(row.adType)}
+                        {cell(row.brandName)}
+                        {cell(row.itemName)}
+                        {showCampaignName && reportType !== "Campaign" && cell(row.campaignName)}
+                        {cell(row.campaignType)}
+                        {cell(row.matchType)}
+                        {cell(row.category)}
+                        {cell(row.city)}
+                        {cell(row.bcg)}
+                        {cell(formatCount(row.atc))}
+                        {cell(row.dailyBudget > 0 ? formatCurrency(row.dailyBudget) : "—")}
+                        {cell(formatCurrency(row.spend))}
+                        {cell(row.dailyBudget > 0 ? formatCurrency(targetBudget - row.spend) : "—")}
+                        {cell(formatCurrency(row.revenue))}
+                        {cell(formatCount(row.orders))}
+                        {cell(formatCount(row.clicks))}
+                        {cell(formatCount(row.impressions))}
+                        {cell(formatCount(row.sameSkuOrders))}
+                        {cell(formatCount(row.otherSkuOrders))}
+                        {cell(row.clicks > 0 ? formatCurrency(row.spend / row.clicks) : "—")}
+                        {cell(row.orders > 0 ? formatCurrency(row.revenue / row.orders) : "—")}
+                        {cell(row.impressions > 0 ? `${((row.clicks / row.impressions) * 100).toFixed(2)}%` : "—")}
+                        {cell(row.clicks > 0 ? `${((row.orders / row.clicks) * 100).toFixed(2)}%` : "—")}
+                        {cell(row.spend > 0 ? `${(row.revenue / row.spend).toFixed(2)}×` : "—")}
+                        {cell(row.revenue > 0 ? `${((row.spend / row.revenue) * 100).toFixed(2)}%` : "—")}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {visibleRows.length < sortedRows.length && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => count + 100)}
+                className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
+              >
+                Show 100 more rows
+              </button>
+            )}
+          </>
+        )}
+      </section>
+    );
+  };
+
   const isRunning = run?.action === "mom" && run.status === "running";
   const anotherTaskIsRunning = run?.status === "running" && run.action !== "mom";
+  const reportTypeAvailable = rows.some((row) => row.reportType === reportType);
+  const activeAdTypes = selectedAdTypes.length ? selectedAdTypes.join(", ") : "none";
+  const kpiCards: Array<{ label: string; value: string; hint: string }> = [
+    { label: "Spend · Period A", value: formatCurrency(totalsA.spend), hint: `${formatCount(rowsA.length)} rows` },
+    { label: "Revenue · Period A", value: formatCurrency(totalsA.revenue), hint: `${reportType} · ${activeAdTypes}` },
+    { label: "Orders · Period A", value: formatCount(totalsA.orders), hint: `AOV ${formatCurrency(metricValue(totalsA, "aov"))}` },
+    { label: "ROAS · Period A", value: `${metricValue(totalsA, "roas").toFixed(2)}×`, hint: `ACOS ${(metricValue(totalsA, "acos") * 100).toFixed(2)}%` },
+    { label: "Add to cart · Period A", value: formatCount(totalsA.atc), hint: "ATC events" },
+    { label: "Campaigns · Period A", value: formatCount(totalsA.campaignCount), hint: totalsA.dailyBudget > 0 ? `Daily DRR ${formatCurrency(totalsA.dailyBudget)}` : "Distinct campaign names" },
+  ];
 
   return (
     <main className="min-h-screen bg-[var(--background)] px-4 py-6 text-[var(--text-primary)] sm:px-6">
-      <div className="mx-auto max-w-[1600px] space-y-5">
+      <div className="mx-auto max-w-[1800px] space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <button
@@ -391,21 +786,19 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">Monthly performance</p>
               <h1 className="mt-1 text-2xl font-semibold">Month on Month</h1>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                Product and keyword data from the MOM merged workbook.
+                Compare whole months, filter the report dimensions, and inspect Product, Keyword, or Campaign performance.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void downloadWorkbook()}
-              disabled={downloading}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold transition hover:border-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <IconDownload size={17} />
-              {downloading ? "Preparing workbook..." : "Download merged workbook"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => void downloadWorkbook()}
+            disabled={downloading}
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold transition hover:border-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <IconDownload size={17} />
+            {downloading ? "Preparing workbook..." : "Download merged workbook"}
+          </button>
         </header>
 
         <section className="panel space-y-4">
@@ -492,147 +885,302 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
           {notice && <p role="status" className="text-sm text-[var(--text-secondary)]">{notice}</p>}
         </section>
 
+        {!reportTypeAvailable && !loading && !dataError && (
+          <p role="status" className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-raised)] p-4 text-sm text-[var(--text-secondary)]">
+            {reportType} data is not present in the current merged workbook snapshot. Run the MOM downloader to merge the available {reportType.toLowerCase()} sheets.
+          </p>
+        )}
+        {dataError && (
+          <p role="alert" className="rounded-xl border border-[var(--accent-error)]/40 bg-[var(--surface-raised)] p-4 text-sm text-[var(--accent-error)]">
+            {dataError}
+          </p>
+        )}
+
         <section className="panel space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold">Monthly report rows</h2>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                {loading ? "Loading workbook data..." : `${formatCount(filteredRows.length)} matching rows`}
-                {filteredRows.length > shownRows.length && ` - showing ${formatCount(shownRows.length)}`}
+              <p className="eyebrow">Month-only period selection</p>
+              <h2 className="mt-1 text-base font-semibold">Choose comparison periods</h2>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Each period includes complete calendar months, including the first and last month selected.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => void loadRows()}
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold transition hover:border-[var(--accent-primary)] disabled:opacity-50"
+              onClick={() => {
+                setPeriodA(periodB);
+                setPeriodB(periodA);
+              }}
+              className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
             >
-              <IconRefresh size={15} />
-              Reload data
+              Swap periods
             </button>
           </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {[
-              ["Spend", selectedReport === "all" ? "Select one report" : formatCurrency(totals.spend)],
-              ["Revenue", selectedReport === "all" ? "Select one report" : formatCurrency(totals.revenue)],
-              ["Orders", selectedReport === "all" ? "Select one report" : formatCount(totals.orders)],
-              ["Rows", formatCount(filteredRows.length)],
-            ].map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-raised)] p-3">
-                <p className="text-xs text-[var(--text-secondary)]">{label}</p>
-                <p className="mt-1 text-lg font-semibold">{value}</p>
-              </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {([
+              ["Period A", periodA, setPeriodA],
+              ["Period B", periodB, setPeriodB],
+            ] as const).map(([label, range, setter]) => (
+              <fieldset key={label} className="grid gap-3 rounded-xl border border-[var(--border-color)] p-3 sm:grid-cols-2">
+                <legend className="px-1 text-xs font-semibold">{label}</legend>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  From month
+                  <input
+                    type="month"
+                    value={range.from}
+                    min={monthOptions[0]}
+                    max={monthOptions[monthOptions.length - 1]}
+                    onChange={(event) => selectRangeMonth(setter, "from", event.currentTarget.value)}
+                    disabled={!monthOptions.length}
+                    className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                  To month
+                  <input
+                    type="month"
+                    value={range.to}
+                    min={monthOptions[0]}
+                    max={monthOptions[monthOptions.length - 1]}
+                    onChange={(event) => selectRangeMonth(setter, "to", event.currentTarget.value)}
+                    disabled={!monthOptions.length}
+                    className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                  />
+                </label>
+              </fieldset>
             ))}
           </div>
-          {selectedReport === "all" && (
-            <p className="text-xs text-[var(--text-secondary)]">
-              Select Product or Keyword to show report-specific spend, revenue, and order totals.
-            </p>
-          )}
+        </section>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <label className="grid gap-1 text-xs font-medium text-[var(--text-secondary)]">
-              Month
-              <select value={selectedMonth} onChange={(event) => setSelectedMonth(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                <option value="all">All months</option>
-                {monthOptions.map((month) => <option key={month} value={month}>{formatMonth(month)}</option>)}
-              </select>
-            </label>
-            <label className="grid gap-1 text-xs font-medium text-[var(--text-secondary)]">
-              Report
-              <select value={selectedReport} onChange={(event) => setSelectedReport(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                <option value="all">Product and keyword</option>
-                <option value="Product">Product</option>
-                <option value="Keyword">Keyword</option>
-              </select>
-            </label>
-            <label className="grid gap-1 text-xs font-medium text-[var(--text-secondary)]">
-              Ad type
-              <select value={selectedAdType} onChange={(event) => setSelectedAdType(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                <option value="all">SP and SB</option>
-                <option value="SP">SP</option>
-                <option value="SB">SB</option>
-              </select>
-            </label>
-            <label className="grid gap-1 text-xs font-medium text-[var(--text-secondary)]">
-              Brand
-              <select value={selectedBrand} onChange={(event) => setSelectedBrand(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
-                <option value="all">All brands</option>
-                {brandOptions.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-              </select>
-            </label>
-            <label className="grid gap-1 text-xs font-medium text-[var(--text-secondary)]">
-              Search
-              <span className="relative">
-                <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+        <section className="panel space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="eyebrow">Report controls</p>
+              <h2 className="mt-1 text-base font-semibold">Filter the data shown</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowFilters((visible) => !visible)}
+              className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
+            >
+              {showFilters ? "Hide filters" : "Show filters"}
+            </button>
+          </div>
+          {showFilters && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                Report
+                <select
+                  value={reportType}
+                  onChange={(event) => setReportType(event.currentTarget.value as ReportType)}
+                  className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                >
+                  {reportTypes.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                Brand
+                <select value={selectedBrand} onChange={(event) => setSelectedBrand(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                  <option value="all">All brands</option>
+                  {brandFilterOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                Category
+                <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                  <option value="all">All categories</option>
+                  {categoryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                City
+                <select value={selectedCity} onChange={(event) => setSelectedCity(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                  <option value="all">All cities</option>
+                  {cityOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                BCG
+                <select value={selectedBcg} onChange={(event) => setSelectedBcg(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                  <option value="all">All BCG values</option>
+                  {bcgOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                Campaign contains
                 <input
                   type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.currentTarget.value)}
-                  placeholder="Product, keyword, campaign..."
-                  className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)]"
+                  list="mom-campaign-options"
+                  value={selectedCampaign === "all" ? "" : selectedCampaign}
+                  onChange={(event) => setSelectedCampaign(event.currentTarget.value || "all")}
+                  placeholder="All campaigns"
+                  autoComplete="off"
+                  className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 />
-              </span>
-            </label>
-          </div>
-
-          {dataError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-error)]/40 p-3 text-sm text-[var(--accent-error)]">
-              <p>{dataError}</p>
-              <button type="button" onClick={() => void loadRows()} className="font-semibold underline">Try again</button>
+                <datalist id="mom-campaign-options">
+                  {campaignOptions.map((option) => <option key={option} value={option} />)}
+                </datalist>
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                Campaign type
+                <select value={selectedCampaignType} onChange={(event) => setSelectedCampaignType(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                  <option value="all">All campaign types</option>
+                  {campaignTypeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs text-[var(--text-secondary)]">
+                Detail month
+                <select value={selectedMonth} onChange={(event) => setSelectedMonth(event.currentTarget.value)} className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]">
+                  <option value="all">All months in period</option>
+                  {monthOptions.map((option) => <option key={option} value={option}>{formatMonth(option)}</option>)}
+                </select>
+              </label>
+              <label className="relative grid gap-1 text-xs text-[var(--text-secondary)]">
+                Search
+                <span className="relative">
+                  <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.currentTarget.value)}
+                    placeholder="Product, keyword, campaign..."
+                    className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--text-primary)]"
+                  />
+                </span>
+              </label>
+              <fieldset className="sm:col-span-2 lg:col-span-4">
+                <legend className="mb-2 text-xs text-[var(--text-secondary)]">Ad format · {selectedAdTypes.length ? selectedAdTypes.length : 0} selected</legend>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={selectedAdTypes.length === adTypes.length}
+                    onClick={() => setSelectedAdTypes(adTypes)}
+                    className={`rounded-lg border px-3 py-2 text-xs font-semibold ${selectedAdTypes.length === adTypes.length ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
+                  >
+                    All formats
+                  </button>
+                  {adTypes.map((adType) => (
+                    <button
+                      key={adType}
+                      type="button"
+                      aria-pressed={selectedAdTypes.includes(adType)}
+                      onClick={() => toggleAdType(adType)}
+                      className={`rounded-lg border px-3 py-2 text-xs font-semibold ${selectedAdTypes.includes(adType) ? "border-[var(--accent-primary)] bg-[var(--surface-selected)]" : "border-[var(--border-color)]"}`}
+                    >
+                      {adType === "SP" ? "Sponsored Products (SP)" : adType === "SB" ? "Sponsored Brands (SB)" : "Sponsored Display (SD)"}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
             </div>
           )}
-          {!loading && !dataError && filteredRows.length === 0 && (
-            <p className="rounded-xl border border-[var(--border-color)] p-6 text-center text-sm text-[var(--text-secondary)]">
-              No rows match the selected filters.
+          <div className="flex flex-wrap gap-2 border-t border-[var(--border-color)] pt-3 text-xs text-[var(--text-secondary)]">
+            <span>{loading ? "Loading workbook data..." : `${formatCount(filteredRows.length)} matching rows`}</span>
+            <span>·</span>
+            <span>{reportType}</span>
+            <span>·</span>
+            <span>{activeAdTypes} formats</span>
+          </div>
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {kpiCards.map((card) => (
+            <article key={card.label} className="panel min-w-0">
+              <p className="text-xs font-medium text-[var(--text-secondary)]">{card.label}</p>
+              <p className="mt-2 truncate text-xl font-bold tabular-nums">{card.value}</p>
+              <p className="mt-1 truncate text-[11px] text-[var(--text-secondary)]">{card.hint}</p>
+            </article>
+          ))}
+        </section>
+
+        <PeriodComparisonMatrix
+          title="Period A vs Period B"
+          description="Select the metrics to compare. Totals and derived rates use the same report, ad-format, and dimension filters above."
+          rows={comparisonRows}
+          metrics={allComparisonMetrics}
+          periodA={periodDatesA}
+          periodB={periodDatesB}
+          loading={loading}
+          error={dataError}
+          formatCurrency={formatCurrency}
+          formatNumber={formatCount}
+          preferences={comparisonPreferences}
+          onPreferencesChange={setComparisonPreferences}
+        />
+
+        <section className="panel min-w-0 space-y-3">
+          <div>
+            <p className="eyebrow">Period A</p>
+            <h2 className="mt-1 text-base font-semibold">Monthly performance breakdown</h2>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Budget target is daily budget multiplied by the number of dates covered in the source workbook.
             </p>
-          )}
-          {!dataError && filteredRows.length > 0 && (
-            <div className="max-h-[38rem] overflow-auto rounded-xl border border-[var(--border-color)]">
-              <table className="min-w-[1100px] w-full border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-[var(--surface-raised)] text-[var(--text-secondary)]">
+          </div>
+          {monthlyBreakdown.length === 0 ? (
+            <p className="rounded-xl bg-[var(--surface-raised)] p-4 text-sm text-[var(--text-secondary)]">
+              No monthly data matches Period A and the selected filters.
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-[var(--border-color)]">
+              <table className="data-table min-w-[1900px]">
+                <thead>
                   <tr>
-                    {["Month", "Report", "Ad type", "Brand", "Product / keyword", "Campaign", "Match type", "Spend", "Revenue", "Orders", "Clicks", "Impressions", "City", "BCG"].map((heading) => (
-                      <th key={heading} className="whitespace-nowrap border-b border-[var(--border-color)] px-3 py-3 font-semibold">{heading}</th>
-                    ))}
+                    <th scope="col">Month</th>
+                    <th scope="col">Campaigns</th>
+                    <th scope="col">ATC</th>
+                    <th scope="col">Daily budget</th>
+                    <th scope="col">Budget target</th>
+                    <th scope="col">Spend</th>
+                    <th scope="col">Budget gap</th>
+                    <th scope="col">Revenue</th>
+                    <th scope="col">Orders</th>
+                    <th scope="col">Same SKU orders</th>
+                    <th scope="col">Other SKU orders</th>
+                    <th scope="col">Impressions</th>
+                    <th scope="col">Clicks</th>
+                    <th scope="col">CPC</th>
+                    <th scope="col">AOV</th>
+                    <th scope="col">CTR</th>
+                    <th scope="col">CVR</th>
+                    <th scope="col">ROAS</th>
+                    <th scope="col">ACOS</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {shownRows.map((row, index) => (
-                    <tr key={`${row.monthKey}-${row.adType}-${row.reportType}-${row.campaignId}-${row.productId}-${index}`} className="border-b border-[var(--border-color)]/70 last:border-0 hover:bg-[var(--surface-selected)]">
-                      <td className="whitespace-nowrap px-3 py-2">{row.month}</td>
-                      <td className="px-3 py-2">{row.reportType}</td>
-                      <td className="px-3 py-2">{row.adType}</td>
-                      <td className="px-3 py-2">{row.brandName}</td>
-                      <td className="max-w-64 truncate px-3 py-2" title={row.itemName}>{row.itemName || "Unmapped"}</td>
-                      <td className="max-w-64 truncate px-3 py-2" title={row.campaignName}>{row.campaignName || "Unmapped"}</td>
-                      <td className="px-3 py-2">{row.matchType || "-"}</td>
-                      <td className="whitespace-nowrap px-3 py-2">{formatCurrency(row.spend)}</td>
-                      <td className="whitespace-nowrap px-3 py-2">{formatCurrency(row.revenue)}</td>
-                      <td className="px-3 py-2">{formatCount(row.orders)}</td>
-                      <td className="px-3 py-2">{formatCount(row.clicks)}</td>
-                      <td className="px-3 py-2">{formatCount(row.impressions)}</td>
-                      <td className="px-3 py-2">{row.city}</td>
-                      <td className="px-3 py-2">{row.bcg}</td>
-                    </tr>
-                  ))}
+                  {monthlyBreakdown.map((month) => {
+                    const targetBudget = month.dailyBudget * month.daysCovered;
+                    return (
+                      <tr key={month.monthKey}>
+                        <th scope="row">{formatMonth(month.monthKey)}</th>
+                        <td>{formatCount(month.campaignCount)}</td>
+                        <td>{formatCount(month.atc)}</td>
+                        <td>{month.dailyBudget > 0 ? formatCurrency(month.dailyBudget) : "—"}</td>
+                        <td>{targetBudget > 0 ? formatCurrency(targetBudget) : "—"}</td>
+                        <td>{formatCurrency(month.spend)}</td>
+                        <td>{targetBudget > 0 ? formatCurrency(targetBudget - month.spend) : "—"}</td>
+                        <td>{formatCurrency(month.revenue)}</td>
+                        <td>{formatCount(month.orders)}</td>
+                        <td>{formatCount(month.sameSkuOrders)}</td>
+                        <td>{formatCount(month.otherSkuOrders)}</td>
+                        <td>{formatCount(month.impressions)}</td>
+                        <td>{formatCount(month.clicks)}</td>
+                        <td>{month.clicks > 0 ? formatCurrency(month.spend / month.clicks) : "—"}</td>
+                        <td>{month.orders > 0 ? formatCurrency(month.revenue / month.orders) : "—"}</td>
+                        <td>{month.impressions > 0 ? `${((month.clicks / month.impressions) * 100).toFixed(2)}%` : "—"}</td>
+                        <td>{month.clicks > 0 ? `${((month.orders / month.clicks) * 100).toFixed(2)}%` : "—"}</td>
+                        <td>{month.spend > 0 ? `${(month.revenue / month.spend).toFixed(2)}×` : "—"}</td>
+                        <td>{month.revenue > 0 ? `${((month.spend / month.revenue) * 100).toFixed(2)}%` : "—"}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
-          {filteredRows.length > shownRows.length && (
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((count) => count + 200)}
-                className="rounded-xl border border-[var(--border-color)] px-4 py-2 text-xs font-semibold transition hover:border-[var(--accent-primary)]"
-              >
-                Show more rows
-              </button>
-            </div>
-          )}
         </section>
+
+        {renderRowsTable(detailRowsA, "Period A detail")}
+        {renderRowsTable(detailRowsB, "Period B detail")}
       </div>
     </main>
   );
