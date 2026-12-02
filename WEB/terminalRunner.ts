@@ -41,6 +41,9 @@ const scriptByAction: Record<RunAction, string> = {
   login: "Missing_test_3.py",
   mom: "MOM/zepto_mom.py",
 };
+const monthOnMonthBrandCodes = new Set(["ALL", "S", "V", "E", "F", "N", "D"]);
+const monthOnMonthAdTypeCodes = new Set(["ALL", "SP", "SB", "SD"]);
+const monthOnMonthDataTypeCodes = new Set(["ALL", "BOTH", "PRODUCT", "KEYWORD", "CAMPAIGN"]);
 const fixedStartScript = `${scriptDirectory}${scriptByAction.download}`;
 const mergedWorkbookPath = `${scriptDirectory}Merged_PLA_PCA_SD.xlsx`;
 const keywordWorkbookPath = `${scriptDirectory}Merged_PK_SP_SB.xlsx`;
@@ -1019,6 +1022,40 @@ export function terminalRunnerPlugin(): Plugin {
         sendJson(response, 400, { error: "Enter a valid month-on-month start month in YYYY-MM format." });
         return;
       }
+      if (
+        action === "mom" &&
+        body.brand !== undefined &&
+        (typeof body.brand !== "string" || !monthOnMonthBrandCodes.has(body.brand))
+      ) {
+        sendJson(response, 400, { error: "Choose a valid month-on-month brand." });
+        return;
+      }
+      if (
+        action === "mom" &&
+        body.adType !== undefined &&
+        (typeof body.adType !== "string" || !monthOnMonthAdTypeCodes.has(body.adType))
+      ) {
+        sendJson(response, 400, { error: "Choose a valid month-on-month ad format." });
+        return;
+      }
+      if (
+        action === "mom" &&
+        body.dataType !== undefined &&
+        (typeof body.dataType !== "string" || !monthOnMonthDataTypeCodes.has(body.dataType))
+      ) {
+        sendJson(response, 400, { error: "Choose a valid month-on-month report scope." });
+        return;
+      }
+      if (
+        action === "mom" &&
+        body.adType === "SD" &&
+        typeof body.dataType === "string" &&
+        body.dataType !== "ALL" &&
+        body.dataType !== "CAMPAIGN"
+      ) {
+        sendJson(response, 400, { error: "Sponsored Display is only supported for Campaign or All reports." });
+        return;
+      }
       if (runState?.status === "running") {
         sendJson(response, 409, { error: "A campaign task is already running." });
         return;
@@ -1038,9 +1075,12 @@ export function terminalRunnerPlugin(): Plugin {
       const monthOnMonthStartMonth = action === "mom" && typeof body.startMonth === "string"
         ? body.startMonth
         : null;
+      const monthOnMonthBrand = action === "mom" && typeof body.brand === "string" ? body.brand : "ALL";
+      const monthOnMonthAdType = action === "mom" && typeof body.adType === "string" ? body.adType : "ALL";
+      const monthOnMonthDataType = action === "mom" && typeof body.dataType === "string" ? body.dataType : "ALL";
       const averageItemDuration = await averageTaskItemDuration(action);
       const scriptArguments = monthOnMonthStartMonth
-        ? [monthOnMonthStartMonth, "ALL", "ALL", "ALL"]
+        ? [monthOnMonthStartMonth, monthOnMonthBrand, monthOnMonthAdType, monthOnMonthDataType]
         : productKeywordStartDate
           ? [productKeywordStartDate]
           : action === "login"

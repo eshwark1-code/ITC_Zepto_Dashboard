@@ -11,6 +11,9 @@ import {
 
 type ReportType = "Product" | "Keyword" | "Campaign";
 type AdType = "SP" | "SB" | "SD";
+type DownloadBrand = "" | "ALL" | "S" | "V" | "E" | "F" | "N" | "D";
+type DownloadAdType = "" | "ALL" | AdType;
+type DownloadDataType = "" | "ALL" | "BOTH" | "PRODUCT" | "KEYWORD" | "CAMPAIGN";
 type MonthRange = { from: string; to: string };
 type DetailSortKey =
   | "campaignName" | "itemName" | "brandName" | "adType" | "category" | "city" | "bcg" | "activeDays"
@@ -89,6 +92,28 @@ const reportTypes: Array<{ value: ReportType; label: string }> = [
 ];
 const adTypes: AdType[] = ["SP", "SB", "SD"];
 const MTY_REFERENCE_BRANDS = ["Engage", "Fiama", "Nimyle", "Savlon"];
+const downloadBrands: Array<{ value: DownloadBrand; label: string }> = [
+  { value: "ALL", label: "All brands" },
+  { value: "S", label: "Savlon" },
+  { value: "V", label: "Vivel" },
+  { value: "E", label: "Engage" },
+  { value: "F", label: "Fiama" },
+  { value: "N", label: "Nimyle" },
+  { value: "D", label: "Dermafique" },
+];
+const downloadAdTypes: Array<{ value: DownloadAdType; label: string }> = [
+  { value: "ALL", label: "All formats (SP + SB + SD)" },
+  { value: "SP", label: "Sponsored Products (SP)" },
+  { value: "SB", label: "Sponsored Brands (SB)" },
+  { value: "SD", label: "Sponsored Display (SD)" },
+];
+const downloadDataTypes: Array<{ value: DownloadDataType; label: string }> = [
+  { value: "ALL", label: "All reports" },
+  { value: "BOTH", label: "Product + Keyword" },
+  { value: "PRODUCT", label: "Product" },
+  { value: "KEYWORD", label: "Keyword" },
+  { value: "CAMPAIGN", label: "Campaign" },
+];
 const detailColumnDefinitions: Array<{ key: DetailSortKey; label: string }> = [
   { key: "campaignName", label: "Campaign name" },
   { key: "itemName", label: "Product / keyword" },
@@ -448,6 +473,11 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [terminalInput, setTerminalInput] = React.useState("");
   const [downloading, setDownloading] = React.useState(false);
   const [startMonth, setStartMonth] = React.useState("");
+  const [downloadBrand, setDownloadBrand] = React.useState<DownloadBrand>("");
+  const [downloadAdType, setDownloadAdType] = React.useState<DownloadAdType>("");
+  const [downloadDataType, setDownloadDataType] = React.useState<DownloadDataType>("");
+  const isUnsupportedDownloadSelection =
+    downloadAdType === "SD" && downloadDataType !== "ALL" && downloadDataType !== "CAMPAIGN";
   const [reportType, setReportType] = React.useState<ReportType>("Product");
   const [selectedAdTypes, setSelectedAdTypes] = React.useState<AdType[]>(["SP", "SB"]);
   const [selectedBrands, setSelectedBrands] = React.useState<string[] | null>(null);
@@ -728,6 +758,14 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
       setRunnerError("Choose a start month before running the monthly downloader.");
       return;
     }
+    if (!downloadBrand || !downloadAdType || !downloadDataType) {
+      setRunnerError("Choose a brand, ad format, and report scope before running the downloader.");
+      return;
+    }
+    if (isUnsupportedDownloadSelection) {
+      setRunnerError("Sponsored Display is only supported for Campaign reports. Choose Campaign or All reports.");
+      return;
+    }
     setBusy(true);
     setRunnerError(null);
     setNotice(null);
@@ -738,7 +776,13 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
       const payload = await readJson(await fetch("/api/terminal/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "mom", startMonth }),
+        body: JSON.stringify({
+          action: "mom",
+          startMonth,
+          brand: downloadBrand,
+          adType: downloadAdType,
+          dataType: downloadDataType,
+        }),
       }));
       if (!isRecord(payload) || !isRunnerRun(payload.run)) {
         throw new Error("The local runner did not return a valid task status.");
@@ -1254,20 +1298,59 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
             <div>
               <h2 className="text-base font-semibold">Refresh month-on-month data</h2>
               <p className="mt-1 max-w-3xl text-sm text-[var(--text-secondary)]">
-                Runs the MOM downloader for all brands, ad types, and report types from the selected start month,
+                Runs the MOM downloader from the selected start month using your chosen brand, ad format, and report scope,
                 then merges the results into the workbook used by this page.
+              </p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Choose an option in every field; choose an All option to include that entire scope.
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
-              <label className="grid gap-1 text-xs font-medium text-[var(--text-secondary)]">
+              <label className="grid min-w-[150px] gap-1 text-xs font-medium text-[var(--text-secondary)]">
                 Start month
                 <input
                   type="month"
                   value={startMonth}
                   onChange={(event) => setStartMonth(event.currentTarget.value)}
-                  className="rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-                  disabled={isRunning}
+                  className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                  disabled={isRunning || busy}
                 />
+              </label>
+              <label className="grid min-w-[150px] gap-1 text-xs font-medium text-[var(--text-secondary)]">
+                Download brand
+                <select
+                  value={downloadBrand}
+                  onChange={(event) => setDownloadBrand(event.currentTarget.value as DownloadBrand)}
+                  disabled={isRunning || busy}
+                  className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:opacity-60"
+                >
+                  <option value="">Choose a brand...</option>
+                  {downloadBrands.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+              <label className="grid min-w-[190px] gap-1 text-xs font-medium text-[var(--text-secondary)]">
+                Ad format
+                <select
+                  value={downloadAdType}
+                  onChange={(event) => setDownloadAdType(event.currentTarget.value as DownloadAdType)}
+                  disabled={isRunning || busy}
+                  className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:opacity-60"
+                >
+                  <option value="">Choose an ad format...</option>
+                  {downloadAdTypes.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+              <label className="grid min-w-[165px] gap-1 text-xs font-medium text-[var(--text-secondary)]">
+                Report data
+                <select
+                  value={downloadDataType}
+                  onChange={(event) => setDownloadDataType(event.currentTarget.value as DownloadDataType)}
+                  disabled={isRunning || busy}
+                  className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:opacity-60"
+                >
+                  <option value="">Choose a report scope...</option>
+                  {downloadDataTypes.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
               </label>
               {isRunning ? (
                 <button
@@ -1282,7 +1365,10 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                 <button
                   type="button"
                   onClick={() => void startDownload()}
-                  disabled={busy || loading || !startMonth || anotherTaskIsRunning}
+                  disabled={
+                    busy || loading || !startMonth || !downloadBrand || !downloadAdType || !downloadDataType ||
+                    anotherTaskIsRunning || isUnsupportedDownloadSelection
+                  }
                   className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <IconRefresh size={17} />
@@ -1291,6 +1377,15 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
               )}
             </div>
           </div>
+          {downloadAdType === "SD" && (
+            <p role="status" className="text-xs text-[var(--text-secondary)]">
+              {downloadDataType === "ALL"
+                ? "Sponsored Display is available for Campaign reports only; All reports will skip SD for Product and Keyword."
+                : downloadDataType === "CAMPAIGN"
+                  ? "Sponsored Display will run for Campaign reports."
+                  : "Sponsored Display is only supported for Campaign reports. Choose Campaign or All reports to continue."}
+            </p>
+          )}
           {run?.action === "mom" && (
             <div className="rounded-xl border border-[var(--border-color)] bg-[var(--surface-raised)] p-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
