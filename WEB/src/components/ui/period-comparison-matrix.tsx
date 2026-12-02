@@ -13,6 +13,7 @@ export type PeriodComparisonMetricKey =
   | "cvr"
   | "roas"
   | "acos"
+  | "roi"
   | "aov";
 
 export interface PeriodComparisonDataRow {
@@ -103,6 +104,7 @@ function metricValue(
   if (key === "cvr") return totals.clicks > 0 ? totals.orders / totals.clicks : null;
   if (key === "roas") return totals.spend > 0 ? totals.revenue / totals.spend : null;
   if (key === "acos") return totals.revenue > 0 ? totals.spend / totals.revenue : null;
+  if (key === "roi") return totals.spend > 0 ? (totals.revenue - totals.spend) / totals.spend : null;
   if (key === "aov") return totals.orders > 0 ? totals.revenue / totals.orders : null;
   return totals[key];
 }

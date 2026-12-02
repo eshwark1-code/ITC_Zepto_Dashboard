@@ -1944,6 +1944,14 @@ body:has(.task-clock-widget) .dashboard-shell {
   opacity: 0.45;
 }
 
+.mom-row-selected-a {
+  background-color: color-mix(in srgb, var(--accent-primary) 12%, transparent) !important;
+}
+
+.mom-row-selected-b {
+  background-color: color-mix(in srgb, var(--accent-highlight) 14%, transparent) !important;
+}
+
 .engage-daily-widget {
   display: flex;
   width: 100%;

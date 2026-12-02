@@ -12,7 +12,11 @@ import {
 type ReportType = "Product" | "Keyword" | "Campaign";
 type AdType = "SP" | "SB" | "SD";
 type MonthRange = { from: string; to: string };
-type DetailSortKey = "monthKey" | "brandName" | "itemName" | "campaignName" | "spend" | "revenue" | "orders" | "clicks" | "impressions";
+type DetailSortKey =
+  | "campaignName" | "itemName" | "brandName" | "adType" | "category" | "city" | "bcg" | "activeDays"
+  | "dailyBudget" | "spend" | "budgetGap" | "budgetTarget" | "revenue" | "impressions" | "clicks"
+  | "sameSkuOrders" | "otherSkuOrders" | "orders" | "cpc" | "aov" | "roi" | "ctr" | "cvr" | "roas"
+  | "acos" | "campaignType" | "campaignStatus" | "matchType" | "monthKey" | "atc";
 type SortDirection = "asc" | "desc";
 
 type MonthOnMonthRow = {
@@ -84,6 +88,39 @@ const reportTypes: Array<{ value: ReportType; label: string }> = [
   { value: "Keyword", label: "Keyword level" },
 ];
 const adTypes: AdType[] = ["SP", "SB", "SD"];
+const detailColumnDefinitions: Array<{ key: DetailSortKey; label: string }> = [
+  { key: "campaignName", label: "Campaign name" },
+  { key: "itemName", label: "Product / keyword" },
+  { key: "brandName", label: "Brand" },
+  { key: "adType", label: "Ad format" },
+  { key: "category", label: "Category" },
+  { key: "city", label: "City" },
+  { key: "bcg", label: "BCG" },
+  { key: "activeDays", label: "Active days" },
+  { key: "dailyBudget", label: "Daily set DRR" },
+  { key: "spend", label: "Spend" },
+  { key: "budgetGap", label: "Gap vs DRR" },
+  { key: "revenue", label: "Revenue" },
+  { key: "impressions", label: "Impressions" },
+  { key: "clicks", label: "Clicks" },
+  { key: "sameSkuOrders", label: "Same SKU orders" },
+  { key: "otherSkuOrders", label: "Other SKU orders" },
+  { key: "orders", label: "Orders" },
+  { key: "cpc", label: "CPC" },
+  { key: "aov", label: "AOV" },
+  { key: "roi", label: "ROI" },
+  { key: "ctr", label: "CTR" },
+  { key: "cvr", label: "CVR" },
+  { key: "roas", label: "ROAS" },
+  { key: "acos", label: "ACOS" },
+  { key: "campaignType", label: "Campaign type" },
+  { key: "campaignStatus", label: "Status" },
+  { key: "matchType", label: "Match type" },
+  { key: "monthKey", label: "Month" },
+  { key: "atc", label: "ATC" },
+  { key: "budgetTarget", label: "Budget target" },
+];
+const detailColumnOrderStorageKey = "itc-zepto-mom-detail-column-order-v1";
 const allComparisonMetrics: PeriodComparisonMetric[] = [
   { key: "spend", label: "Spend", format: "currency" },
   { key: "revenue", label: "Revenue", format: "currency" },
@@ -93,6 +130,7 @@ const allComparisonMetrics: PeriodComparisonMetric[] = [
   { key: "sameSkuOrders", label: "Same SKU orders", format: "number" },
   { key: "otherSkuOrders", label: "Other SKU orders", format: "number" },
   { key: "aov", label: "AOV", format: "currency" },
+  { key: "roi", label: "ROI", format: "percent" },
   { key: "ctr", label: "CTR", format: "percent" },
   { key: "cvr", label: "CVR", format: "percent" },
   { key: "cpc", label: "CPC", format: "currency" },
@@ -106,6 +144,26 @@ const initialComparisonPreferences: PeriodComparisonPreferences = {
   sortKey: "change",
   sortDirection: "desc",
 };
+
+function readDetailColumnOrder(): DetailSortKey[] {
+  const defaults = detailColumnDefinitions.map(({ key }) => key);
+  try {
+    const stored = window.localStorage.getItem(detailColumnOrderStorageKey);
+    if (!stored) return defaults;
+    const parsed: unknown = JSON.parse(stored);
+    if (!Array.isArray(parsed) || !parsed.every((key): key is DetailSortKey =>
+      typeof key === "string" && detailColumnDefinitions.some((column) => column.key === key),
+    )) {
+      console.warn("Ignoring an invalid saved month-on-month column order.");
+      return defaults;
+    }
+    const order = [...new Set(parsed)];
+    return [...order, ...defaults.filter((key) => !order.includes(key))];
+  } catch (error) {
+    console.warn("Could not restore the saved month-on-month column order.", error);
+    return defaults;
+  }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -213,8 +271,14 @@ function campaignKey(row: MonthOnMonthRow): string {
 
 function sumRows(rows: MonthOnMonthRow[]): Totals {
   const campaignKeys = new Set<string>();
+  const campaignBudgets = new Map<string, number>();
+  rows.forEach((row) => {
+    const key = `${row.adType}:${campaignKey(row)}`;
+    if (row.campaignName || row.campaignId) campaignKeys.add(key);
+    const budgetKey = `${row.monthKey}:${key}`;
+    campaignBudgets.set(budgetKey, Math.max(campaignBudgets.get(budgetKey) ?? 0, row.dailyBudget));
+  });
   const totals = rows.reduce((result, row) => {
-    if (row.campaignName || row.campaignId) campaignKeys.add(campaignKey(row));
     return {
       spend: result.spend + row.spend,
       revenue: result.revenue + row.revenue,
@@ -224,15 +288,17 @@ function sumRows(rows: MonthOnMonthRow[]): Totals {
       sameSkuOrders: result.sameSkuOrders + row.sameSkuOrders,
       otherSkuOrders: result.otherSkuOrders + row.otherSkuOrders,
       atc: result.atc + row.atc,
-      dailyBudget: result.dailyBudget + row.dailyBudget,
+      dailyBudget: result.dailyBudget,
       campaignCount: result.campaignCount,
     };
   }, emptyTotals());
-  return { ...totals, campaignCount: campaignKeys.size };
+  const dailyBudget = [...campaignBudgets.values()].reduce((total, budget) => total + budget, 0);
+  return { ...totals, dailyBudget, campaignCount: campaignKeys.size };
 }
 
 function metricValue(totals: Totals, key: PeriodComparisonMetricKey): number {
   if (key === "aov") return totals.orders > 0 ? totals.revenue / totals.orders : 0;
+  if (key === "roi") return totals.spend > 0 ? (totals.revenue - totals.spend) / totals.spend : 0;
   if (key === "ctr") return totals.impressions > 0 ? totals.clicks / totals.impressions : 0;
   if (key === "cvr") return totals.clicks > 0 ? totals.orders / totals.clicks : 0;
   if (key === "cpc") return totals.clicks > 0 ? totals.spend / totals.clicks : 0;
@@ -281,8 +347,92 @@ function monthBreakdownFor(rows: MonthOnMonthRow[]): MonthlyBreakdown[] {
   });
 }
 
+function detailRowKey(row: MonthOnMonthRow): string {
+  return JSON.stringify([
+    row.monthKey,
+    row.reportType,
+    row.adType,
+    row.campaignId || row.campaignName,
+    row.productId || row.itemName,
+    row.matchType,
+    row.brandName,
+    row.category,
+    row.city,
+    row.bcg,
+  ]);
+}
+
+function summarizeDetailRows(rows: MonthOnMonthRow[]): Totals & { activeDays: number; budgetTarget: number } {
+  const totals = emptyTotals();
+  const campaignKeys = new Set<string>();
+  const campaignMonths = new Map<string, { dailyBudget: number; activeDays: number }>();
+  rows.forEach((row) => {
+    totals.spend += row.spend;
+    totals.revenue += row.revenue;
+    totals.impressions += row.impressions;
+    totals.clicks += row.clicks;
+    totals.orders += row.orders;
+    totals.sameSkuOrders += row.sameSkuOrders;
+    totals.otherSkuOrders += row.otherSkuOrders;
+    totals.atc += row.atc;
+    const key = `${row.adType}:${row.monthKey}:${campaignKey(row)}`;
+    if (row.campaignName || row.campaignId) campaignKeys.add(`${row.adType}:${campaignKey(row)}`);
+    const existing = campaignMonths.get(key);
+    const dailyBudget = Math.max(existing?.dailyBudget ?? 0, row.dailyBudget);
+    const activeDays = Math.max(existing?.activeDays ?? 0, daysBetweenInclusive(row.startDate, row.endDate));
+    campaignMonths.set(key, { dailyBudget, activeDays });
+  });
+  const budgetTotals = [...campaignMonths.values()].reduce<{
+    dailyBudget: number;
+    activeDays: number;
+    budgetTarget: number;
+  }>(
+    (result, item) => ({
+      dailyBudget: result.dailyBudget + item.dailyBudget,
+      activeDays: result.activeDays + item.activeDays,
+      budgetTarget: result.budgetTarget + item.dailyBudget * item.activeDays,
+    }),
+    { dailyBudget: 0, activeDays: 0, budgetTarget: 0 },
+  );
+  totals.campaignCount = campaignKeys.size;
+  totals.dailyBudget = budgetTotals.dailyBudget;
+  return { ...totals, activeDays: budgetTotals.activeDays, budgetTarget: budgetTotals.budgetTarget };
+}
+
 function rowSortValue(row: MonthOnMonthRow, key: DetailSortKey): string | number {
-  return row[key];
+  const days = daysBetweenInclusive(row.startDate, row.endDate);
+  switch (key) {
+    case "activeDays": return days;
+    case "budgetGap": return row.dailyBudget * days - row.spend;
+    case "budgetTarget": return row.dailyBudget * days;
+    case "cpc": return row.clicks > 0 ? row.spend / row.clicks : 0;
+    case "aov": return row.orders > 0 ? row.revenue / row.orders : 0;
+    case "roi": return row.spend > 0 ? (row.revenue - row.spend) / row.spend : 0;
+    case "ctr": return row.impressions > 0 ? row.clicks / row.impressions : 0;
+    case "cvr": return row.clicks > 0 ? row.orders / row.clicks : 0;
+    case "roas": return row.spend > 0 ? row.revenue / row.spend : 0;
+    case "acos": return row.revenue > 0 ? row.spend / row.revenue : 0;
+    case "campaignName": return row.campaignName;
+    case "itemName": return row.itemName;
+    case "brandName": return row.brandName;
+    case "adType": return row.adType;
+    case "category": return row.category;
+    case "city": return row.city;
+    case "bcg": return row.bcg;
+    case "dailyBudget": return row.dailyBudget;
+    case "spend": return row.spend;
+    case "revenue": return row.revenue;
+    case "impressions": return row.impressions;
+    case "clicks": return row.clicks;
+    case "sameSkuOrders": return row.sameSkuOrders;
+    case "otherSkuOrders": return row.otherSkuOrders;
+    case "orders": return row.orders;
+    case "campaignType": return row.campaignType;
+    case "campaignStatus": return row.campaignStatus;
+    case "matchType": return row.matchType;
+    case "monthKey": return row.monthKey;
+    case "atc": return row.atc;
+  }
 }
 
 export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
@@ -313,6 +463,12 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   const [periodB, setPeriodB] = React.useState<MonthRange>({ from: "", to: "" });
   const [comparisonPreferences, setComparisonPreferences] =
     React.useState<PeriodComparisonPreferences>(initialComparisonPreferences);
+  const [detailColumnOrder, setDetailColumnOrder] = React.useState<DetailSortKey[]>(readDetailColumnOrder);
+  const [draggedDetailColumn, setDraggedDetailColumn] = React.useState<DetailSortKey | null>(null);
+  const [openDetailColumnMenu, setOpenDetailColumnMenu] =
+    React.useState<{ period: "A" | "B"; key: DetailSortKey } | null>(null);
+  const [selectedRowsA, setSelectedRowsA] = React.useState<Set<string>>(() => new Set());
+  const [selectedRowsB, setSelectedRowsB] = React.useState<Set<string>>(() => new Set());
   const [detailSort, setDetailSort] = React.useState<{ key: DetailSortKey; direction: SortDirection }>({
     key: "spend",
     direction: "desc",
@@ -387,6 +543,14 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
   React.useEffect(() => {
     void loadRows();
   }, [loadRows]);
+
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem(detailColumnOrderStorageKey, JSON.stringify(detailColumnOrder));
+    } catch (error) {
+      console.warn("Could not save the month-on-month column order.", error);
+    }
+  }, [detailColumnOrder]);
 
   React.useEffect(() => {
     let active = true;
@@ -675,7 +839,46 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
     }));
   };
 
-  const renderRowsTable = (tableRows: MonthOnMonthRow[], title: string) => {
+  const moveDetailColumn = (key: DetailSortKey, offset: -1 | 1) => {
+    setDetailColumnOrder((current) => {
+      const sourceIndex = current.indexOf(key);
+      const targetIndex = sourceIndex + offset;
+      if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= current.length) return current;
+      const next = [...current];
+      [next[sourceIndex], next[targetIndex]] = [next[targetIndex], next[sourceIndex]];
+      return next;
+    });
+  };
+
+  const reorderDetailColumn = (source: DetailSortKey, target: DetailSortKey) => {
+    setDetailColumnOrder((current) => {
+      const sourceIndex = current.indexOf(source);
+      const targetIndex = current.indexOf(target);
+      if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return current;
+      const next = [...current];
+      next.splice(sourceIndex, 1);
+      next.splice(targetIndex, 0, source);
+      return next;
+    });
+  };
+
+  const toggleDetailRowSelection = (period: "A" | "B", key: string) => {
+    const updateSelection = (current: Set<string>) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    };
+    if (period === "A") setSelectedRowsA(updateSelection);
+    else setSelectedRowsB(updateSelection);
+  };
+
+  const renderRowsTable = (
+    tableRows: MonthOnMonthRow[],
+    title: string,
+    period: "A" | "B",
+    selectedRows: Set<string>,
+  ) => {
     const sortedRows = [...tableRows].sort((left, right) => {
       const leftValue = rowSortValue(left, detailSort.key);
       const rightValue = rowSortValue(right, detailSort.key);
@@ -685,32 +888,208 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
       return detailSort.direction === "asc" ? comparison : -comparison;
     });
     const visibleRows = sortedRows.slice(0, visibleCount);
-    const sortableHeader = (key: DetailSortKey, label: string) => (
-      <th key={key} scope="col">
-        <button type="button" onClick={() => updateDetailSort(key)} className="whitespace-nowrap font-semibold">
-          {label}{detailSort.key === key ? (detailSort.direction === "asc" ? " ↑" : " ↓") : ""}
-        </button>
-      </th>
+    const visibleColumnOrder = detailColumnOrder.filter((key) =>
+      (key !== "campaignName" || (reportType !== "Campaign" && showCampaignName)) &&
+      (key !== "matchType" || reportType === "Keyword"),
     );
-    const cell = (value: string | number, className = "") => <td className={className}>{value || "—"}</td>;
+    const summary = summarizeDetailRows(tableRows);
+    const formatRowValue = (row: MonthOnMonthRow, key: DetailSortKey): string => {
+      const value = rowSortValue(row, key);
+      switch (key) {
+        case "campaignName": return row.campaignName || "—";
+        case "itemName": return row.itemName || "—";
+        case "brandName": return row.brandName || "—";
+        case "adType": return row.adType;
+        case "category": return row.category || "—";
+        case "city": return row.city || "—";
+        case "bcg": return row.bcg || "—";
+        case "activeDays": return formatCount(Number(value));
+        case "dailyBudget": return row.dailyBudget > 0 ? formatCurrency(row.dailyBudget) : "—";
+        case "spend": return formatCurrency(row.spend);
+        case "budgetGap": {
+          if (row.dailyBudget <= 0) return "—";
+          const gap = Number(value);
+          return `${formatCurrency(Math.abs(gap))} ${gap > 0 ? "behind" : gap < 0 ? "over" : "on target"}`;
+        }
+        case "budgetTarget": return Number(value) > 0 ? formatCurrency(Number(value)) : "—";
+        case "revenue": return formatCurrency(row.revenue);
+        case "impressions": return formatCount(row.impressions);
+        case "clicks": return formatCount(row.clicks);
+        case "sameSkuOrders": return formatCount(row.sameSkuOrders);
+        case "otherSkuOrders": return formatCount(row.otherSkuOrders);
+        case "orders": return formatCount(row.orders);
+        case "cpc": return row.clicks > 0 ? formatCurrency(Number(value)) : "—";
+        case "aov": return row.orders > 0 ? formatCurrency(Number(value)) : "—";
+        case "roi": return row.spend > 0 ? `${(Number(value) * 100).toFixed(2)}%` : "—";
+        case "ctr": return row.impressions > 0 ? `${(Number(value) * 100).toFixed(2)}%` : "—";
+        case "cvr": return row.clicks > 0 ? `${(Number(value) * 100).toFixed(2)}%` : "—";
+        case "roas": return row.spend > 0 ? `${Number(value).toFixed(2)}×` : "—";
+        case "acos": return row.revenue > 0 ? `${(Number(value) * 100).toFixed(2)}%` : "—";
+        case "campaignType": return row.campaignType || "—";
+        case "campaignStatus": return row.campaignStatus || "—";
+        case "matchType": return row.matchType || "—";
+        case "monthKey": return formatMonth(row.monthKey);
+        case "atc": return formatCount(row.atc);
+      }
+    };
+    const summaryValue = (key: DetailSortKey): string => {
+      const gap = summary.budgetTarget - summary.spend;
+      switch (key) {
+        case "activeDays": return formatCount(summary.activeDays);
+        case "dailyBudget": return summary.dailyBudget > 0 ? formatCurrency(summary.dailyBudget) : "—";
+        case "spend": return formatCurrency(summary.spend);
+        case "budgetGap": return summary.budgetTarget > 0
+          ? `${formatCurrency(Math.abs(gap))} ${gap > 0 ? "behind" : gap < 0 ? "over" : "on target"}`
+          : "—";
+        case "budgetTarget": return summary.budgetTarget > 0 ? formatCurrency(summary.budgetTarget) : "—";
+        case "revenue": return formatCurrency(summary.revenue);
+        case "impressions": return formatCount(summary.impressions);
+        case "clicks": return formatCount(summary.clicks);
+        case "sameSkuOrders": return formatCount(summary.sameSkuOrders);
+        case "otherSkuOrders": return formatCount(summary.otherSkuOrders);
+        case "orders": return formatCount(summary.orders);
+        case "cpc": return summary.clicks > 0 ? formatCurrency(summary.spend / summary.clicks) : "—";
+        case "aov": return summary.orders > 0 ? formatCurrency(summary.revenue / summary.orders) : "—";
+        case "roi": return summary.spend > 0
+          ? `${(((summary.revenue - summary.spend) / summary.spend) * 100).toFixed(2)}%`
+          : "—";
+        case "ctr": return summary.impressions > 0
+          ? `${((summary.clicks / summary.impressions) * 100).toFixed(2)}%`
+          : "—";
+        case "cvr": return summary.clicks > 0
+          ? `${((summary.orders / summary.clicks) * 100).toFixed(2)}%`
+          : "—";
+        case "roas": return summary.spend > 0 ? `${(summary.revenue / summary.spend).toFixed(2)}×` : "—";
+        case "acos": return summary.revenue > 0
+          ? `${((summary.spend / summary.revenue) * 100).toFixed(2)}%`
+          : "—";
+        case "atc": return formatCount(summary.atc);
+        default: return "";
+      }
+    };
+    const sortableHeader = (key: DetailSortKey) => {
+      const definition = detailColumnDefinitions.find((column) => column.key === key);
+      const label = key === "itemName"
+        ? reportType === "Campaign" ? "Campaign" : reportType === "Product" ? "Product" : "Keyword"
+        : definition?.label ?? key;
+      const columnIndex = detailColumnOrder.indexOf(key);
+      const menuOpen = openDetailColumnMenu?.period === period && openDetailColumnMenu.key === key;
+      return (
+        <th
+          key={key}
+          scope="col"
+          draggable
+          aria-sort={detailSort.key === key ? detailSort.direction === "asc" ? "ascending" : "descending" : "none"}
+          onDragStart={(event) => {
+            setDraggedDetailColumn(key);
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", key);
+          }}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            const draggedKey = detailColumnDefinitions.find(
+              (column) => column.key === event.dataTransfer.getData("text/plain"),
+            )?.key ?? draggedDetailColumn;
+            if (draggedKey) reorderDetailColumn(draggedKey, key);
+          }}
+          onDragEnd={() => setDraggedDetailColumn(null)}
+          className={draggedDetailColumn === key ? "raw-campaign-column-dragging" : ""}
+        >
+          <div className="raw-campaign-column-heading">
+            <button type="button" onClick={() => updateDetailSort(key)} className="table-sort-button whitespace-nowrap">
+              {label}
+              <span aria-hidden="true">
+                {detailSort.key === key ? detailSort.direction === "asc" ? "↑" : "↓" : "↕"}
+              </span>
+            </button>
+            <span className="raw-campaign-column-actions">
+              <button
+                type="button"
+                className="raw-campaign-column-menu-trigger"
+                aria-label={`${label} column options`}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                title={`${label} column options`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setOpenDetailColumnMenu((current) =>
+                    current?.period === period && current.key === key ? null : { period, key },
+                  );
+                }}
+              >
+                ⋯
+              </button>
+              {menuOpen && (
+                <span className="raw-campaign-column-menu" role="menu" aria-label={`${label} column options`}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={columnIndex === 0}
+                    onClick={() => {
+                      moveDetailColumn(key, -1);
+                      setOpenDetailColumnMenu(null);
+                    }}
+                  >
+                    Move left
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={columnIndex === detailColumnOrder.length - 1}
+                    onClick={() => {
+                      moveDetailColumn(key, 1);
+                      setOpenDetailColumnMenu(null);
+                    }}
+                  >
+                    Move right
+                  </button>
+                </span>
+              )}
+            </span>
+          </div>
+        </th>
+      );
+    };
     return (
       <section className="panel min-w-0 space-y-3">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="text-base font-semibold">{title}</h3>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {formatCount(tableRows.length)} matching rows · showing {formatCount(visibleRows.length)}
+              {formatCount(tableRows.length)} matching rows · showing {formatCount(visibleRows.length)} · {formatCount(selectedRows.size)} selected
             </p>
           </div>
-          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <input
-              type="checkbox"
-              checked={showCampaignName}
-              onChange={(event) => setShowCampaignName(event.currentTarget.checked)}
-              className="accent-[var(--accent-primary)]"
-            />
-            Show campaign name
-          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            {selectedRows.size > 0 && (
+              <button
+                type="button"
+                onClick={() => period === "A" ? setSelectedRowsA(new Set()) : setSelectedRowsB(new Set())}
+                className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
+              >
+                Clear selection
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDetailColumnOrder(detailColumnDefinitions.map(({ key }) => key))}
+              className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent-primary)]"
+              title="Restore the default column order for both period tables"
+            >
+              Reset columns
+            </button>
+            {reportType !== "Campaign" && (
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <input
+                  type="checkbox"
+                  checked={showCampaignName}
+                  onChange={(event) => setShowCampaignName(event.currentTarget.checked)}
+                  className="accent-[var(--accent-primary)]"
+                />
+                Show campaign name
+              </label>
+            )}
+          </div>
         </header>
         {tableRows.length === 0 ? (
           <p className="rounded-xl bg-[var(--surface-raised)] p-4 text-sm text-[var(--text-secondary)]">
@@ -722,70 +1101,62 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
               <table className="data-table min-w-[1900px]">
                 <thead>
                   <tr>
-                    {sortableHeader("monthKey", "Month")}
-                    <th scope="col">Ad type</th>
-                    {sortableHeader("brandName", "Brand")}
-                    {sortableHeader("itemName", reportType === "Campaign" ? "Campaign" : "Product / keyword")}
-                    {showCampaignName && reportType !== "Campaign" && sortableHeader("campaignName", "Campaign name")}
-                    <th scope="col">Campaign type</th>
-                    <th scope="col">Match type</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">City</th>
-                    <th scope="col">BCG</th>
-                    <th scope="col">ATC</th>
-                    <th scope="col">Daily budget</th>
-                    {sortableHeader("spend", "Spend")}
-                    <th scope="col">Budget gap</th>
-                    {sortableHeader("revenue", "Revenue")}
-                    {sortableHeader("orders", "Orders")}
-                    {sortableHeader("clicks", "Clicks")}
-                    {sortableHeader("impressions", "Impressions")}
-                    <th scope="col">Same SKU orders</th>
-                    <th scope="col">Other SKU orders</th>
-                    <th scope="col">CPC</th>
-                    <th scope="col">AOV</th>
-                    <th scope="col">CTR</th>
-                    <th scope="col">CVR</th>
-                    <th scope="col">ROAS</th>
-                    <th scope="col">ACOS</th>
+                    <th scope="col">Select</th>
+                    {visibleColumnOrder.map((key) => sortableHeader(key))}
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleRows.map((row, index) => {
-                    const coveredDays = daysBetweenInclusive(row.startDate, row.endDate);
-                    const targetBudget = row.dailyBudget * coveredDays;
+                  {visibleRows.map((row) => {
+                    const key = detailRowKey(row);
+                    const selected = selectedRows.has(key);
+                    const gap = row.dailyBudget * daysBetweenInclusive(row.startDate, row.endDate) - row.spend;
                     return (
-                      <tr key={`${row.monthKey}-${row.reportType}-${row.adType}-${row.campaignId}-${row.productId}-${index}`}>
-                        {cell(formatMonth(row.monthKey))}
-                        {cell(row.adType)}
-                        {cell(row.brandName)}
-                        {cell(row.itemName)}
-                        {showCampaignName && reportType !== "Campaign" && cell(row.campaignName)}
-                        {cell(row.campaignType)}
-                        {cell(row.matchType)}
-                        {cell(row.category)}
-                        {cell(row.city)}
-                        {cell(row.bcg)}
-                        {cell(formatCount(row.atc))}
-                        {cell(row.dailyBudget > 0 ? formatCurrency(row.dailyBudget) : "—")}
-                        {cell(formatCurrency(row.spend))}
-                        {cell(row.dailyBudget > 0 ? formatCurrency(targetBudget - row.spend) : "—")}
-                        {cell(formatCurrency(row.revenue))}
-                        {cell(formatCount(row.orders))}
-                        {cell(formatCount(row.clicks))}
-                        {cell(formatCount(row.impressions))}
-                        {cell(formatCount(row.sameSkuOrders))}
-                        {cell(formatCount(row.otherSkuOrders))}
-                        {cell(row.clicks > 0 ? formatCurrency(row.spend / row.clicks) : "—")}
-                        {cell(row.orders > 0 ? formatCurrency(row.revenue / row.orders) : "—")}
-                        {cell(row.impressions > 0 ? `${((row.clicks / row.impressions) * 100).toFixed(2)}%` : "—")}
-                        {cell(row.clicks > 0 ? `${((row.orders / row.clicks) * 100).toFixed(2)}%` : "—")}
-                        {cell(row.spend > 0 ? `${(row.revenue / row.spend).toFixed(2)}×` : "—")}
-                        {cell(row.revenue > 0 ? `${((row.spend / row.revenue) * 100).toFixed(2)}%` : "—")}
+                      <tr
+                        key={key}
+                        className={selected ? period === "A" ? "mom-row-selected-a" : "mom-row-selected-b" : ""}
+                      >
+                        <td>
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() => toggleDetailRowSelection(period, key)}
+                            aria-label={`Select ${row.campaignName || row.itemName} in Period ${period}`}
+                            className="accent-[var(--accent-primary)]"
+                          />
+                        </td>
+                        {visibleColumnOrder.map((columnKey) => (
+                          <td
+                            key={columnKey}
+                            className={columnKey === "budgetGap"
+                              ? gap > 0 ? "period-comparison-positive" : gap < 0 ? "period-comparison-negative" : ""
+                              : ""}
+                          >
+                            {formatRowValue(row, columnKey)}
+                          </td>
+                        ))}
                       </tr>
                     );
                   })}
                 </tbody>
+                <tfoot>
+                  <tr className="font-semibold">
+                    <th scope="row">Total</th>
+                    {visibleColumnOrder.map((key, index) => (
+                      <td key={key} className={key === "budgetGap"
+                        ? summary.budgetTarget - summary.spend > 0
+                          ? "period-comparison-positive"
+                          : summary.budgetTarget - summary.spend < 0
+                            ? "period-comparison-negative"
+                            : ""
+                        : ""}
+                      >
+                        {index === 0
+                          ? `${formatCount(summary.campaignCount)} campaigns`
+                          : summaryValue(key)}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
               </table>
             </div>
             {visibleRows.length < sortedRows.length && (
@@ -811,7 +1182,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
     { label: "Spend · Period A", value: formatCurrency(totalsA.spend), hint: `${formatCount(rowsA.length)} rows` },
     { label: "Revenue · Period A", value: formatCurrency(totalsA.revenue), hint: `${reportType} · ${activeAdTypes}` },
     { label: "Orders · Period A", value: formatCount(totalsA.orders), hint: `AOV ${formatCurrency(metricValue(totalsA, "aov"))}` },
-    { label: "ROAS · Period A", value: `${metricValue(totalsA, "roas").toFixed(2)}×`, hint: `ACOS ${(metricValue(totalsA, "acos") * 100).toFixed(2)}%` },
+    { label: "ROAS · Period A", value: `${metricValue(totalsA, "roas").toFixed(2)}×`, hint: `ROI ${(metricValue(totalsA, "roi") * 100).toFixed(2)}% · ACOS ${(metricValue(totalsA, "acos") * 100).toFixed(2)}%` },
     { label: "Add to cart · Period A", value: formatCount(totalsA.atc), hint: "ATC events" },
     { label: "Campaigns · Period A", value: formatCount(totalsA.campaignCount), hint: totalsA.dailyBudget > 0 ? `Daily DRR ${formatCurrency(totalsA.dailyBudget)}` : "Distinct campaign names" },
   ];
@@ -1213,6 +1584,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                     <th scope="col">Clicks</th>
                     <th scope="col">CPC</th>
                     <th scope="col">AOV</th>
+                    <th scope="col">ROI</th>
                     <th scope="col">CTR</th>
                     <th scope="col">CVR</th>
                     <th scope="col">ROAS</th>
@@ -1239,6 +1611,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                         <td>{formatCount(month.clicks)}</td>
                         <td>{month.clicks > 0 ? formatCurrency(month.spend / month.clicks) : "—"}</td>
                         <td>{month.orders > 0 ? formatCurrency(month.revenue / month.orders) : "—"}</td>
+                        <td>{month.spend > 0 ? `${(((month.revenue - month.spend) / month.spend) * 100).toFixed(2)}%` : "—"}</td>
                         <td>{month.impressions > 0 ? `${((month.clicks / month.impressions) * 100).toFixed(2)}%` : "—"}</td>
                         <td>{month.clicks > 0 ? `${((month.orders / month.clicks) * 100).toFixed(2)}%` : "—"}</td>
                         <td>{month.spend > 0 ? `${(month.revenue / month.spend).toFixed(2)}×` : "—"}</td>
@@ -1252,8 +1625,8 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
           )}
         </section>
 
-        {renderRowsTable(detailRowsA, "Period A detail")}
-        {renderRowsTable(detailRowsB, "Period B detail")}
+        {renderRowsTable(detailRowsA, "Period A detail", "A", selectedRowsA)}
+        {renderRowsTable(detailRowsB, "Period B detail", "B", selectedRowsB)}
       </div>
     </main>
   );
