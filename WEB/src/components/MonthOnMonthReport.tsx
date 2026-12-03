@@ -772,6 +772,14 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
     setRunnerError(null);
     setNotice(null);
     try {
+      if (isRunning) {
+        const stopPayload = await readJson(await fetch("/api/terminal/stop", { method: "POST" }));
+        if (!isRecord(stopPayload) || !isRunnerRun(stopPayload.run)) {
+          throw new Error("The current MOM downloader did not stop cleanly.");
+        }
+        setRun(stopPayload.run);
+        previousRunRef.current = stopPayload.run;
+      }
       const status = await readJson(await fetch("/api/dashboard/data-status", { cache: "no-store" }));
       if (!isDataStatus(status)) throw new Error("The dashboard data status response is invalid.");
       baselineVersionRef.current = status.version;
@@ -1318,6 +1326,9 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Choose an option in every field; choose an All option to include that entire scope.
               </p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Starting a new MOM run stops any older MOM downloader (including one started in the VS Code terminal) before using these selections.
+              </p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
               <label className="grid min-w-[150px] gap-1 text-xs font-medium text-[var(--text-secondary)]">
@@ -1327,7 +1338,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                   value={startMonth}
                   onChange={(event) => setStartMonth(event.currentTarget.value)}
                   className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
-                  disabled={isRunning || busy}
+                  disabled={anotherTaskIsRunning || busy}
                 />
               </label>
               <label className="grid min-w-[150px] gap-1 text-xs font-medium text-[var(--text-secondary)]">
@@ -1335,7 +1346,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                 <select
                   value={downloadBrand}
                   onChange={(event) => setDownloadBrand(event.currentTarget.value as DownloadBrand)}
-                  disabled={isRunning || busy}
+                  disabled={anotherTaskIsRunning || busy}
                   className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:opacity-60"
                 >
                   <option value="">Choose a brand...</option>
@@ -1347,7 +1358,7 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                 <select
                   value={downloadAdType}
                   onChange={(event) => setDownloadAdType(event.currentTarget.value as DownloadAdType)}
-                  disabled={isRunning || busy}
+                  disabled={anotherTaskIsRunning || busy}
                   className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:opacity-60"
                 >
                   <option value="">Choose an ad format...</option>
@@ -1359,14 +1370,14 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                 <select
                   value={downloadDataType}
                   onChange={(event) => setDownloadDataType(event.currentTarget.value as DownloadDataType)}
-                  disabled={isRunning || busy}
+                  disabled={anotherTaskIsRunning || busy}
                   className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:opacity-60"
                 >
                   <option value="">Choose a report scope...</option>
                   {downloadDataTypes.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
-              {isRunning ? (
+              {isRunning && (
                 <button
                   type="button"
                   onClick={() => void stopDownload()}
@@ -1375,20 +1386,23 @@ export default function MonthOnMonthReport({ onBack }: { onBack: () => void }) {
                 >
                   Stop downloader
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void startDownload()}
-                  disabled={
-                    busy || loading || !startMonth || !downloadBrand || !downloadAdType || !downloadDataType ||
-                    anotherTaskIsRunning || isUnsupportedDownloadSelection
-                  }
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <IconRefresh size={17} />
-                  {busy ? "Starting..." : anotherTaskIsRunning ? "Another task is running" : "Run MOM downloader"}
-                </button>
               )}
+              <button
+                type="button"
+                onClick={() => void startDownload()}
+                disabled={
+                  busy || loading || !startMonth || !downloadBrand || !downloadAdType || !downloadDataType ||
+                  anotherTaskIsRunning || isUnsupportedDownloadSelection
+                }
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <IconRefresh size={17} />
+                {busy
+                  ? isRunning ? "Stopping previous run..." : "Starting..."
+                  : anotherTaskIsRunning
+                    ? "Another task is running"
+                    : isRunning ? "Stop & run selected options" : "Run MOM downloader"}
+              </button>
             </div>
           </div>
           {downloadAdType === "SD" && (

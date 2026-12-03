@@ -49,6 +49,8 @@ const mergedWorkbookPath = `${scriptDirectory}Merged_PLA_PCA_SD.xlsx`;
 const keywordWorkbookPath = `${scriptDirectory}Merged_PK_SP_SB.xlsx`;
 const keywordProductWorkbookPath = keywordWorkbookPath;
 const monthOnMonthWorkbookPath = fileURLToPath(new URL("../ITC_Zepto_test_1/Z_Test_3/MOM/Merged_PK_SP_SB.xlsx", import.meta.url));
+const monthOnMonthScriptPath = join(scriptDirectory, scriptByAction.mom);
+const monthOnMonthScriptArgument = scriptByAction.mom;
 const zeptoProfileDirectory = join(homedir(), "zepto-dashboard-profile");
 const displayWorkbookPath = fileURLToPath(new URL("../ITC_Zepto_test_1/Merged_PLA_PCA_SD.xlsx", import.meta.url));
 const dashboardProjectDirectory = fileURLToPath(new URL(".", import.meta.url));
@@ -143,6 +145,156 @@ function findChromeExecutable(): string | null {
     process.env["ProgramFiles(x86)"] ? join(process.env["ProgramFiles(x86)"], "Google", "Chrome", "Application", "chrome.exe") : null,
   ];
   return candidates.find((candidate): candidate is string => candidate !== null && existsSync(candidate)) ?? null;
+}
+
+function runPowerShell(script: string, environment: NodeJS.ProcessEnv): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+        env: environment,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (error) {
+      reject(error);
+      return;
+    }
+
+    let output = "";
+    let errorOutput = "";
+    let settled = false;
+    const timeout = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      child.kill();
+      reject(new Error("Timed out while replacing the previous MOM process."));
+    }, 15_000);
+    child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString("utf8"); });
+    child.stderr?.on("data", (chunk: Buffer) => { errorOutput += chunk.toString("utf8"); });
+    child.once("error", (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(error);
+    });
+    child.once("close", (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (code === 0) resolve(output);
+      else reject(new Error(errorOutput.trim() || `PowerShell exited with code ${code}.`));
+    });
+  });
+}
+
+async function stopMonthOnMonthProcessTrees(rootProcessId?: number): Promise<number[]> {
+  if (process.platform !== "win32") {
+    throw new Error("Replacing a MOM run is only supported on Windows.");
+  }
+
+  const script = String.raw`
+$allProcesses = @(Get-CimInstance -ClassName Win32_Process)
+$scriptPath = [System.IO.Path]::GetFullPath($env:ZEPTO_MOM_SCRIPT_PATH)
+$escapedScriptPath = [regex]::Escape($scriptPath)
+$escapedRelativeScriptPath = [regex]::Escape($env:ZEPTO_MOM_RELATIVE_SCRIPT_PATH) -replace '/', '[\\/]'
+$scriptPattern = '(?i)(?:(?:"' + $escapedScriptPath + '"|' + $escapedScriptPath + ')(?=\s|$)|(?:^|\s)(?:"' + $escapedRelativeScriptPath + '"|' + $escapedRelativeScriptPath + ')(?=\s|$))'
+$isMomProcess = {
+    param($candidate)
+    $candidate.Name -match '^(python|pythonw)\.exe$' -and
+        $candidate.CommandLine -and
+        [regex]::IsMatch($candidate.CommandLine, $scriptPattern)
+}
+
+if ($env:ZEPTO_MOM_ROOT_PID) {
+    $requestedRootId = [int]$env:ZEPTO_MOM_ROOT_PID
+    $requestedRoot = $allProcesses | Where-Object { $_.ProcessId -eq $requestedRootId } | Select-Object -First 1
+    if ($requestedRoot -and -not (& $isMomProcess $requestedRoot)) {
+        [Console]::Error.WriteLine("The selected process is not running the MOM downloader.")
+        exit 2
+    }
+    $roots = if ($requestedRoot) { @($requestedRoot) } else { @() }
+} else {
+    $roots = @($allProcesses | Where-Object { & $isMomProcess $_ })
+}
+
+if ($roots.Count -eq 0) { exit 0 }
+
+$stoppedProcessIds = New-Object 'System.Collections.Generic.List[int]'
+foreach ($root in $roots) {
+    $targetIds = @{}
+    $targetIds[[string]$root.ProcessId] = $true
+    $changed = $true
+    while ($changed) {
+        $changed = $false
+        foreach ($candidate in $allProcesses) {
+            $candidateId = [string]$candidate.ProcessId
+            $parentId = [string]$candidate.ParentProcessId
+            if ($targetIds.ContainsKey($parentId) -and -not $targetIds.ContainsKey($candidateId)) {
+                $targetIds[$candidateId] = $true
+                $changed = $true
+            }
+        }
+    }
+    $tree = @(
+        $allProcesses |
+            Where-Object { $targetIds.ContainsKey([string]$_.ProcessId) } |
+            Sort-Object CreationDate -Descending
+    )
+    foreach ($target in $tree) {
+        $targetId = [int]$target.ProcessId
+        Stop-Process -Id $targetId -Force -ErrorAction SilentlyContinue
+        if (-not $stoppedProcessIds.Contains($targetId)) {
+            [void]$stoppedProcessIds.Add($targetId)
+        }
+    }
+}
+
+Start-Sleep -Milliseconds 250
+$remainingProcesses = @(Get-CimInstance -ClassName Win32_Process | Where-Object {
+    if ($env:ZEPTO_MOM_ROOT_PID) {
+        $_.ProcessId -eq [int]$env:ZEPTO_MOM_ROOT_PID -and (& $isMomProcess $_)
+    } else {
+        & $isMomProcess $_
+    }
+})
+if ($remainingProcesses.Count -gt 0) {
+    $remainingIds = ($remainingProcesses | ForEach-Object { $_.ProcessId }) -join ', '
+    [Console]::Error.WriteLine("Could not stop MOM process(es): $remainingIds")
+    exit 1
+}
+
+$stoppedProcessIds | Sort-Object -Unique | ForEach-Object { [Console]::WriteLine([string]$_) }
+`;
+  const environment: NodeJS.ProcessEnv = {
+    ...process.env,
+    ZEPTO_MOM_SCRIPT_PATH: monthOnMonthScriptPath,
+    ZEPTO_MOM_RELATIVE_SCRIPT_PATH: monthOnMonthScriptArgument,
+    ZEPTO_MOM_ROOT_PID: rootProcessId === undefined ? "" : String(rootProcessId),
+  };
+  const output = await runPowerShell(script, environment);
+  const processIds = output
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => /^\d+$/.test(line))
+    .map(Number)
+    .filter((processId) => Number.isSafeInteger(processId) && processId > 0);
+  return [...new Set(processIds)];
+}
+
+function waitForChildClose(child: ChildProcessWithoutNullStreams, timeoutMs = 15_000): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const onClose = () => {
+      clearTimeout(timeout);
+      resolve();
+    };
+    const timeout = setTimeout(() => {
+      child.removeListener("close", onClose);
+      reject(new Error("The previous MOM process did not finish shutting down."));
+    }, timeoutMs);
+    child.once("close", onClose);
+  });
 }
 
 function focusAuthenticatedChromeWindow(): void {
@@ -376,6 +528,7 @@ export function terminalRunnerPlugin(): Plugin {
   let runState: RunState | null = null;
   let childProcess: ChildProcessWithoutNullStreams | null = null;
   let stopRequested = false;
+  let runStartInProgress = false;
   let pendingRetryRows: string | null = null;
   let dashboardDataStatus: { state: "checking" | "building" | "ready" | "error"; version: string | null; error: string | null } = {
     state: "checking",
@@ -1056,6 +1209,10 @@ export function terminalRunnerPlugin(): Plugin {
         sendJson(response, 400, { error: "Sponsored Display is only supported for Campaign or All reports." });
         return;
       }
+      if (runStartInProgress) {
+        sendJson(response, 409, { error: "Another campaign task is already being started." });
+        return;
+      }
       if (runState?.status === "running") {
         sendJson(response, 409, { error: "A campaign task is already running." });
         return;
@@ -1067,109 +1224,124 @@ export function terminalRunnerPlugin(): Plugin {
         return;
       }
 
-      stopRequested = false;
-      pendingRetryRows = action === "retry" && typeof body.rows === "string" ? body.rows : null;
-      const productKeywordStartDate = action === "productKeyword" && typeof body.startDate === "string"
-        ? body.startDate
-        : null;
-      const monthOnMonthStartMonth = action === "mom" && typeof body.startMonth === "string"
-        ? body.startMonth
-        : null;
-      const monthOnMonthBrand = action === "mom" && typeof body.brand === "string" ? body.brand : "ALL";
-      const monthOnMonthAdType = action === "mom" && typeof body.adType === "string" ? body.adType : "ALL";
-      const monthOnMonthDataType = action === "mom" && typeof body.dataType === "string" ? body.dataType : "ALL";
-      const averageItemDuration = await averageTaskItemDuration(action);
-      const scriptArguments = monthOnMonthStartMonth
-        ? [monthOnMonthStartMonth, monthOnMonthBrand, monthOnMonthAdType, monthOnMonthDataType]
-        : productKeywordStartDate
-          ? [productKeywordStartDate]
-          : action === "login"
-            ? ["--login-only"]
-            : [];
-      runState = {
-        action,
-        status: "running",
-        output: `$ python -u ${scriptByAction[action]}${scriptArguments.length ? ` ${scriptArguments.join(" ")}` : ""}\n`,
-        startedAt: new Date().toISOString(),
-        exitCode: null,
-        awaitingOtp: false,
-        awaitingInput: false,
-        awaitingRows: false,
-        elapsedMs: 0,
-        averageDurationMs: await averageTaskDuration(action),
-        averageItemDurationMs: averageItemDuration.averageMs,
-        averageItemDurationCount: averageItemDuration.count,
-        estimatedRemainingMs: null,
-        queuedCount: null,
-        processedCount: 0,
-        completedCount: 0,
-        downloadedCount: 0,
-      };
-
+      runStartInProgress = true;
       try {
-        childProcess = spawn(
-          process.env.PYTHON || "python",
-          ["-u", scriptPath, ...scriptArguments],
-          {
-            cwd: scriptDirectory,
-            env: process.env,
-            windowsHide: true,
-            stdio: ["pipe", "pipe", "pipe"],
-          },
-        );
-      } catch (error) {
-        runState.status = "failed";
-        runState.finishedAt = new Date().toISOString();
-        appendOutput(`Could not start Python: ${error instanceof Error ? error.message : "unknown error"}\n`);
-        sendJson(response, 500, { error: "Could not start the campaign task. Check that Python is installed." });
-        return;
-      }
+        const stoppedMonthOnMonthPids = action === "mom"
+          ? await stopMonthOnMonthProcessTrees()
+          : [];
+        stopRequested = false;
+        pendingRetryRows = action === "retry" && typeof body.rows === "string" ? body.rows : null;
+        const productKeywordStartDate = action === "productKeyword" && typeof body.startDate === "string"
+          ? body.startDate
+          : null;
+        const monthOnMonthStartMonth = action === "mom" && typeof body.startMonth === "string"
+          ? body.startMonth
+          : null;
+        const monthOnMonthBrand = action === "mom" && typeof body.brand === "string" ? body.brand : "ALL";
+        const monthOnMonthAdType = action === "mom" && typeof body.adType === "string" ? body.adType : "ALL";
+        const monthOnMonthDataType = action === "mom" && typeof body.dataType === "string" ? body.dataType : "ALL";
+        const averageItemDuration = await averageTaskItemDuration(action);
+        const scriptArguments = monthOnMonthStartMonth
+          ? [monthOnMonthStartMonth, monthOnMonthBrand, monthOnMonthAdType, monthOnMonthDataType]
+          : productKeywordStartDate
+            ? [productKeywordStartDate]
+            : action === "login"
+              ? ["--login-only"]
+              : [];
+        const replacementOutput = stoppedMonthOnMonthPids.length
+          ? `[Stopped previous MOM run process tree: ${stoppedMonthOnMonthPids.join(", ")}]\n`
+          : "";
+        runState = {
+          action,
+          status: "running",
+          output: `$ python -u ${scriptByAction[action]}${scriptArguments.length ? ` ${scriptArguments.join(" ")}` : ""}\n${replacementOutput}`,
+          startedAt: new Date().toISOString(),
+          exitCode: null,
+          awaitingOtp: false,
+          awaitingInput: false,
+          awaitingRows: false,
+          elapsedMs: 0,
+          averageDurationMs: await averageTaskDuration(action),
+          averageItemDurationMs: averageItemDuration.averageMs,
+          averageItemDurationCount: averageItemDuration.count,
+          estimatedRemainingMs: null,
+          queuedCount: null,
+          processedCount: 0,
+          completedCount: 0,
+          downloadedCount: 0,
+        };
 
-      childProcess.stdout.on("data", (chunk: Buffer) => appendOutput(chunk.toString("utf8")));
-      childProcess.stderr.on("data", (chunk: Buffer) => appendOutput(chunk.toString("utf8")));
-      childProcess.once("error", (error) => {
-        appendOutput(`Could not start Python: ${error.message}\n`);
-      });
-      childProcess.once("close", (code) => {
-        if (!runState) return;
-        void (async () => {
-          const finishedAt = new Date();
-          const durationMs = Math.max(0, finishedAt.getTime() - Date.parse(runState!.startedAt));
-          const finalStatus: RunStatus = stopRequested ? "cancelled" : code === 0 ? "completed" : "failed";
-          runState!.elapsedMs = durationMs;
-          if (timedTaskActions.includes(runState!.action)) {
-            appendOutput(`\n[Timing] Elapsed: ${(durationMs / 1000).toFixed(1)} seconds.\n`);
-            if (finalStatus === "completed") {
-              try {
-                runState!.averageDurationMs = await recordTaskDuration({
-                  action: runState!.action,
-                  durationMs,
-                  completedAt: finishedAt.toISOString(),
-                  queuedCount: runState!.queuedCount,
-                  completedCount: runState!.completedCount,
-                  downloadedCount: runState!.downloadedCount,
-                  itemDurationsMs: runState!.downloadedCount > 0
-                    ? [durationMs / runState!.downloadedCount]
-                    : undefined,
-                });
-                appendOutput(`[Timing] Average for this task type (last 30 completed runs): ${(runState!.averageDurationMs / 1000).toFixed(1)} seconds.\n`);
-              } catch (error) {
-                appendOutput(`[Timing] Could not save duration history: ${error instanceof Error ? error.message : "unknown error"}\n`);
+        try {
+          childProcess = spawn(
+            process.env.PYTHON || "python",
+            ["-u", scriptPath, ...scriptArguments],
+            {
+              cwd: scriptDirectory,
+              env: process.env,
+              windowsHide: true,
+              stdio: ["pipe", "pipe", "pipe"],
+            },
+          );
+        } catch (error) {
+          runState.status = "failed";
+          runState.finishedAt = new Date().toISOString();
+          appendOutput(`Could not start Python: ${error instanceof Error ? error.message : "unknown error"}\n`);
+          sendJson(response, 500, { error: "Could not start the campaign task. Check that Python is installed." });
+          return;
+        }
+
+        childProcess.stdout.on("data", (chunk: Buffer) => appendOutput(chunk.toString("utf8")));
+        childProcess.stderr.on("data", (chunk: Buffer) => appendOutput(chunk.toString("utf8")));
+        childProcess.once("error", (error) => {
+          appendOutput(`Could not start Python: ${error.message}\n`);
+        });
+        childProcess.once("close", (code) => {
+          if (!runState) return;
+          void (async () => {
+            const finishedAt = new Date();
+            const durationMs = Math.max(0, finishedAt.getTime() - Date.parse(runState!.startedAt));
+            const finalStatus: RunStatus = stopRequested ? "cancelled" : code === 0 ? "completed" : "failed";
+            runState!.elapsedMs = durationMs;
+            if (timedTaskActions.includes(runState!.action)) {
+              appendOutput(`\n[Timing] Elapsed: ${(durationMs / 1000).toFixed(1)} seconds.\n`);
+              if (finalStatus === "completed") {
+                try {
+                  runState!.averageDurationMs = await recordTaskDuration({
+                    action: runState!.action,
+                    durationMs,
+                    completedAt: finishedAt.toISOString(),
+                    queuedCount: runState!.queuedCount,
+                    completedCount: runState!.completedCount,
+                    downloadedCount: runState!.downloadedCount,
+                    itemDurationsMs: runState!.downloadedCount > 0
+                      ? [durationMs / runState!.downloadedCount]
+                      : undefined,
+                  });
+                  appendOutput(`[Timing] Average for this task type (last 30 completed runs): ${(runState!.averageDurationMs / 1000).toFixed(1)} seconds.\n`);
+                } catch (error) {
+                  appendOutput(`[Timing] Could not save duration history: ${error instanceof Error ? error.message : "unknown error"}\n`);
+                }
+              } else if (runState!.averageDurationMs !== null) {
+                appendOutput(`[Timing] Previous average: ${(runState!.averageDurationMs / 1000).toFixed(1)} seconds.\n`);
               }
-            } else if (runState!.averageDurationMs !== null) {
-              appendOutput(`[Timing] Previous average: ${(runState!.averageDurationMs / 1000).toFixed(1)} seconds.\n`);
             }
-          }
-          runState!.status = finalStatus;
-          runState!.exitCode = code;
-          runState!.finishedAt = finishedAt.toISOString();
-          runState!.awaitingOtp = false;
-          runState!.awaitingInput = false;
-          runState!.awaitingRows = false;
-          childProcess = null;
-        })();
-      });
-      sendJson(response, 202, { run: runState });
+            runState!.status = finalStatus;
+            runState!.exitCode = code;
+            runState!.finishedAt = finishedAt.toISOString();
+            runState!.awaitingOtp = false;
+            runState!.awaitingInput = false;
+            runState!.awaitingRows = false;
+            childProcess = null;
+          })();
+        });
+        sendJson(response, 202, { run: runState });
+      } catch (error) {
+        sendJson(response, 500, {
+          error: `Could not replace the previous MOM run: ${error instanceof Error ? error.message : "unknown error"}`,
+        });
+      } finally {
+        runStartInProgress = false;
+      }
       return;
     }
 
@@ -1231,6 +1403,36 @@ export function terminalRunnerPlugin(): Plugin {
         return;
       }
       stopRequested = true;
+      if (runState.action === "mom" && typeof childProcess.pid === "number") {
+        const activeRun = runState;
+        const activeChild = childProcess;
+        appendOutput("\n[Stop] Stopping the MOM process and its Chrome subprocesses.\n");
+        try {
+          const closePromise = waitForChildClose(activeChild);
+          const stoppedPids = await stopMonthOnMonthProcessTrees(activeChild.pid);
+          await closePromise;
+          if (runState === activeRun && runState.status === "running") {
+            runState.status = "cancelled";
+            runState.finishedAt = new Date().toISOString();
+            runState.exitCode = activeChild.exitCode;
+            runState.awaitingOtp = false;
+            runState.awaitingInput = false;
+            runState.awaitingRows = false;
+            childProcess = null;
+          }
+          if (stoppedPids.length) {
+            appendOutput(`[Stop] Stopped process tree: ${stoppedPids.join(", ")}\n`);
+          }
+        } catch (error) {
+          stopRequested = false;
+          sendJson(response, 500, {
+            error: `Could not stop the MOM downloader: ${error instanceof Error ? error.message : "unknown error"}`,
+          });
+          return;
+        }
+        sendJson(response, 200, { run: runState });
+        return;
+      }
       childProcess.kill();
       sendJson(response, 200, { run: runState });
       return;

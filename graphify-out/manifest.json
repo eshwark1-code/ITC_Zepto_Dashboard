@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "WEB/terminalRunner.ts": {
-    "mtime": 1796238614.9632294,
-    "seen": 1796238731.1230795,
-    "ast_hash": "ac88d703e09682181cc765c08040e399",
+    "mtime": 1796243222.1814234,
+    "seen": 1796243417.781131,
+    "ast_hash": "0106e0179fff2e800e208c5ea99b4c3f",
     "semantic_hash": ""
   },
   "WEB/tsconfig.json": {
@@ -6476,9 +6476,9 @@
     "semantic_hash": ""
   },
   "WEB/src/components/MonthOnMonthReport.tsx": {
-    "mtime": 1796240456.2442288,
-    "seen": 1796241058.1286645,
-    "ast_hash": "db3c16e6f9d97a106d0970c238d5ecdc",
+    "mtime": 1796242792.9391859,
+    "seen": 1796243417.759958,
+    "ast_hash": "ef97e3ab860e0958b1b2fa578afd6438",
     "semantic_hash": ""
   },
   "WEB/src/components/ui/button.tsx": {

@@ -1,17 +1,17 @@
 # Graph Report - ITC_Zepto_test_1  (2026-12-03)
 
 ## Corpus Check
-- 1101 files · ~7,631,710 words
+- 1102 files · ~7,632,627 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 74 file(s) not represented in the graph (top: (none) 44, .DS_Store 19, .ico 4)
 
 ## Summary
-- 27351 nodes · 62959 edges · 1143 communities (947 shown, 196 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 1214 edges (avg confidence: 0.85)
+- 27364 nodes · 62996 edges · 1098 communities (931 shown, 167 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 1217 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a2577090`
+- Built from commit: `0d2b97e5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,30 +24,30 @@
 - test_languages.py
 - test_detect.py
 - build_from_json
-- test_build.py
+- graphify/build.py
 - test_watch.py
 - test_serve.py
 - graphify/__main__.py
 - extract_js
 - test_dedup.py
 - test_install.py
-- test_build_merge_dedup_scope.py
+- test_build_merge_hyperedges_and_prune.py
 - test_export.py
 - test_llm_backends.py
-- file_hash
+- test_cache.py
 - test_docx_to_markdown.py
 - test_js_import_resolution.py
-- _run_hook_guard
+- detect_backend
 - _edge_labels
 - FileSlice
 - _shortest_path_text
 - gen.py
-- Path
+- watch.py
 - build
 - test_extract_cli.py
 - affected.py
 - test_ruby_resolution.py
-- _single_file_call_pairs
+- _protocol_reference_input
 - serve.py
 - test_multilang.py
 - generate
@@ -55,8 +55,8 @@
 - write_text_atomic
 - _call_llm
 - to_json
-- classify_file
-- test_update_no_change_gate.py
+- god_nodes
+- extract_r
 - test_import_self_loops.py
 - extract_bash
 - llm.py
@@ -64,16 +64,16 @@
 - test_skillgen.py
 - _labels
 - test_cross_repo_member_calls.py
-- test_query_cli.py
+- main
 - cache.py
 - extract_cpp
 - test_csharp_qualified_receiver_calls.py
 - App.tsx
 - test_import_extension_resolution.py
 - pytest
-- _build_server
+- _detect_default_branch
 - test_hooks.py
-- _2406_graph
+- test_charmap_encoding.py
 - extract_python
 - Z_Test_3/WEB/src/App.tsx
 - test_security.py
@@ -81,7 +81,7 @@
 - _score_query
 - test_cluster.py
 - test_serve_http.py
-- html_large.py
+- fake_extract
 - test_language_overrides.py
 - _parse_llm_json
 - api.py
@@ -102,15 +102,15 @@
 - google_workspace.py
 - subprocess
 - watch.py
-- install
+- test_uninstall_global_registration.py
 - skipif
 - test_hook_guard.py
-- llm.py
+- _estimate_file_tokens
 - networkx
 - theme_gate.py
 - introspect_cargo
 - build_merge
-- test_global_graph.py
+- dispatch_command
 - test_multigraph_diagnostics.py
 - test_path_type_member.py
 - test_4978_reconcile_cost.py
@@ -120,24 +120,24 @@
 - parametrize
 - test_opencode_plugin_refresh.py
 - to_wiki
-- _read_text
+- extract_go
 - test_export_control_characters.py
 - extract_objc
 - test_labeling.py
 - test_mcp_ingest.py
 - test_python_import_resolution.py
 - test_rust_self_member_calls.py
-- test_export_path_length.py
+- to_obsidian
 - test_slice_checkpoint_completeness.py
 - ingest.py
 - zepto_mom.py
-- _lang_family
+- _park_unresolved_member_call
 - test_pascal_singleton_resolution.py
 - test_reflect.py
 - test_codebuddy.py
 - _node
 - test_cobol_extractor.py
-- test_devin.py
+- _rewire_unique_stub_nodes
 - reflect.py
 - test_java_member_calls.py
 - test_alias_folding.py
@@ -147,7 +147,7 @@
 - test_solidity_extractor.py
 - refresh_data.py
 - test_ts_receiver_member_calls.py
-- test_provider_registry.py
+- _semantic_id_remap
 - cmd_prs
 - test_go_qualified_resolution.py
 - test_indirect_dispatch.py
@@ -166,7 +166,7 @@
 - raw/analyze.py
 - test_python_underscore_resolution.py
 - HttpClient
-- _rebuild_lock
+- test_edge_also_seen.py
 - test_cpp_conditional_initializers.py
 - callflow_html.py
 - extract_scala
@@ -175,7 +175,7 @@
 - WEB/package.json
 - Step_4_nimyle_keyword_product_download.py
 - test_terraform_modules.py
-- _markdown_reconcile_fixture
+- test_affected_path_file_node.py
 - ingest_scip_json
 - test_code_only_scope_4923.py
 - Dermafique/Step7.py
@@ -186,7 +186,7 @@
 - Vivel/Step7.py
 - test_src_layout_import_resolution.py
 - _emitted_hook_run
-- test_python_member_collisions.py
+- cross_repo_calls.py
 - test_rust_use_trees.py
 - Step_4_dermafique_keyword_product_download.py
 - Step_4_itc_zepto_keyword_product_download.py
@@ -196,7 +196,7 @@
 - Step_4_vivel_keyword_product_download.py
 - Missing_test_3.py
 - to_html
-- save_cached
+- test_cache_stale_import_target.py
 - test_type_only_import_cycles.py
 - test_update_incremental.py
 - test_no_cluster_undeclared_endpoints.py
@@ -209,10 +209,10 @@
 - test_dedup_survivor_richness.py
 - test_csharp_verbatim_interpolation.py
 - extract_robot
-- test_scip_ingest.py
+- _make_scip_node_id
 - test_sql_tsql_procedures.py
 - xlwings
-- graphify/build.py
+- _is_ast_tier
 - extract_json
 - test_cpp_forward_declarations.py
 - test_csharp_object_creation.py
@@ -226,7 +226,7 @@
 - test_python_parse_release.py
 - datetime
 - extract_rust
-- validate_extraction
+- test_llm_parser.py
 - test_incremental.py
 - test_js_dynamic_imports.py
 - Step_3_build_engage_mty_performance.py
@@ -235,7 +235,7 @@
 - extract_ejs
 - test_hook_compact.py
 - test_querylog.py
-- tree_html.py
+- _attach_files
 - skipif
 - Step_3_build_fiama_mty_performance.py
 - Step_3_build_nimyle_mty_performance.py
@@ -243,9 +243,9 @@
 - Step_3_build_vivel_mty_performance.py
 - DataProcessor
 - with
-- scope_semantic_result
+- _build_server
 - test_csharp_contextual_keyword_names.py
-- sanitize_label
+- _subgraph_to_text
 - csharp.py
 - TestDart
 - _vault_extract
@@ -259,11 +259,11 @@
 - exceptions.py
 - test_obsidian_vault_migration.py
 - test_cli_export.py
-- CppTypeLookup
+- test_frontmatter_and_ssrf_hardening.py
 - test_ext_tagged_id_clash.py
-- _batch_triggers_rebuild
+- test_cluster_ambiguous_scale.py
 - prs.py
-- export.py
+- test_graphdb_push_indexes.py
 - resolve_section_query
 - threading
 - test_csharp_extension_resolution.py
@@ -289,13 +289,13 @@
 - test_agents_platform.py
 - cli
 - test_indirect_call_file_scope_callback_shadow.py
-- graphify/__init__.py
+- unittest_mock
 - test_php_language_construct_calls.py
 - test_go_same_file_receiver_calls.py
 - transport.py
 - test_callflow_html.py
 - test_ts_import_type_arguments.py
-- _file_stem
+- verilog.py
 - _normalize_ts_import_types
 - test_csharp_extension_calls.py
 - test_cpp_template_members.py
@@ -305,12 +305,12 @@
 - test_partial_extraction_warning.py
 - test_shopify_theme_json_extractor.py
 - test_vbnet_extractor.py
-- cli.py
+- os
 - test_dedup_remaps_hyperedges.py
 - test_symbol_resolution.py
 - reflect
-- _built
-- os
+- extract_elixir
+- test_indirect_call_function_expression_shadow.py
 - test_external_stub_endpoints.py
 - test_java_overloads.py
 - _corpus
@@ -328,10 +328,10 @@
 - test_search_hook.py
 - test_skill_no_backtick_substitution.py
 - Cookies
-- _get_extractor
+- _extract_pascal_regex
 - _make_symbol_doc
-- test_sql_comma_joins_and_dblink.py
-- normalize_id
+- test_build_merge_ghost_fold_4955.py
+- DeclIdRegistry
 - test_watch_manifest_location.py
 - csharp_extension_harness.py
 - test_cpp_objc_cross_file_calls.py
@@ -342,11 +342,11 @@
 - ref_react
 - test_workers_by_work_size.py
 - test_evidence_binding.py
-- test_ignore_file_encoding.py
+- _csharp_token_end
 - test_semantic_cleanup.py
 - test_csharp_method_owner_labels.py
 - test_hollow_chunks_arm_shrink_guard.py
-- _partial_source_files
+- test_confidence.py
 - affected_nodes
 - test_kotlin_java_call_edges_4935.py
 - test_lookup_exit_codes.py
@@ -364,7 +364,7 @@
 - typescript_advanced.ts
 - test_code_only_update_all_hosts.py
 - test_csharp_explicit_interface.py
-- _calls
+- _edges_with_relation
 - test_python_local_import_call_shadowing_5421.py
 - test_rust_scoped_call_resolution.py
 - test_serve_affected_seeds.py
@@ -382,13 +382,13 @@
 - Z_Test_3/WEB/src/components/ProductKeywordReport.tsx
 - test_prs.py
 - test_ollama_ctx_sizing.py
-- test_java_nested_type_identity.py
+- _build
 - test_elixir_qualified_calls.py
 - test_go_builtin_call_targets.py
-- load_platforms
+- test_powershell_hosts_carry_no_bash_only_shell
 - test_js_extends_require_4688.py
 - test_python_member_call_language_gate.py
-- _shrink_payload
+- test_hook_content_freshness.py
 - test_sourceless_call_targets.py
 - WEB/scripts/build_dashboard_data.py
 - test_file_node_id_spec.py
@@ -404,7 +404,7 @@
 - resolve_ruby_member_calls
 - sanitize_semantic_fragment
 - test_query_names_its_graph.py
-- _claude_artifacts
+- fetch_worktrees
 - test_cpp_type_alias.py
 - test_cross_extension_reexport_self_cycle.py
 - test_csharp_member_chain_calls.py
@@ -414,7 +414,7 @@
 - test_java_type_resolution.py
 - test_js_member_collisions.py
 - test_lua_import.py
-- test_wheel_packaging.py
+- test_community_labels_skill.py
 - test_python_builtin_call_shadowing_4989.py
 - _run
 - test_rust_case_collisions.py
@@ -427,8 +427,8 @@
 - pr-management.yml
 - test_global_add_tag_inference.py
 - Step_2_vivel_merge_dump.py
-- test_issue_3405_python_resolution.py
-- _norm_ident
+- test_csharp_call_site_generic_args.py
+- test_semantic_similarity.py
 - _parse_ci
 - symbol_resolution.py
 - test_4874_jvm_resolution.py
@@ -443,7 +443,7 @@
 - UserControl
 - Demo.ViewModels
 - Window
-- test_lost_saved_semantic_nodes.py
+- _resolve_java_member_calls
 - extract_vue
 - test_pascal_parse_recovery.py
 - test_wiki_link_filename_parity.py
@@ -459,7 +459,7 @@
 - test_rust_impl_method_collisions.py
 - TestSwiftComputedProperties
 - test_ts_decorators.py
-- test_watch_inotify_overflow.py
+- attach_graph_impact
 - hover-trace-bar-chart.tsx
 - extract_sql
 - TDataProcessor
@@ -469,17 +469,17 @@
 - resolve_python_import_guided_calls
 - test_source_file_encoding.py
 - test_ts_typed_template_and_annotation.py
-- _mapping_pairs
-- test_incomplete_build_guard.py
+- _code_fingerprint
+- test_shrink_guard_replaced_sources.py
 - DataProcessor
 - Z_Test_3/WEB/src/components/TerminalPage.tsx
 - test_cpp_member_declaration_identity.py
 - test_cpp_receiver_chains.py
-- bench_query_scoring.py
+- _pick_seeds
 - _calls
 - test_elixir_unqualified_call_scope.py
 - test_cross_repo_shared_types.py
-- test_confidence_score_output.py
+- test_ts_object_alias_methods.py
 - test_no_dedup_flag.py
 - test_package_json_subpath_imports.py
 - Step_2_dermafique_merge_dump.py
@@ -493,16 +493,16 @@
 - select_diagram_nodes
 - pick_text
 - resolve_bash_source_edges
-- typescript_tags.py
+- test_llm_ambiguous_fragments.py
 - Step_2_fiama_merge_dump.py
 - test_go_sibling_receiver_with_outside_reference.py
 - Step_2_nimyle_merge_dump.py
 - test_astro_import_ids.py
-- test_scala_extension_methods.py
+- _write_ts
 - test_cpp_std_stubs.py
 - argparse
 - _find
-- mcp_ingest.py
+- _graph_stats_for
 - test_extract_incremental_dynamic_import_stubs.py
 - test_go_interface_dispatch.py
 - test_hook_chain_survives_skip.py
@@ -512,8 +512,8 @@
 - test_objc_property_ivar_receivers.py
 - test_php_receiver_member_calls.py
 - test_python_type_alias.py
-- _spawn_cannot_reimport_main
-- _ts_emit_decorator_edges
+- test_stat_index_multi_root.py
+- test_obsidian_unicode_tags.py
 - AccountService
 - test_extract_js_resolution_inputs.py
 - feature_request.yml
@@ -534,30 +534,30 @@
 - test_install_references.py
 - test_merge_chunks_validation.py
 - test_injection_sentinel_coverage.py
-- test_out_dir_evidence.py
+- _write_version_stamp
 - test_php_type_resolution.py
 - test_python_injected_factory_calls.py
 - test_python_pytest_fixture_receivers.py
 - test_python_typed_receiver_calls.py
 - test_query_fallback_edges.py
-- _parse_apm_fallback
-- _norm
-- _inferred_uses
+- safe_fetch
+- _llm_tiebreak
+- test_export_idempotent_writes.py
 - test_query_induced_edges.py
-- _python_call_pairs
+- test_swift_import_resolution.py
 - _extract
 - Step_2_savlon_merge_dump.py
 - Z_Test_3/WEB/src/components/ui/engage-daily-table.tsx
 - Geometry
 - test_grammar_cache_key.py
 - Z_Test_3/WEB/src/components/ui/analytics-bento.tsx
-- test_php_object_creation.py
+- _main
 - Z_Test_3/WEB/src/components/ui/calendar.tsx
 - sample.zig
 - test_csharp_generic_callsites.py
 - test_csharp_static_property_receiver.py
 - _path_dropped_input
-- _run
+- test_cpp_receiver_parameters.py
 - test_explain_same_file_tie.py
 - test_go_package_type_fold.py
 - test_go_same_name_receiver_across_packages.py
@@ -571,11 +571,11 @@
 - test_python_property_reads.py
 - test_qualified_type_competition.py
 - _CountingList
-- .install
+- test_php_unparsed_casts.py
 - test_solidity_inherited_calls.py
 - test_sql_cross_file_tables.py
 - test_ts_namespace.py
-- test_python_subscript_type_refs.py
+- extract_dm
 - sample.razor
 - geometry
 - Animal
@@ -588,7 +588,7 @@
 - test_csharp_foreach_loop_variable.py
 - test_delphi_form_resolution.py
 - test_extraction_spec_ids.py
-- _self_attr_call_targets
+- validate_graph_path
 - _md_heading_labels
 - _needs_zig
 - test_objc_member_calls.py
@@ -596,26 +596,26 @@
 - test_indirect_call_catch_binding_shadow.py
 - test_wiki_case_only_relabel.py
 - test_sql_go_batches.py
-- test_extract_reports_skipped_media.py
+- test_js_member_call_bare_name_fallback.py
 - test_ts_import_require.py
-- test_detect_fastpath.py
+- _run
 - test_swift_macro_declarations.py
 - collections
 - body
-- generate_section_cards
+- callflow_html.py
 - safe_file_path
-- test_update_js_resolution_inputs.py
+- _write_nodes
 - test_ts_export_type_star.py
 - test_undirected_two_file_import_cycle.py
 - test_walk_python_tree_iterative.py
-- test_objc_enum_declarations.py
-- test_blade_extractor.py
+- extract_vbnet
+- test_indirect_call_for_of_binding_shadow.py
 - test_msbuild_dir_evidence.py
 - test_update_lock_contention.py
 - hooks
 - barrel_reexport.ts
 - importlib
-- test_cpp_incremental_type_resolution.py
+- test_swift_protocol_requirements.py
 - test_warm_cache_from_another_root_does_not_leak_that_root
 - test_elixir_keyword_def_calls.py
 - test_extract_cost_ledger.py
@@ -636,11 +636,11 @@
 - test_scala_self_type.py
 - test_ts_generators.py
 - test_typescript_module_extensions.py
-- test_ruby_bare_self_send_calls.py
+- tempfile
 - derive_sections_from_communities
-- _save_checkout_manifest
-- test_resolution_one_parse_per_file.py
-- parse_memory_doc
+- test_file_truncation_warning.py
+- test_path_endpoint_selects_named_node
+- load_memory_docs
 - TMainForm
 - test_js_incremental_reexports.py
 - test_cjs_module_extension.py
@@ -658,7 +658,7 @@
 - test_pascal_call_scoping.py
 - test_pascal_record_methods.py
 - test_python_bare_call_not_enclosing_method.py
-- test_llm_null_token_counts.py
+- test_symlinked_root_source_file.py
 - test_python_module_call_exact_name.py
 - test_python_module_instance_calls.py
 - test_python_param_call_shadowing.py
@@ -668,14 +668,14 @@
 - test_ts_decorator_chains.py
 - test_ts_parse_warning.py
 - test_ts_typed_property_receivers.py
-- test_extract_allow_partial_continues_past_ast_failure
+- _make_corpus
 - TSampleF
 - dynamic_import.ts
 - test_dart_underscore_ids.py
 - test_decl_def_merge_edge_scope.py
 - test_elixir_underscore_ids.py
 - test_go_import_repoint.py
-- test_ts_factory_call_ownership.py
+- test_case_sensitive_resolution.py
 - compilerOptions
 - label_communities_by_hub
 - test_java_enum_members.py
@@ -687,14 +687,14 @@
 - test_phantom_cross_package_call.py
 - test_python_import_never_resolves_to_itself.py
 - _unescape_bash_dq
-- test_ast_ownership_does_not_evict_fail_closed_preserved_node
-- collect_files
+- test_cross_repo_external_call_guards.py
+- test_tsconfig_declaration_targets.py
 - test_kotlin_interface_dispatch.py
 - sample.ex
 - sample.csproj
 - resolve_dfm_handlers
 - Z_Test_3/WEB/src/components/ui/hover-trace-bar-chart.tsx
-- lessons_fresh
+- test_java_anonymous_class.py
 - Widget
 - TXForm
 - TBaseGadget
@@ -702,92 +702,92 @@
 - sample_calls.py
 - Vec3
 - compilerOptions
-- test_rust_in_file_call_binding.py
+- _cross_file_symbol_graph
 - test_cpp_member_call_by_receiver_type.py
-- test_variadic_param_refs.py
+- TestSubprocessOutputEncoding
 - test_cross_language_call_resolution.py
 - test_typescript_enum_members.py
 - Z_Test_3/WEB/components.json
 - test_go_package_var_type_refs.py
 - Z_Test_3/WEB/src/components/ui/period-comparison-matrix.tsx
 - test_js_destructured_export.py
-- _crossfile_fileanchored_blocked
-- _scan_sql
+- test_python_reexport_type_binding.py
+- test_skill_codex_semantic_merge.py
 - test_python_aliased_call_in_method.py
 - test_python_forward_ref_file_id.py
 - test_python_import_scope_leak_5421.py
 - test_rust_prelude_trait_edges.py
 - test_install_roundtrip.py
-- serve
-- semantic_cleanup.py
+- test_skill_part_a_explicit_root.py
+- _path_match
 - first_present
-- _content_token_swap
-- _Graph
+- test_home_sandbox.py
+- test_qualified_annotation_stub_bind.py
 - test_cycles_cli.py
-- _parse_label_response
+- test_extract_js_destructured_require_named_symbols
 - pi/package.json
 - test_extract_parallel_still_spawns_pool_for_multiple_workers
-- load_memory_docs
-- load_validated_semantic_fragment
+- test_incremental_stray_attribution_preserves_undispatched_file
+- _normalizing_decoy_graph
 - TPanel
 - test_antigravity_install.py
-- test_go_interface_dispatch.py
+- test_endpoint_falls_back_to_score_head
 - test_pr10_csharp_overrides.py
 - _store_call
 - test_elixir_defdelegate.py
 - _plant_skill_tree
-- test_zero_node_no_cache.py
-- _resolve_cross_file_imports
+- _same_file_twin_graph
+- test_path_routes_through_a_contains_edge_to_reach_the_file
 - test_js_module_level_anonymous_calls.py
 - test_js_nested_function_scope.py
 - _md_link_fixture
 - _used
 - test_no_cluster_run_only_keys.py
-- TestSwiftProtocolRequirements
-- test_cpp_method_declarations.py
+- _section
+- test_bare_function_mention_survives_when_the_document_cites_another_symbol_from_its_file
 - test_merge_does_not_delete_an_unrelated_node_sharing_a_half_id
 - Z_Test_3/WEB/src/components/ui/period-comparison-table.tsx
-- Headers
+- test_two_bare_functions_from_one_file_with_no_other_citation_yield_no_edge
 - _unquote_git_path
 - Foo
 - HttpClient
 - sample_php_listen.php
 - SampleSpec
 - Step_2_engage_merge_dump.py
-- test_3252_repoint_visits_only_the_importing_files_edges
+- test_single_word_pascal_case_function_resolves_standalone
 - test_dedup_prefix_derived_words.py
 - test_python_lambda_call_shadowing.py
-- test_scala_abstract_methods.py
+- test_pascal_case_in_a_lowercase_convention_language_needs_evidence
 - test_js_require_external_package_call.py
 - test_label_cli_drops_sentinel_and_bare_key_echoes
 - _atx_headings
-- _run_isolated
+- test_file_span_is_evidence_but_not_a_doc_file_edge
 - test_go_method_declaration_emits_refs_only_when_name_present
 - test_python_nested_class_identity.py
-- test_extract_warns_sql_grammar_failed_to_load
+- test_source_file_link_in_heading_does_not_license_sibling_heading
 - sample_doctest.cpp
 - SamplePackage
 - contact_links
 - _imports_graphify_extract
 - _ApiKeyMiddleware
 - resolve_pascal_inherited_calls
-- test_update_missing_graph.py
+- test_reference_style_use_shared_by_multiple_sections
 - sample.sh
 - sample_php_container.php
 - parse_python_import_aliases
 - test_csharp_delegate_declarations.py
-- test_pascal_resolution.py
+- test_ingest_symbol_trailing_hash_no_display_name_has_non_empty_label
 - _NoFileRedirectHandler
 - _assert_wiki_complete
 - test_go_package_var_calls.py
-- test_ts_abstract_methods.py
-- load_learning_overlay
+- test_relationship_target_unknown_emits_stub_node
+- test_non_string_relative_path_falls_back_to_default
 - _unresolved
 - test_owned_type_sources.py
 - _find
-- test_python_namespace_package_submodule_imports_resolve_member_calls
+- test_documents_field_non_list_returns_empty
 - test_god_nodes_cli.py
-- test_python_aliased_call_survives_warm_cache
+- test_occurrence_negative_line_falls_back_to_zero
 - Logger
 - Logger
 - main.liquid
@@ -805,17 +805,15 @@
 - UserControl
 - _write_path_graph
 - terminalRunnerPlugin
-- test_python_unresolved_member_calls_do_not_bind_to_bare_function
-- raw/models.py
+- test_ingest_multiple_symbols_in_one_document
+- test_ingest_multiple_documents
 - test_manifest_tomli_required.py
-- test_extract_parallel_skips_pool_when_max_workers_is_one
-- test_extract_bash_missing_grammar_returns_error
+- test_ingest_symbol_without_kind_defaults_to_unknown
+- test_ingest_symbol_with_documentation_becomes_description
 - test_pascal_enum_type_and_values_are_extracted
-- detect.py
-- test_no_empty_id_node_or_edge
+- graphify/__init__.py
+- test_ingest_edge_with_zero_sourceline_has_empty_location
 - test_indirect_dispatch_getattr.py
-- test_python_imported_call_caller_collision.py
-- _package_members
 - _detached_launch
 - test_html_theme.py
 - _MCPASGIApp
@@ -824,7 +822,6 @@
 - App
 - shapes
 - Transformer
-- test_sql_oracle_editionable.py
 - render_always_on
 - _init_git_repo
 - test_worktree_guard_runs_on_primary_skips_linked
@@ -838,12 +835,10 @@
 - sample.dmi
 - Foo
 - Foo
-- test_ignored_dir_pruned_walk_never_lists_contents
 - test_checkout_hook_skips_same_head_noop_at_runtime
 - test_toplevel_anchor_runs_from_the_top_when_git_starts_the_hook_in_a_subdir
 - test_watch_rebuild_timeout_arms_a_timer_without_sigalrm
 - test_watch_rebuild_timeout_runs_off_the_main_thread
-- test_ollama_retry_cap.py
 - test_extract_parallel_returns_false_on_broken_pool
 - test_js_require_binding_shadow.py
 - I:\\games\\raid\\siege-web\\.worktrees\\experiment-graphify-dry-run-doc\\backend\\alembic\\env.py
@@ -1007,21 +1002,15 @@
 - I:\\games\\raid\\siege-web\\.worktrees\\experiment-graphify-dry-run-doc\\frontend\\vite.config.ts
 - I:\\games\\raid\\siege-web\\.worktrees\\experiment-graphify-dry-run-doc\\frontend\\vitest.config.ts
 - test_kotlin_typealias_declarations.py
-- test_bare_function_survives_when_a_class_in_its_file_is_cited
 - _drop_shadowed_csharp_partial_bases
 - test_hooks_dir_duplicate_config_keys_honor_custom_hookspath
 - test_function_evidence_cited_in_another_document_does_not_count
 - sample.xaml.cs
-- test_rebuild_code_sidecar_writes_are_atomic_and_labels_first
 - test_ts_new_expression_calls.py
-- _scip_relation_for
-- test_owner_cited_in_another_document_does_not_count
+- scip_ingest.py
 - test_pi_guard_install.py
 - test_incremental_rebuild_preserves_call_to_unchanged_typescript_target
-- _wc
 - test_bare_function_resolves_when_class_is_cited_after_it_in_document
-- test_bare_function_with_snake_case_or_camel_case_resolves_without_file_citation
-- _topology_signature_for_compare
 - test_same_namespace_receiver_resolves_without_using
 - test_local_shadowing_field_of_different_type_poisons_name
 - test_null_conditional_field_receiver_resolves
@@ -1035,32 +1024,21 @@
 - test_static_local_function_param_survives_out_var_reuse
 - test_sibling_pattern_rebind_conflict_poisons
 - test_primary_constructor_parameter_resolves_member_calls
-- test_scan_ignore_cost_is_per_directory_not_per_file
 - test_uv_tool_probe_present_in_emitted_detect
 - test_partial_halves_within_one_csproj_still_merge
 - test_hook_skips_head_on_exe
-- _masked_semantic_loss
 - test_wikilink_to_scanned_source_file_yields_only_a_file_edge
-- test_bare_function_mention_in_a_sibling_section_needs_its_own_evidence
 - _rename
 - importlib_util
 - test_graph_json_node_ids_are_portable_across_checkout_paths
 - test_ingest_non_dict_input_returns_empty
 - test_mentions_survive_the_extraction_cache
-- test_relationship_edges_survive_validate_extraction_and_build
-- test_relationships_none_is_treated_as_empty
 - _graph_json
 - Z_Test_3/WEB/vercel.json
 - config/vercel.json
 - WEB/vercel.json
-- test_relationship_symbol_non_string_is_skipped
-- test_documentation_with_non_string_entries_is_ignored
-- test_document_entry_non_dict_is_skipped
-- test_duplicate_local_symbol_resolves_to_same_document
-- test_occurrence_bool_line_falls_back_to_zero
+- test_scip_ingest.py
 - test_query_command_header_names_the_graph
-- test_ingest_symbol_without_occurrences_has_empty_source_location
-- test_duplicate_same_document_definition_does_not_create_false_ambiguity
 - test_to_obsidian_lists_every_parallel_relation
 - test_cluster_only_creates_output_dir_when_missing
 - _posix_skill_layout
@@ -1070,8 +1048,6 @@
 - walk_manifest
 - test_export_html_fallback_recovers_multiple_communities
 - test_cluster_only_reports_failure_when_write_is_refused
-- test_ingest_node_metadata_html_escaped
-- test_bare_lowercase_word_does_not_link_to_an_unrelated_method
 - test_hook_probes_snap_confined_uv_tool_dirs
 - test_install_fallback_is_loud_not_silent
 - test_hook_check_no_additionalContext
@@ -1081,49 +1057,28 @@
 - test_probes_use_find_spec_not_full_import
 - test_shebang_read_is_null_byte_safe
 - test_probe_prefers_sibling_python_exe_on_windows_layouts
-- test_relationship_target_across_documents_resolves_via_index
-- test_ingest_empty_doc_returns_empty_lists
 - crate_a
 - crate_b
 - graphifyy
 - TXForm
 - test_non_string_language_falls_back
-- test_ingest_dict_without_documents_key
-- test_bare_function_survives_when_file_is_cited
 - test_bare_function_survives_with_path_qualified_evidence
 - test_nested_class_resolves_standalone
-- test_ingest_documents_not_a_list_is_skipped
 - test_unique_cross_document_symbol_still_resolves
 - test_link_to_scanned_source_file_is_a_reference_and_licenses_bare_mentions
 - test_relationship_truthy_string_flag_is_ignored
 - test_relationship_int_flag_is_ignored
 - test_relationship_boolean_true_routes_correctly
-- test_missing_source_link_does_not_reference_other_files
-- test_ingest_node_id_differs_by_source_file
-- test_ingest_symbol_item_not_a_dict_is_skipped
-- test_ingest_document_with_symbols_not_a_list
-- test_ingest_default_source_file_is_empty_string
-- test_ingest_source_file_falls_back_to_function_param
-- test_ingest_document_without_language_defaults_to_function_param
 - test_ingest_documents_empty_list
 - test_ingest_edge_source_location_from_first_occurrence
 - test_ingest_single_symbol_no_relationships
-- test_ingest_symbol_with_non_dict_occurrence_is_skipped
 - test_ingest_duplicate_symbols_in_same_file_are_deduplicated
 - test_ingest_document_item_not_a_dict_is_skipped
-- test_ingest_symbol_without_display_name_uses_suffix
 - test_ingest_symbol_without_symbol_id_is_skipped
 - test_ingest_document_without_symbols_key
-- test_ingest_symbol_without_relationships_key_still_creates_node
-- test_ingest_many_symbols
-- _is_content_scope_fix_line
 - test_ingest_document_relative_path_overrides_source_file_param
-- _is_graph_diff_direction_fix_line
 - test_ingest_symbol_with_short_range_uses_first_element_as_line
-- _is_persisted_scan_options_fix_line
-- _is_skip_steps_clarification_line
 - test_ingest_symbol_with_empty_documentation_skips_description
-- _is_uv_from_interpreter_fix_line
 
 ## God Nodes (most connected - your core abstractions)
 1. `extract()` - 1513 edges
@@ -1140,10 +1095,10 @@
 ## Surprising Connections (you probably didn't know these)
 - `run_downloads()` --indirect_call--> `e()`  [INFERRED]
   ITC_Zepto_test_1/Z_Test_3/MOM/zepto_mom.py → graphify/scripts/gen_demo_path.py
-- `run_downloads()` --indirect_call--> `e()`  [INFERRED]
-  ITC_Zepto_test_1/Z_Test_3/refresh_data.py → graphify/scripts/gen_demo_path.py
 - `run_pipeline()` --indirect_call--> `e()`  [INFERRED]
   ITC_Zepto_test_1/Z_Test_3/Product_KW_3.py → graphify/scripts/gen_demo_path.py
+- `run_downloads()` --indirect_call--> `e()`  [INFERRED]
+  ITC_Zepto_test_1/Z_Test_3/refresh_data.py → graphify/scripts/gen_demo_path.py
 - `safe_goto()` --indirect_call--> `e()`  [INFERRED]
   ITC_Zepto_test_1/Nimyle/Step_4_nimyle_keyword_product_download.py → graphify/scripts/gen_demo_path.py
 - `main()` --indirect_call--> `e()`  [INFERRED]
@@ -1152,83 +1107,83 @@
 ## Import Cycles
 - 1-file cycle: `graphify/tests/fixtures/sample.sv -> graphify/tests/fixtures/sample.sv`
 
-## Communities (1143 total, 196 thin omitted)
+## Communities (1098 total, 167 thin omitted)
 
 ### Community 0 - "test_extract.py"
-Cohesion: 0.01
-Nodes (158): test_3252_alias_and_inheritance(), test_3252_aliased_import_repoints_references(), test_3252_cross_language_same_name_definition(), test_3252_exact_import_beats_global_ambiguity(), test_3252_inheritance_repoints_inherits_edge(), test_3252_metadata_preservation(), test_3252_relative_imports(), test_3252_unimported_ambiguous_type_remains_unresolved() (+150 more)
+Cohesion: 0.00
+Nodes (266): collect_files(), _ignored(), _resolve_python_member_calls(), _emit_call(), _file_node(), _inherited_method(), _is_python_file(), _key() (+258 more)
 
 ### Community 1 - "engine.py"
 Cohesion: 0.01
-Nodes (248): _build_parser(), _c_collect_type_refs(), _cpp_alias_names(), _cpp_call_name(), _cpp_class_fields(), _cpp_class_lookup_facts(), _cpp_collect_type_refs(), _cpp_declarator_type_name() (+240 more)
+Nodes (351): source(), _import_java(), _walk_scoped(), _import_php(), _import_scala(), _resolve_name(), _read_text(), _build_parser() (+343 more)
 
 ### Community 2 - "extract.py"
 Cohesion: 0.01
-Nodes (227): _augment_js_reexport_edges(), _cpp_conditional_tokens(), _cpp_expression_conditional_groups(), _csharp_contextual_name_offsets(), _csharp_overload_index(), _csharp_used_as_name(), _csharp_word_byte(), _ejs_mask_non_script() (+219 more)
+Nodes (224): _augment_js_reexport_edges(), _cpp_conditional_tokens(), _cpp_expression_conditional_groups(), _csharp_overload_index(), _ejs_mask_non_script(), _emit_ejs_include(), _emit_rescued_import(), extract_ejs() (+216 more)
 
 ### Community 3 - "pathlib"
 Cohesion: 0.01
-Nodes (125): deduplicate_by_label(), _norm_label(), html_anchor_id(), _augment_cpp_string_tests(), _blank_keeping_newlines(), _cpp_comment_and_literal_spans(), _extract_js_rationale(), _add_doc_ref() (+117 more)
+Nodes (133): html_anchor_id(), _augment_cpp_string_tests(), _blank_keeping_newlines(), _cpp_comment_and_literal_spans(), _extract_js_rationale(), _add_doc_ref(), _add_rationale(), _extract_python_rationale() (+125 more)
 
 ### Community 4 - "extract"
 Cohesion: 0.02
-Nodes (141): _attach_cpp_out_of_line_methods(), _canonicalize_csharp_namespace_nodes(), _check_tree_sitter_version(), extract(), _decompose(), _learn(), _portable_out_of_root_sf(), _remapped() (+133 more)
+Nodes (169): _attach_cpp_out_of_line_methods(), _canonicalize_csharp_namespace_nodes(), _check_tree_sitter_version(), extract(), _decompose(), _learn(), _portable_out_of_root_sf(), _remapped() (+161 more)
 
 ### Community 5 - "test_languages.py"
 Cohesion: 0.01
-Nodes (130): extract_csharp(), extract_groovy(), _edges_with_relation(), _julia_dispatch(), _node_by_label(), node_id_label(), _normalize_symbol_label(), _references() (+122 more)
+Nodes (123): extract_csharp(), extract_groovy(), _julia_dispatch(), node_id_label(), _references(), _relations(), test_apex_contains_and_method_relations(), test_apex_soql_uses_edge() (+115 more)
 
 ### Community 6 - "test_detect.py"
 Cohesion: 0.01
-Nodes (106): detect(), google_workspace_enabled(), _all_detected(), as_posix_list(), _git(), _git_init(), _git_workspace_with_worktree(), test_anchored_double_star_crosses_path_segments() (+98 more)
+Nodes (227): classify_file(), detect(), FileType, _is_sensitive(), _looks_like_paper(), _shebang_file_type(), _shebang_interpreter(), _all_detected() (+219 more)
 
 ### Community 7 - "build_from_json"
-Cohesion: 0.02
-Nodes (111): build_from_json(), edge_data(), attach_hyperedges(), test_build_from_json_preserves_first_direction_on_bidirectional_pair(), test_edge_missing_source_file_backfilled_from_node(), test_legacy_edge_type_confidence_score_aliases_folded(), test_legacy_numeric_confidence_existing_score_wins(), test_legacy_numeric_confidence_links_spelling_reload() (+103 more)
-
-### Community 8 - "test_build.py"
 Cohesion: 0.01
-Nodes (91): dedupe_edges(), graph_has_legacy_ids(), _has_global_id(), has_parallel_links(), legacy_id_source_prefix(), load_extraction(), test_absolute_derived_semantic_ids_rekeyed(), test_absolute_derived_semantic_ids_rekeyed_backslash() (+83 more)
+Nodes (160): build_from_json(), edge_data(), _mint_external_stub(), attach_hyperedges(), load_extraction(), test_absolute_derived_semantic_ids_rekeyed(), test_absolute_derived_semantic_ids_rekeyed_backslash(), test_alias_node_gets_nonempty_norm_label() (+152 more)
+
+### Community 8 - "graphify/build.py"
+Cohesion: 0.02
+Nodes (80): _betweenness_centrality(), _cross_community_surprises(), _cross_file_surprises(), format_import_cycles_text(), _is_contains_only_ast_node(), _is_file_node(), _node_community_map(), suggest_questions() (+72 more)
 
 ### Community 9 - "test_watch.py"
 Cohesion: 0.01
-Nodes (112): _canonical_graph_for_compare(), _is_read_only_event(), _is_remote_source(), _json_text(), _notify_only(), _rebuild_code(), _ast_manifest_files(), _relativize_source_files() (+104 more)
+Nodes (204): _drain_pending(), _inputs_unchanged(), _is_read_only_event(), _is_remote_source(), _notify_only(), _queue_pending(), _rebuild_code(), _ast_manifest_files() (+196 more)
 
 ### Community 10 - "test_serve.py"
 Cohesion: 0.02
-Nodes (136): edge_datas(), _communities_from_graph(), _community_header(), _filter_graph_by_context(), _find_node(), _score_nodes(), _subgraph_to_text(), _edge_lines() (+128 more)
+Nodes (105): _community_header(), _filter_graph_by_context(), _find_node(), _infer_context_filters(), _normalize_context_filters(), _resolve_context_filters(), _score_nodes(), _case_pair_graph() (+97 more)
 
 ### Community 11 - "graphify/__main__.py"
 Cohesion: 0.03
-Nodes (99): _agents_install(), _agents_platform_install(), _agents_platform_uninstall(), _agents_uninstall(), _always_on(), _amp_install(), _amp_legacy_cleanup(), _amp_uninstall() (+91 more)
+Nodes (105): _agents_install(), _agents_platform_install(), _agents_platform_uninstall(), _agents_uninstall(), _always_on(), _amp_install(), _amp_legacy_cleanup(), _amp_uninstall() (+97 more)
 
 ### Community 12 - "extract_js"
-Cohesion: 0.02
-Nodes (58): extract_js(), test_runtime_comparison_import_is_not_a_type_import(), test_runtime_import_survives_type_import_of_same_package(), test_type_import_does_not_emit_runtime_edge_or_package_path(), by_label_by_id(), _cjs_require_with_targets(), test_barrel_local_exports_still_extracted(), test_barrel_reexport_confidence_extracted() (+50 more)
+Cohesion: 0.03
+Nodes (41): extract_js(), test_runtime_comparison_import_is_not_a_type_import(), test_runtime_import_survives_type_import_of_same_package(), test_type_import_does_not_emit_runtime_edge_or_package_path(), test_barrel_local_exports_still_extracted(), test_barrel_reexport_confidence_extracted(), test_barrel_reexport_context_tagged(), test_barrel_reexport_emits_imports_from() (+33 more)
 
 ### Community 13 - "test_dedup.py"
 Cohesion: 0.02
-Nodes (113): deduplicate_entities(), _entropy(), _doc(), _make_edges(), _make_nodes(), _mention_edge(), _mention_node(), _reference_to_top_level() (+105 more)
+Nodes (102): deduplicate_entities(), _entropy(), _doc(), _make_edges(), _make_nodes(), test_absolute_source_path_still_defines_id(), test_active_plan_survives_archived_copy_order_independent(), test_archived_definer_beats_active_reference() (+94 more)
 
 ### Community 14 - "test_install.py"
 Cohesion: 0.02
-Nodes (102): _agents_install(), _agents_uninstall(), _cli_dispatched_commands(), _deny_writes_to(), _hook_commands(), _install(), _kilo_install(), _kilo_uninstall() (+94 more)
+Nodes (100): _agents_install(), _agents_uninstall(), _cli_dispatched_commands(), _deny_writes_to(), _hook_commands(), _install(), _kilo_install(), _kilo_uninstall() (+92 more)
 
-### Community 15 - "test_build_merge_dedup_scope.py"
-Cohesion: 0.14
-Nodes (9): test_full_build_protected_ids_none_retains_global_dedup(), test_fuzzy_dedup_incoming_bridge_case(), test_fuzzy_dedup_incoming_merges_into_protected_as_canonical(), test_fuzzy_dedup_protected_nodes_do_not_merge(), test_incoming_duplicate_merges_into_untouched_node_as_canonical_survivor(), test_two_incoming_duplicate_nodes_deduplicate_normally(), test_two_untouched_plus_one_incoming_duplicate_bridge_case(), test_untouched_duplicate_nodes_survive_incremental_merge() (+1 more)
+### Community 15 - "test_build_merge_hyperedges_and_prune.py"
+Cohesion: 0.07
+Nodes (26): _infer_merge_root(), _he_ids(), _seed_full_graph(), _seed_two_file_graph(), test_deleted_file_hyperedges_are_pruned(), test_deleted_file_member_is_pruned_from_surviving_hyperedges(), test_genuine_deletion_still_prunes(), test_graphify_root_marker_with_a_utf8_bom_still_resolves() (+18 more)
 
 ### Community 16 - "test_export.py"
 Cohesion: 0.02
-Nodes (110): cluster(), _cypher_escape(), _cypher_provenance(), _strip_xml_illegal(), to_canvas(), to_cypher(), to_graphml(), _graphml_safe() (+102 more)
+Nodes (100): cluster(), _load_cached_partition(), _cypher_escape(), _cypher_label(), _cypher_provenance(), _dedup_node_filenames(), _strip_xml_illegal(), to_canvas() (+92 more)
 
 ### Community 17 - "test_llm_backends.py"
-Cohesion: 0.02
-Nodes (133): _call_openai_compat(), detect_backend(), _run_one(), extract_files_direct(), _extract_with_adaptive_retry(), _get_backend_api_key(), _model_requires_default_temperature(), _resolve_ollama_base_url() (+125 more)
+Cohesion: 0.03
+Nodes (106): _call_openai_compat(), extract_files_direct(), _get_backend_api_key(), _model_requires_default_temperature(), _resolve_ollama_base_url(), _resolve_ollama_seed(), _resolve_temperature(), _response_is_hollow() (+98 more)
 
-### Community 18 - "file_hash"
-Cohesion: 0.05
-Nodes (28): file_hash(), stash_preread_bytes(), test_file_hash_changes(), test_file_hash_consistent(), test_file_hash_distinguishes_walked_junction_paths(), test_md_body_change_different_hash(), test_md_edit_above_hr_changes_hash(), test_md_frontmatter_only_change_same_hash() (+20 more)
+### Community 18 - "test_cache.py"
+Cohesion: 0.03
+Nodes (71): cache_dir(), cached_files(), file_hash(), prompt_fingerprint(), prune_semantic_cache(), save_cached(), cache_root(), test_cache_entry_round_trips_past_windows_max_path() (+63 more)
 
 ### Community 19 - "test_docx_to_markdown.py"
 Cohesion: 0.27
@@ -1238,85 +1193,85 @@ Nodes (8): _append_xml(), _markdown(), _run(), test_a_cell_stays_on_its_row(), t
 Cohesion: 0.06
 Nodes (106): _file_node_id(), _barrel_fixture(), _deal_barrel_fixture(), _dist_only_exports_package(), _extract_for(), _has_edge(), _has_no_symbol_to_symbol_edge(), _has_symbol_edge() (+98 more)
 
-### Community 21 - "_run_hook_guard"
-Cohesion: 0.05
-Nodes (43): _bash_commands(), _bash_invokes_search(), _bash_read_target(), _hook_strict_enabled(), _is_cwd_relative(), _rel_to_root(), _run_hook_guard(), _is_under_out() (+35 more)
+### Community 21 - "detect_backend"
+Cohesion: 0.06
+Nodes (22): backend_disabled_by_env(), _backend_env_keys(), detect_backend(), detect_backend_with_source(), _first_set_env(), _graphify_backend_setting(), test_backend_not_disabled_when_unset(), test_detect_backend_with_source_names_the_ambient_variable() (+14 more)
 
 ### Community 22 - "_edge_labels"
 Cohesion: 0.02
-Nodes (88): extract_java(), extract_kotlin(), _edge_labels(), test_apex_interface_extends(), test_fortran_abstract_extends_also_emits_inherits_edge(), test_fortran_derived_type_extends_emits_inherits_edge(), test_fortran_generic_interface_is_a_callable_node(), test_fortran_parameter_and_return_type_contexts() (+80 more)
+Nodes (101): extract_java(), extract_kotlin(), extract_swift(), _edge_labels(), test_apex_interface_extends(), test_fortran_abstract_extends_also_emits_inherits_edge(), test_fortran_derived_type_extends_emits_inherits_edge(), test_fortran_generic_interface_is_a_callable_node() (+93 more)
 
 ### Community 23 - "FileSlice"
 Cohesion: 0.04
-Nodes (64): _best_cut(), bisect_slice(), expand_oversized_files(), FileSlice, is_complete_slice_coverage(), is_splittable_text(), make_full_slice(), _pdf_text() (+56 more)
+Nodes (73): _best_cut(), bisect_slice(), expand_oversized_files(), FileSlice, is_complete_slice_coverage(), is_splittable_text(), make_full_slice(), _pdf_text() (+65 more)
 
 ### Community 24 - "_shortest_path_text"
-Cohesion: 0.09
-Nodes (24): _path_confidence_line(), _shortest_path_text(), _e(), _hub_vs_real_graph(), _node(), _report_graph(), test_all_extracted_without_scores_names_first_hop(), test_both_routes_through_hubs_still_resolves() (+16 more)
+Cohesion: 0.10
+Nodes (21): _path_confidence_line(), _e(), _hub_vs_real_graph(), _node(), _report_graph(), test_all_extracted_without_scores_names_first_hop(), test_both_routes_through_hubs_still_resolves(), test_cli_path_prints_weakest_hop() (+13 more)
 
 ### Community 25 - "gen.py"
-Cohesion: 0.03
-Nodes (54): _part_a_calls(), _split_hosts(), test_part_a_passes_an_explicit_root(), test_split_hosts_are_discovered(), test_audit_catches_a_dropped_non_allowlisted_heading(), test_git_show_validators_skip_cleanly_without_origin_v8(), _audit_allowlist(), audit_coverage() (+46 more)
+Cohesion: 0.02
+Nodes (57): _part_a_calls(), test_part_a_passes_an_explicit_root(), test_audit_catches_a_dropped_non_allowlisted_heading(), test_git_show_validators_skip_cleanly_without_origin_v8(), test_monoliths_change_only_sanctioned_lines(), _audit_allowlist(), audit_coverage(), _enum_lines() (+49 more)
 
-### Community 26 - "Path"
-Cohesion: 0.04
-Nodes (30): _build_state_matches(), _changed_path_candidates(), _graph_json_is_complete(), _graphify_root_marker_value(), _is_relative_to(), _is_single_line(), _keep_unchanged_clustered_graph(), _merge_changed_paths() (+22 more)
+### Community 26 - "watch.py"
+Cohesion: 0.02
+Nodes (68): _backfill_origin(), _has_independent_semantic_evidence(), _is_external_stub(), _load_existing_graph(), _viz_node_limit(), _apply_resource_limits(), _batch_needs_llm_flag(), _batch_triggers_rebuild() (+60 more)
 
 ### Community 27 - "build"
-Cohesion: 0.05
-Nodes (34): build(), _coerce_non_string_ids(), _assert_reference_lands_on_the_other_file(), _protocol_reference_input(), test_build_calls_dedup(), test_build_dedup_preserves_semantic_attributes(), test_build_from_subdirectory_moves_edges_to_renamed_node(), test_build_with_absolute_edge_paths_moves_edges_to_renamed_node() (+26 more)
+Cohesion: 0.04
+Nodes (38): build(), _coerce_non_string_ids(), test_build_merge_explicit_ast_sources_argument(), test_build_merge_project_reference_stub_does_not_replace_referenced_project(), test_build_merge_prune_absolute_paths_match_relative_nodes(), test_build_merge_prune_windows_backslash_paths(), test_build_merge_replaces_changed_file_stale_edges(), test_build_merge_root_collapses_convention_drift() (+30 more)
 
 ### Community 28 - "test_extract_cli.py"
-Cohesion: 0.04
-Nodes (54): _clear_backend_keys(), _code_only_corpus(), _failing_sql(), ignored_nested_repo(), _make_corpus(), _manifest_row(), _node_sources(), _ok_sql() (+46 more)
+Cohesion: 0.05
+Nodes (40): _clear_backend_keys(), _code_only_corpus(), _failing_sql(), ignored_nested_repo(), _manifest_row(), _node_sources(), _ok_sql(), _run_extract() (+32 more)
 
 ### Community 29 - "affected.py"
-Cohesion: 0.11
-Nodes (14): AffectedHit, _as_repo_relative(), _bare_name(), format_affected(), _format_location(), _java_params(), _may_be_same_param(), _node_label() (+6 more)
+Cohesion: 0.05
+Nodes (32): _as_repo_relative(), _bare_name(), format_affected(), _format_location(), _java_params(), load_graph(), _may_be_same_param(), _node_label() (+24 more)
 
 ### Community 30 - "test_ruby_resolution.py"
 Cohesion: 0.05
 Nodes (81): extract_ruby(), _call_edges_matching(), _find_raw_call(), _has_call_edge(), _labels(), _method_edges(), _mixes_in(), _node_labels() (+73 more)
 
-### Community 31 - "_single_file_call_pairs"
-Cohesion: 0.04
-Nodes (36): _dep_entry(), _single_file_call_pairs(), test_an_empty_or_blank_version_keeps_the_bare_name_and_makes_no_ref_or_link(), test_call_on_another_receiver_is_not_claimed_by_the_callers_class(), test_cpp_two_bases_declaring_the_name_bind_nothing(), test_csharp_base_class_named_like_an_interface_is_a_base(), test_csharp_class_does_not_inherit_the_members_of_an_interface(), test_csharp_two_classes_of_one_name_leave_a_base_unresolved() (+28 more)
+### Community 31 - "_protocol_reference_input"
+Cohesion: 0.06
+Nodes (20): _assert_reference_lands_on_the_other_file(), _mention_edge(), _mention_node(), _protocol_reference_input(), _reference_to_top_level(), test_bare_ids_in_three_files_keep_one_node_per_file(), test_dropped_folder_doc_with_own_stem_entity_falls_back_to_collapse(), test_entity_described_in_two_documents_collapses_to_one_node() (+12 more)
 
 ### Community 32 - "serve.py"
-Cohesion: 0.03
-Nodes (66): resolve_seed_outcome(), edge_evidence(), _ambiguity_message(), _tool_affected(), _tool_import_cycles(), _complete_induced_edges(), _compute_idf(), _enclosed_by() (+58 more)
+Cohesion: 0.04
+Nodes (53): _ambiguity_message(), _tool_import_cycles(), _complete_induced_edges(), _compute_idf(), _enclosed_by(), find_node_ambiguity(), _find_node_tiers(), _flatten_attr_text() (+45 more)
 
 ### Community 33 - "test_multilang.py"
 Cohesion: 0.02
 Nodes (81): _mask_sql_comments(), _call_pairs(), _confidences(), _edge_labels(), _edges_with_relation(), _extract_sql_or_skip(), _frozen_mask_2026_08_24(), _labels() (+73 more)
 
 ### Community 34 - "generate"
-Cohesion: 0.04
-Nodes (67): _is_contains_only_ast_node(), generate(), _learning_section(), load_report_token_cost(), _portable_root_label(), _safe_community_name(), _valid_score(), kt() (+59 more)
+Cohesion: 0.05
+Nodes (51): generate(), _learning_section(), load_report_token_cost(), _portable_root_label(), _safe_community_name(), _valid_score(), _graph_and_communities(), _report() (+43 more)
 
 ### Community 35 - "test_skill_auto_refresh.py"
 Cohesion: 0.04
-Nodes (64): _copy_skill_file(), _platform_skill_destination(), _check_skill_version(), _refresh_one_skill(), _refresh_stale_skills(), _run_cli(), _skill_platforms(), _stale_stamp() (+56 more)
+Nodes (64): _platform_skill_destination(), _check_skill_version(), _refresh_stale_skills(), _run_cli(), _skill_platforms(), _stale_stamp(), _version_tuple(), test_hermes_skill_destination_posix_uses_home() (+56 more)
 
 ### Community 36 - "write_text_atomic"
-Cohesion: 0.04
-Nodes (31): _write_version_stamp(), _atomic_replace(), _component_name_max(), os_replace_with_fallback(), _parent_parts(), _path_proximity_winner(), _common_prefix_len(), write_text_atomic() (+23 more)
+Cohesion: 0.03
+Nodes (46): _touch_query_stamp(), _atomic_replace(), _component_name_max(), default_graph_json(), disambiguate_ambiguous_candidates(), is_absolute_any_platform(), _is_test_path(), os_replace_with_fallback() (+38 more)
 
 ### Community 37 - "_call_llm"
 Cohesion: 0.03
-Nodes (60): _call_claude_cli(), _call_llm(), _claude_cli_args(), _claude_cli_envelope(), _claude_cli_error(), _claude_cli_supports_json_schema(), _envelope_after_preamble(), _no_window_kwargs() (+52 more)
+Nodes (58): _call_claude_cli(), _call_llm(), _claude_cli_args(), _claude_cli_envelope(), _claude_cli_error(), _claude_cli_supports_json_schema(), _envelope_after_preamble(), estimate_cost() (+50 more)
 
 ### Community 38 - "to_json"
-Cohesion: 0.03
-Nodes (67): _dedup_shrink_allowance(), take_dedup_remap(), _graphify_version(), _strip_diacritics(), to_json(), _canonical(), _canonicalize_in_place(), test_to_json_writes_atomically_no_tmp_leftover() (+59 more)
+Cohesion: 0.04
+Nodes (77): _dedup_shrink_allowance(), _lost_saved_semantic_nodes(), take_dedup_remap(), _graphify_version(), _strip_diacritics(), to_json(), _canonical(), _canonicalize_in_place() (+69 more)
 
-### Community 39 - "classify_file"
-Cohesion: 0.02
-Nodes (113): classify_file(), FileType, _is_sensitive(), _looks_like_paper(), _shebang_file_type(), _shebang_interpreter(), is_package_manifest_path(), _detected() (+105 more)
+### Community 39 - "god_nodes"
+Cohesion: 0.09
+Nodes (20): god_nodes(), make_graph(), test_god_nodes_have_required_keys(), test_god_nodes_returns_list(), test_god_nodes_sorted_by_degree(), test_surprising_connections_cross_source_multi_file(), test_surprising_connections_excludes_concept_nodes(), test_surprising_connections_have_required_keys() (+12 more)
 
-### Community 40 - "test_update_no_change_gate.py"
-Cohesion: 0.12
-Nodes (26): _stamp_build_state(), _scan_digest(), _write_build_state(), built(), _corpus(), _snapshot(), _spy_extract(), test_a_rebuild_that_never_finishes_its_outputs_is_not_skipped_next_run() (+18 more)
+### Community 40 - "extract_r"
+Cohesion: 0.14
+Nodes (24): _cpp_preprocess(), _strip_include_directives(), extract_r(), add_class(), add_class_members(), add_edge(), add_node(), argument_value() (+16 more)
 
 ### Community 41 - "test_import_self_loops.py"
 Cohesion: 0.47
@@ -1324,35 +1279,35 @@ Nodes (6): _built_import_self_loops(), _import_self_loops(), test_python_externa
 
 ### Community 42 - "extract_bash"
 Cohesion: 0.04
-Nodes (62): active_scan_root(), set_active_scan_root(), _bash_assignment_base(), _bash_inline_script_dir_path(), _bash_source_suffix(), extract_bash(), add_edge(), add_node() (+54 more)
+Nodes (63): active_scan_root(), set_active_scan_root(), _bash_assignment_base(), _bash_inline_script_dir_path(), _bash_source_suffix(), extract_bash(), add_edge(), add_node() (+55 more)
 
 ### Community 43 - "llm.py"
-Cohesion: 0.04
-Nodes (60): _anthropic_content(), _anthropic_response_text(), _backend_supports_vision(), _bedrock_content(), _bedrock_inference_config(), _bedrock_response_text(), _build_image_refs(), _call_bedrock() (+52 more)
+Cohesion: 0.03
+Nodes (65): _anthropic_content(), _anthropic_response_text(), _backend_supports_vision(), _balanced_object(), _bedrock_content(), _bedrock_inference_config(), _bedrock_response_text(), _build_image_refs() (+57 more)
 
 ### Community 44 - "resolve_seed"
 Cohesion: 0.07
-Nodes (32): resolve_seed(), _affected_sources(), _class_theme_graph(), test_affected_cli_relation_filter_limits_reverse_traversal(), test_affected_cli_reverse_traverses_impact_edges(), test_affected_cli_source_file_path_uses_file_level_node(), test_affected_of_a_css_file_lists_the_liquid_that_uses_its_classes(), test_affected_of_a_liquid_file_does_not_grow_with_css_class_edges() (+24 more)
+Nodes (28): resolve_seed(), _affected_sources(), _class_theme_graph(), test_affected_absolute_seed_outside_root_misses_cleanly(), test_affected_absolute_seed_resolves_via_graph_root_off_cwd(), test_affected_absolute_seed_with_graph_not_under_out_dir(), test_affected_cli_forces_directed_on_undirected_graph(), test_affected_cli_loads_edges_keyed_graph() (+20 more)
 
 ### Community 45 - "test_skillgen.py"
-Cohesion: 0.04
-Nodes (34): _platform_artifacts(), test_agents_renders_its_own_agents_md_hooks_wording(), test_amp_has_no_pretooluse_caveat_anywhere(), test_amp_renders_native_agents_md_integration_v8_faithfully(), test_audit_allowlist_documents_only_consolidations(), test_audit_reads_each_host_against_its_own_v8_body(), test_claude_flavored_hosts_keep_their_hooks_text_unchanged(), test_codex_and_windows_unify_enum_to_six_values() (+26 more)
+Cohesion: 0.03
+Nodes (41): _claude_artifacts(), _platform_artifacts(), test_agents_renders_its_own_agents_md_hooks_wording(), test_amp_has_no_pretooluse_caveat_anywhere(), test_amp_renders_native_agents_md_integration_v8_faithfully(), test_audit_allowlist_documents_only_consolidations(), test_audit_reads_each_host_against_its_own_v8_body(), test_claude_flavored_hosts_keep_their_hooks_text_unchanged() (+33 more)
 
 ### Community 46 - "_labels"
-Cohesion: 0.03
-Nodes (79): extract_csproj(), extract_swift(), test_csproj_invalid_xml(), test_csproj_project_references(), _labels(), test_apex_class_extraction(), test_apex_enum_extraction(), test_apex_file_node_present() (+71 more)
+Cohesion: 0.02
+Nodes (70): _labels(), _md_extract(), test_apex_class_extraction(), test_apex_enum_extraction(), test_apex_file_node_present(), test_apex_interface_extraction(), test_apex_method_extraction(), test_apex_trigger_extraction() (+62 more)
 
 ### Community 47 - "test_cross_repo_member_calls.py"
-Cohesion: 0.07
-Nodes (66): _drop_previous_output(), _index_declarations(), _index_members(), _java_overload_target(), line(), _key(), link_cross_repo_member_calls(), _member_keys() (+58 more)
+Cohesion: 0.21
+Nodes (42): link_cross_repo_member_calls(), _added_calls(), _caller(), _declaration(), _graph(), _method(), _overload(), _overload_graph() (+34 more)
 
-### Community 48 - "test_query_cli.py"
-Cohesion: 0.04
-Nodes (52): main(), test_affected_absolute_seed_outside_root_misses_cleanly(), test_affected_absolute_seed_resolves_via_graph_root_off_cwd(), test_affected_absolute_seed_with_graph_not_under_out_dir(), test_affected_cli_forces_directed_on_undirected_graph(), test_affected_cli_loads_edges_keyed_graph(), test_affected_falls_back_to_def_line_when_edge_has_no_location(), test_affected_lists_every_call_line_of_an_edge_ascending() (+44 more)
+### Community 48 - "main"
+Cohesion: 0.02
+Nodes (92): main(), _pin_hash_seed_if_needed(), _reexec(), _devin_install_user(), _rules_path(), _skill_path_project(), _skill_path_user(), test_devin_in_main_help_text() (+84 more)
 
 ### Community 49 - "cache.py"
-Cohesion: 0.04
-Nodes (43): _absolutize_ids_in(), _absolutize_source_files_in(), _cache_entry_path(), cached_files(), cached_word_count(), _cleanup_stale_ast_entries(), _ensure_stat_index(), _id_anchor() (+35 more)
+Cohesion: 0.03
+Nodes (53): _absolutize_ids_in(), _absolutize_source_files_in(), _cache_entry_path(), cached_word_count(), _cleanup_stale_ast_entries(), _ensure_stat_index(), _id_anchor(), _make_id_anchor_fn() (+45 more)
 
 ### Community 50 - "extract_cpp"
 Cohesion: 0.03
@@ -1372,83 +1327,83 @@ Nodes (47): _import_targets(), test_alias_directory_import_resolves_to_index_ts(
 
 ### Community 54 - "pytest"
 Cohesion: 0.03
-Nodes (39): _php_grammar_available(), test_php_cache_get_avoids_route_false_positive(), test_php_closures_produce_no_duplicate_nodes(), test_php_file_scope_arg_closure_call_resolves_to_the_closure(), test_php_generic_closure_gets_ordinal_name(), test_php_group_prefix_ignores_a_string_after_the_closure(), test_php_method_scope_closure_call_attributes_to_closure_not_method(), test_php_nested_route_closure_composes_prefix() (+31 more)
+Nodes (41): _php_grammar_available(), test_php_cache_get_avoids_route_false_positive(), test_php_closures_produce_no_duplicate_nodes(), test_php_file_scope_arg_closure_call_resolves_to_the_closure(), test_php_generic_closure_gets_ordinal_name(), test_php_group_prefix_ignores_a_string_after_the_closure(), test_php_method_scope_closure_call_attributes_to_closure_not_method(), test_php_nested_route_closure_composes_prefix() (+33 more)
 
-### Community 55 - "_build_server"
-Cohesion: 0.04
-Nodes (36): _git_head(), _detect_default_branch(), fetch_pr_files(), fetch_prs(), fetch_worktrees(), _gh(), _build_server(), _build_commit_line() (+28 more)
+### Community 55 - "_detect_default_branch"
+Cohesion: 0.09
+Nodes (6): _detect_default_branch(), fetch_prs(), _gh(), TestDetectDefaultBranch, TestGhCwdOutsideRepo, TestSubprocessStdinIsolation
 
 ### Community 56 - "test_hooks.py"
 Cohesion: 0.06
 Nodes (54): _git_root(), install(), status(), uninstall(), _user_hooks_dir(), _make_git_repo(), _set_hookspath(), _status_line() (+46 more)
 
-### Community 57 - "_2406_graph"
-Cohesion: 0.06
-Nodes (28): _2406_calls(), _2406_graph(), _2406_nid(), _2406_seed(), _2437_seed(), _2438_indirects(), _2438_seed(), _rust_generic_call() (+20 more)
+### Community 57 - "test_charmap_encoding.py"
+Cohesion: 0.07
+Nodes (3): TestLoudChunkFailure, TestSubprocessEncoding, TestSubstitutionValidation
 
 ### Community 58 - "extract_python"
 Cohesion: 0.04
-Nodes (55): extract_python(), _redact_rationale_labels(), test_calls_deduplication(), test_calls_no_self_loops(), test_extract_python_finds_class(), test_extract_python_finds_methods(), test_extract_python_no_dangling_edges(), test_method_calls_module_function() (+47 more)
+Nodes (48): extract_python(), _redact_rationale_labels(), test_calls_deduplication(), test_calls_edges_are_extracted(), test_calls_edges_emitted(), test_calls_no_self_loops(), test_extract_python_finds_class(), test_extract_python_finds_methods() (+40 more)
 
 ### Community 59 - "Z_Test_3/WEB/src/App.tsx"
 Cohesion: 0.03
 Nodes (116): AdType, aggregateBcgSummaryRows(), aggregateBcgSummaryTotals(), AggregatedCampaignRawRecord, aggregateRawCampaignRows(), App(), BcgSummaryColumnKey, bcgSummaryColumns (+108 more)
 
 ### Community 60 - "test_security.py"
-Cohesion: 0.04
-Nodes (73): _build_opener(), check_graph_file_size_cap(), _max_graph_file_bytes(), redact_secrets(), safe_fetch(), _sanitize_metadata_string(), _sanitize_metadata_value(), validate_graph_path() (+65 more)
+Cohesion: 0.05
+Nodes (55): _max_graph_file_bytes(), redact_secrets(), _sanitize_metadata_string(), _sanitize_metadata_value(), validate_url(), test_graph_size_cap_at_boundary_passes(), test_graph_size_cap_error_message_includes_size_and_cap(), test_graph_size_cap_missing_file_silently_returns() (+47 more)
 
 ### Community 61 - "test_cache.py"
-Cohesion: 0.02
-Nodes (81): cache_dir(), check_semantic_cache(), _group_has_partial_marker(), load_cached(), prompt_fingerprint(), save_semantic_cache(), group_skipped(), _recover_group_path() (+73 more)
+Cohesion: 0.03
+Nodes (59): check_semantic_cache(), _group_has_partial_marker(), load_cached(), _salted_key(), save_semantic_cache(), group_skipped(), _recover_group_path(), resolved_source_path() (+51 more)
 
 ### Community 62 - "_score_query"
-Cohesion: 0.04
-Nodes (53): _has_chinese(), _is_searchable(), _pick_seeds(), _seed_label_key(), _query_path_weight(), _query_terms(), _score_query(), _segment_chinese() (+45 more)
+Cohesion: 0.08
+Nodes (31): _has_chinese(), _is_searchable(), _query_path_weight(), weight(), _query_terms(), _score_query(), _segment_chinese(), _graph() (+23 more)
 
 ### Community 63 - "test_cluster.py"
 Cohesion: 0.04
-Nodes (55): cohesion_score(), _effective_weight(), _load_cached_partition(), _native_leiden(), _partition(), get_stable_graph(), remap_communities_to_previous(), score_all() (+47 more)
+Nodes (44): cohesion_score(), _effective_weight(), _native_leiden(), _partition(), get_stable_graph(), remap_communities_to_previous(), _sorted_native_edges(), _split_community() (+36 more)
 
 ### Community 64 - "test_serve_http.py"
-Cohesion: 0.07
-Nodes (47): _build_http_app(), _main(), serve_http(), _ambiguous_graph_file(), _call_tool(), _client(), _git(), _graph_file() (+39 more)
+Cohesion: 0.11
+Nodes (31): _build_http_app(), _call_tool(), _client(), _graph_file(), _init_session(), _project_with_graph(), test_api_key_bearer_ok(), test_api_key_bearer_scheme_case_insensitive() (+23 more)
 
-### Community 65 - "html_large.py"
-Cohesion: 0.12
-Nodes (10): _html_document_title(), _html_script(), _html_styles(), _build_large_assets(), _large_layout(), _learning_code(), _pack(), to_large_html() (+2 more)
+### Community 65 - "fake_extract"
+Cohesion: 0.08
+Nodes (19): _ok(), test_adaptive_retry_bisects_on_truncated_response(), fake_extract(), test_adaptive_retry_does_not_bisect_a_hollow_response(), test_adaptive_retry_gives_up_on_single_file_overflow(), test_adaptive_retry_gives_up_on_single_file_timeout(), test_adaptive_retry_re_raises_unrelated_errors(), test_adaptive_retry_recovers_a_transient_hollow_response() (+11 more)
 
 ### Community 66 - "test_language_overrides.py"
 Cohesion: 0.03
-Nodes (86): activate_language_overrides(), cache_salt(), load_graphifyrc(), _normalise_ext(), parse_language_value(), set_language_overrides(), LanguageResolver, register() (+78 more)
+Nodes (91): _get_extractor(), _lang_is_case_insensitive(), _names_own_builtin_base(), _worker_init(), activate_language_overrides(), cache_salt(), load_graphifyrc(), _normalise_ext() (+83 more)
 
 ### Community 67 - "_parse_llm_json"
-Cohesion: 0.04
-Nodes (45): _parse_llm_json(), _sanitize_fragment(), test_sanitize_fragment_coerces_dict_members_to_strings(), _fenced(), test_ambiguous_response_retries_or_leaves_file_uncached(), extract(), test_bare_array_without_a_fragment_is_refused(), test_complete_top_level_object_is_authoritative() (+37 more)
+Cohesion: 0.08
+Nodes (20): _parse_llm_json(), _sanitize_fragment(), extract(), test_a_genuinely_empty_extraction_is_still_returned(), test_candidate_scan_is_bounded(), test_chain_of_thought_preamble_then_bare_json(), test_empty_fragment_outranks_a_non_fragment_object(), test_empty_restatement_without_a_fence_does_not_shadow_either() (+12 more)
 
 ### Community 68 - "api.py"
 Cohesion: 0.05
 Nodes (32): handle_delete(), handle_enrich(), handle_get(), handle_list(), handle_search(), handle_upload(), batch_parse(), parse_and_save() (+24 more)
 
 ### Community 69 - "test_path_cli.py"
-Cohesion: 0.04
-Nodes (38): _arrow_line(), _cross_file_symbol_graph(), _diamond_graph(), _file_to_symbol_only_graph(), _flipped_marker_graph(), _no_such_node_graph(), _normalizing_decoy_graph(), _run() (+30 more)
+Cohesion: 0.23
+Nodes (7): _arrow_line(), _diamond_graph(), test_explain_direction_recovered_from_src_tgt_markers(), test_forward_arrow(), test_path_deterministic_across_hash_seeds(), test_reverse_arrow(), _write_graph()
 
 ### Community 70 - "_extraction_system"
-Cohesion: 0.05
-Nodes (22): _azure_client(), _call_azure(), _call_claude(), _claude_prompt_cache_enabled(), _extraction_system(), _mark_hollow(), _resolve_max_retries(), _install_capturing_anthropic() (+14 more)
+Cohesion: 0.04
+Nodes (29): _azure_client(), _call_azure(), _call_claude(), _claude_prompt_cache_enabled(), _extraction_system(), _resolve_max_retries(), test_checkpoint_writes_deep_namespace_in_deep_mode(), _install_capturing_anthropic() (+21 more)
 
 ### Community 71 - "test_claude_md.py"
 Cohesion: 0.03
 Nodes (34): _isolated(), test_install_agents_md_is_idempotent(), test_install_appends_to_existing_claude_md(), test_install_contains_expected_rules(), test_install_creates_claude_md(), test_install_creates_settings_json(), test_install_idempotent_message(), test_install_ignores_user_level_claude_md() (+26 more)
 
 ### Community 72 - "test_uninstall_purge_safety.py"
-Cohesion: 0.08
-Nodes (28): _unsafe_purge_reason(), _out_from_env(), run(), test_python_external_calls_survive_real_incremental_context(), run(), run(), run(), _assert_project_intact() (+20 more)
+Cohesion: 0.12
+Nodes (22): _unsafe_purge_reason(), _out_from_env(), _assert_project_intact(), _assert_refused(), _purge_with_env(), test_absolute_graphify_out_is_kept(), test_blank_graphify_out_falls_back_to_default(), test_graphify_out_is_stripped() (+14 more)
 
 ### Community 73 - "test_tree_html.py"
-Cohesion: 0.13
-Nodes (25): build_tree(), _by_name(), _graph(), _merged_graph(), test_build_tree_accepts_src_and_file_aliases(), test_build_tree_caps_directories_with_full_hidden_totals(), test_build_tree_caps_merged_repo_and_untagged_directories(), test_build_tree_caps_synthetic_merged_root_with_hidden_subtree_total() (+17 more)
+Cohesion: 0.10
+Nodes (35): build_tree(), _common_root(), _by_name(), _graph(), _merged_graph(), _run(), test_build_tree_accepts_src_and_file_aliases(), test_build_tree_caps_directories_with_full_hidden_totals() (+27 more)
 
 ### Community 74 - "test_csharp_extension_metadata.py"
 Cohesion: 0.29
@@ -1456,67 +1411,67 @@ Nodes (13): _call(), _extract(), _line_of(), _meta_by_line(), test_chained_recei
 
 ### Community 75 - "test_benchmark.py"
 Cohesion: 0.08
-Nodes (38): _estimate_tokens(), _hr(), print_benchmark(), _query_subgraph_tokens(), run_benchmark(), _safe(), _read_graph(), _make_graph() (+30 more)
+Nodes (37): _estimate_tokens(), _hr(), print_benchmark(), _query_subgraph_tokens(), run_benchmark(), _safe(), _make_graph(), _graph_payload() (+29 more)
 
 ### Community 76 - "validate_extraction"
-Cohesion: 0.10
-Nodes (13): introspect_postgres(), _quote_ident(), _make_mock_psycopg(), _q(), test_pg_introspect_composite_fk(), test_pg_introspect_connection_error(), test_pg_introspect_fk_edges_survive_unparseable_function_stubs(), test_pg_introspect_fk_query_avoids_privilege_filtered_view() (+5 more)
+Cohesion: 0.06
+Nodes (34): introspect_postgres(), _quote_ident(), assert_valid(), validate_extraction(), test_malformed_extraction_fields_do_not_break_good_records(), _make_mock_psycopg(), _q(), test_pg_introspect_composite_fk() (+26 more)
 
 ### Community 77 - "extract_php"
-Cohesion: 0.04
-Nodes (48): extract_php(), _php_blank_unparsed_casts(), _php_mask_to_script_blocks(), _relations(), test_apex_contains_and_method_relations(), test_apex_soql_uses_edge(), test_apex_trigger_uses_sobject(), test_cpp_finds_includes() (+40 more)
+Cohesion: 0.06
+Nodes (23): extract_php(), _php_mask_to_script_blocks(), test_php_config_helper_target_matches_first_segment(), test_php_constructor_property_promotion_contexts(), test_php_container_bind_links_contract_to_implementation(), test_php_enum_cases_have_case_of_edge(), test_php_event_listener_links_event_to_listener(), test_php_external_script_src_contributes_nothing() (+15 more)
 
 ### Community 78 - "_load_graph"
-Cohesion: 0.07
-Nodes (35): _load_graph(), _neighbor_lines(), _edge_at(), _traversal_view(), _fresh(), test_cached_shortest_path_answers_like_a_fresh_one(), test_cached_view_answers_like_a_fresh_one_in_any_order(), test_path_search_graphs_are_built_once_per_direction() (+27 more)
+Cohesion: 0.05
+Nodes (50): _confidence_tag(), _load_graph(), _neighbor_lines(), _edge_at(), _path_search_graph(), _safe_sort_edges(), _safe_sort_nodes(), _shortest_path_text() (+42 more)
 
 ### Community 79 - "test_chunking.py"
-Cohesion: 0.03
-Nodes (53): extract_corpus_parallel(), _out_of_scope(), _resolve_against_root(), TestLoudChunkFailure, no_tokenizer(), _stub_chunk_result(), _stub_with_finish(), test_adaptive_retry_caps_at_max_depth() (+45 more)
+Cohesion: 0.02
+Nodes (70): extract_corpus_parallel(), _checkpoint_chunk(), _out_of_scope(), _resolve_against_root(), _run_one(), _save_checkpoint(), _merge_two(), _is_vision_image() (+62 more)
 
 ### Community 80 - "json"
-Cohesion: 0.07
-Nodes (36): _write_json_payload(), read_package_version(), sync_manifests(), _run(), test_cargo_flag_with_a_manifest_still_adds_crate_nodes(), test_cargo_flag_without_a_manifest_still_writes_the_graph(), _env(), _run() (+28 more)
+Cohesion: 0.06
+Nodes (40): read_package_version(), sync_manifests(), _run(), test_cargo_flag_with_a_manifest_still_adds_crate_nodes(), test_cargo_flag_without_a_manifest_still_writes_the_graph(), _connect(), db(), test_push_to_falkordb_creates_expected_graph() (+32 more)
 
 ### Community 81 - "_extract"
 Cohesion: 0.14
 Nodes (11): _methods_of(), _nodes_labeled(), test_deeply_nested_partials_key_on_the_whole_enclosing_chain(), test_generic_and_non_generic_partials_not_merged(), test_nested_partial_halves_merge_under_the_same_outer(), test_nested_types_sharing_an_id_in_one_file_are_not_merged(), test_non_partial_same_name_not_merged(), test_partial_halves_merge_to_one_class_node() (+3 more)
 
 ### Community 82 - "detect.py"
-Cohesion: 0.02
-Nodes (81): _checkout_prefix(), classify_manifest_files(), _collapse_manifest_duplicates(), detect_incremental(), _eval(), _matches(), is_resolution_input(), _lexical_relative() (+73 more)
+Cohesion: 0.01
+Nodes (129): _auto_follow_symlinks(), _checkout_prefix(), classify_manifest_deletions(), classify_manifest_files(), _collapse_manifest_duplicates(), _ignored_for_scan(), detect_incremental(), _docx_blocks() (+121 more)
 
 ### Community 83 - "google_workspace.py"
-Cohesion: 0.07
-Nodes (22): convert_google_workspace_file(), _extract_file_id_from_url(), _extract_resource_key(), read_google_shortcut(), _run_gws_export(), _safe_yaml_str(), _sidecar_path(), _with_frontmatter() (+14 more)
+Cohesion: 0.11
+Nodes (18): convert_google_workspace_file(), _extract_file_id_from_url(), _extract_resource_key(), google_workspace_enabled(), read_google_shortcut(), _run_gws_export(), _safe_yaml_str(), _sidecar_path() (+10 more)
 
 ### Community 84 - "subprocess"
 Cohesion: 0.05
-Nodes (44): test_help_survives_reader_closing_pipe_early(), test_small_buffered_output_survives_reader_that_reads_nothing(), test_help_lists_every_install_platform(), test_help_lists_project_query_defaults_and_depth_range(), test_help_lists_prs_provider_and_export_formats(), graph_path(), test_graph_command_runs_without_mcp_extra(), _bash() (+36 more)
+Nodes (44): test_help_survives_reader_closing_pipe_early(), test_small_buffered_output_survives_reader_that_reads_nothing(), test_help_lists_every_install_platform(), test_help_lists_project_query_defaults_and_depth_range(), test_help_lists_prs_provider_and_export_formats(), graph_path(), test_graph_command_runs_without_mcp_extra(), _run() (+36 more)
 
 ### Community 85 - "watch.py"
 Cohesion: 0.03
-Nodes (45): ignored_predicate(), _ignored(), _is_ignored(), _is_installed_graphify_file(), _load_dir_own_ignore(), _load_graphifyignore(), _parse_gitignore_line(), _apply_resource_limits() (+37 more)
+Nodes (40): ignored_predicate(), _ignored(), _is_ignored(), _is_installed_graphify_file(), _load_dir_own_ignore(), _load_graphifyignore(), _parse_gitignore_line(), _observer_accepts_event_filter() (+32 more)
 
-### Community 86 - "install"
-Cohesion: 0.07
-Nodes (41): _claude_global_registration(), install(), _skill_registration(), uninstall_all(), test_copy_skill_file_ignores_precreated_predictable_tmp_symlink(), test_install_claude_md_defaults_to_home_when_config_dir_unset(), test_install_claude_md_does_not_skip_on_an_unrelated_mention_of_the_word(), test_install_claude_md_honors_claude_config_dir() (+33 more)
+### Community 86 - "test_uninstall_global_registration.py"
+Cohesion: 0.16
+Nodes (20): _claude_md(), _codebuddy_md(), project(), _refusing_unlink(), _registered(), test_a_block_an_older_version_wrote_is_removed(), test_a_global_file_with_both_kinds_of_section_is_left_with_a_hint(), test_a_hand_written_graphify_section_in_a_global_file_survives() (+12 more)
 
 ### Community 87 - "skipif"
-Cohesion: 0.06
-Nodes (16): _rebuild_lock_holder_for_test(), _run_watch_with_fake_observer(), test_installed_watchdog_observer_declares_event_filter(), test_rebuild_code_deleted_cwd_uses_graphify_repo_root(), test_rebuild_code_deleted_cwd_without_repo_root_returns_false(), test_rebuild_code_incremental_rename_preserves_symlink_source_path(), test_rebuild_code_prunes_deleted_file_nodes(), test_rebuild_lock_unlink_does_not_let_a_third_caller_in_while_a_waiter_holds() (+8 more)
+Cohesion: 0.05
+Nodes (21): _watch_event_filter(), _Callback, _drain(), _mask_for(), test_default_mask_requests_read_events_but_change_filter_does_not(), test_overflow_makes_watchdog_rebuild_the_recursive_watch_tree(), test_read_only_traffic_alone_overflows_the_queue(), test_reading_one_directory_emits_open_and_close_nowrite() (+13 more)
 
 ### Community 88 - "test_hook_guard.py"
 Cohesion: 0.07
 Nodes (59): _cli(), _ctx(), _env(), _fresh_stamp(), _invoke(), _invoke_with_graph(), _read_payload(), _search_payload() (+51 more)
 
-### Community 89 - "llm.py"
-Cohesion: 0.03
-Nodes (53): extract_pdf_text(), _balanced_object(), _chunk_partial_files(), _dispatched_source_text(), _estimate_file_tokens(), _file_to_text(), _get_tokenizer(), _is_vision_image() (+45 more)
+### Community 89 - "_estimate_file_tokens"
+Cohesion: 0.08
+Nodes (17): _estimate_file_tokens(), _get_tokenizer(), test_estimate_file_tokens_falls_back_to_chars_when_no_tokenizer(), test_estimate_file_tokens_handles_tiktoken_special_token(), test_estimate_file_tokens_uses_tiktoken_when_available(), _actual_tokens(), _make_pdf(), pdfs() (+9 more)
 
 ### Community 90 - "networkx"
-Cohesion: 0.02
-Nodes (121): _betweenness_centrality(), _cross_community_surprises(), _cross_file_surprises(), _cross_language(), _file_category(), find_import_cycles(), god_nodes(), graph_diff() (+113 more)
+Cohesion: 0.03
+Nodes (91): _cross_language(), _file_category(), find_import_cycles(), graph_diff(), _collect_edges(), edge_dir(), edge_key(), _is_concept_node() (+83 more)
 
 ### Community 91 - "theme_gate.py"
 Cohesion: 0.09
@@ -1527,12 +1482,12 @@ Cohesion: 0.12
 Nodes (19): introspect_cargo(), test_cargo_discovery_resolves_inherited_workspace_dependencies_from_manifest_dir(), test_cargo_inherited_dependency_can_target_root_package(), test_cargo_inherited_dependency_requires_matching_local_path(), test_cargo_inherited_rename_uses_workspace_dependency_identity(), test_cargo_introspect_degenerate_manifests_return_empty_or_skip_bad_deps(), test_cargo_introspect_discovers_a_manifest_in_a_subdirectory(), test_cargo_introspect_discovery_does_not_search_past_the_depth_cap() (+11 more)
 
 ### Community 93 - "build_merge"
-Cohesion: 0.03
-Nodes (99): build_merge(), _explained(), _in_new_graph(), _isolated_sourceless(), _prune_match(), _replaced_on_purpose(), _sweep_orphans(), _hashable() (+91 more)
+Cohesion: 0.04
+Nodes (64): build_merge(), _in_new_graph(), _isolated_sourceless(), _sweep_orphans(), _hashable(), _located_nodes(), test_ast_twin_remains_canonical_despite_semantic_location_drift(), test_disabled_dedup_keeps_distinct_semantic_ids_at_identical_locations() (+56 more)
 
-### Community 94 - "test_global_graph.py"
-Cohesion: 0.08
-Nodes (37): prefix_graph_for_global(), prune_repo_from_graph(), _file_hash(), global_add(), global_list(), global_path(), global_remove(), _load_global_graph() (+29 more)
+### Community 94 - "dispatch_command"
+Cohesion: 0.02
+Nodes (81): dedupe_nodes(), prefix_graph_for_global(), prune_repo_from_graph(), _default_graph_path(), dispatch_command(), _save_extract_manifest(), _print_cloud_cta(), _reenter_main() (+73 more)
 
 ### Community 95 - "test_multigraph_diagnostics.py"
 Cohesion: 0.08
@@ -1543,20 +1498,20 @@ Cohesion: 0.06
 Nodes (34): _resolve_path_endpoint(), _resolve_single_node(), test_the_package_name_resolves_to_a_single_node_for_explain_and_affected(), _file_name_graph(), _load(), _nested_graph(), _path(), report_graph() (+26 more)
 
 ### Community 97 - "test_4978_reconcile_cost.py"
-Cohesion: 0.11
-Nodes (22): _apply_standard_change(), built_corpus(), _for(), _header_nodes(), _make_corpus(), _node_ids(), Probe, _restore() (+14 more)
+Cohesion: 0.06
+Nodes (28): _apply_standard_change(), built_corpus(), _caller_is_reconcile(), _for(), _header_nodes(), _make_corpus(), _node_ids(), Probe (+20 more)
 
 ### Community 98 - "terminalRunner.ts"
 Cohesion: 0.06
 Nodes (56): allowedRefreshDays, averageTaskDuration(), averageTaskItemDuration(), dashboardCampaignsPath, dashboardDataScript, dashboardKeywordReportPath, dashboardMetricsPath, dashboardMonthOnMonthPath (+48 more)
 
 ### Community 99 - "dedup.py"
-Cohesion: 0.05
-Nodes (45): _collision_rank(), _defines_id(), _disambiguate_defining_collisions(), key(), _extension_qualified_id(), _full_stem(), _id_prefixes(), _is_code() (+37 more)
+Cohesion: 0.06
+Nodes (31): _collision_rank(), _defines_id(), _disambiguate_defining_collisions(), key(), _extension_qualified_id(), _full_stem(), _id_prefixes(), _is_code() (+23 more)
 
 ### Community 100 - "extract_yaml"
-Cohesion: 0.10
-Nodes (26): extract_yaml(), add_edge(), add_node(), walk(), _by_label(), test_cloudformation_intrinsic_tag_still_does_not_execute_python_tag(), test_cloudformation_intrinsic_tags_do_not_fail_the_whole_file(), test_data_yaml_is_skipped() (+18 more)
+Cohesion: 0.07
+Nodes (32): _construct_permissive(), _doc_label(), extract_yaml(), add_edge(), add_node(), _top_keys(), walk(), _is_config_yaml() (+24 more)
 
 ### Community 101 - "parametrize"
 Cohesion: 0.04
@@ -1570,25 +1525,25 @@ Nodes (31): _opencode_plugin_is_v1_only(), _opencode_loads_current_plugin(), _re
 Cohesion: 0.06
 Nodes (36): to_wiki(), _make_graph(), test_article_navigation_footer(), test_audit_trail_counts_parallel_edges_individually(), test_community_article_handles_null_source_file(), test_community_article_has_audit_trail(), test_community_article_has_cross_links(), test_community_article_shows_cohesion() (+28 more)
 
-### Community 104 - "_read_text"
-Cohesion: 0.02
-Nodes (172): source(), _get_c_func_name(), _import_java(), _walk_scoped(), _import_php(), _import_scala(), _import_swift(), _read_text() (+164 more)
+### Community 104 - "extract_go"
+Cohesion: 0.11
+Nodes (22): extract_go(), add_edge(), add_node(), emit_go_method_refs(), emit_go_package_var_type_refs(), ensure_named_node(), _plain_symbol_nid(), _receiver_type_of() (+14 more)
 
 ### Community 105 - "test_export_control_characters.py"
-Cohesion: 0.10
-Nodes (26): _cap_filename(), _obsidian_safe_stem(), _graph(), _svg(), test_a_clean_label_round_trips_unchanged(), test_a_label_that_is_only_control_characters_still_yields_a_name(), test_cypher_and_json_are_unaffected(), test_graphml_keeps_the_whitespace_xml_allows() (+18 more)
+Cohesion: 0.09
+Nodes (27): _cap_filename(), _obsidian_safe_stem(), _parse_pom(), _graph(), _svg(), test_a_clean_label_round_trips_unchanged(), test_a_label_that_is_only_control_characters_still_yields_a_name(), test_cypher_and_json_are_unaffected() (+19 more)
 
 ### Community 106 - "extract_objc"
-Cohesion: 0.05
-Nodes (48): extract_elixir(), add_edge(), add_node(), _call_keyword(), _call_scope_for(), _def_name(), _def_nid(), _expand_module() (+40 more)
+Cohesion: 0.07
+Nodes (41): _cpp_declarator_name(), _cpp_local_var_types(), _semantic_reference_edge(), _source_location(), extract_julia(), add_edge(), add_node(), decl_id() (+33 more)
 
 ### Community 107 - "test_labeling.py"
-Cohesion: 0.07
-Nodes (35): _claude_cli_available(), _community_label_lines(), generate_community_labels(), label_communities(), _placeholder_community_labels(), test_generate_community_labels_skips_claude_cli_when_disabled(), _graph(), _many_communities() (+27 more)
+Cohesion: 0.08
+Nodes (34): _community_label_lines(), generate_community_labels(), label_communities(), _placeholder_community_labels(), test_generate_community_labels_skips_claude_cli_when_disabled(), _graph(), _many_communities(), _peak_tracker() (+26 more)
 
 ### Community 108 - "test_mcp_ingest.py"
-Cohesion: 0.11
-Nodes (33): extract_mcp_config(), is_mcp_config_path(), _label_by_kind(), _relations(), test_dispatch_does_not_reroute_generic_json(), test_dispatch_routes_mcp_filename_to_mcp_extractor(), test_env_var_values_never_appear_anywhere(), test_every_edge_has_confidence_score() (+25 more)
+Cohesion: 0.08
+Nodes (38): _add_edge(), _add_node(), _detect_package_from_args(), _emit_server(), extract_mcp_config(), is_mcp_config_path(), _strip_version(), _label_by_kind() (+30 more)
 
 ### Community 109 - "test_python_import_resolution.py"
 Cohesion: 0.19
@@ -1598,73 +1553,73 @@ Nodes (28): _has_edge(), _missing_import_targets(), _node_id(), test_absolute_fr
 Cohesion: 0.10
 Nodes (19): _resolve_rust_self_member_calls(), _calls(), _find(), test_generic_self_call_counts_collapsed_same_file_declarations(), test_generic_self_call_does_not_cross_unrelated_same_named_families(), test_generic_self_call_invalidates_markerless_ast_cache(), test_generic_self_call_resolves_across_alpha_renamed_impls(), test_generic_self_call_without_a_declaration_fails_closed() (+11 more)
 
-### Community 111 - "test_export_path_length.py"
-Cohesion: 0.13
-Nodes (21): stem_filename_budget(), _fake_name_max(), _fake_windows(), _graph(), test_budget_accounts_for_the_caller_reserve(), test_budget_asks_the_nearest_existing_ancestor(), pathconf(), test_budget_floors_instead_of_going_negative() (+13 more)
+### Community 111 - "to_obsidian"
+Cohesion: 0.04
+Nodes (53): to_obsidian(), _owned_write(), _yaml_str(), stem_filename_budget(), test_to_canvas_preserves_existing_when_replace_fails(), test_to_canvas_uses_atomic_replace(), tracking_replace(), test_to_obsidian_owned_writes_are_atomic() (+45 more)
 
 ### Community 112 - "test_slice_checkpoint_completeness.py"
 Cohesion: 0.12
 Nodes (26): _looks_like_context_exceeded(), _looks_like_timeout(), test_looks_like_context_exceeded_ignores_unrelated_errors(), test_looks_like_context_exceeded_matches_common_messages(), test_looks_like_timeout_ignores_unrelated_errors(), test_looks_like_timeout_matches_concrete_classes(), _big_doc(), _endpoint() (+18 more)
 
 ### Community 113 - "ingest.py"
-Cohesion: 0.07
-Nodes (24): _detect_url_type(), _download_binary(), _fetch_arxiv(), _fetch_html(), _fetch_tweet(), _fetch_webpage(), _free_capture_path(), _host_is() (+16 more)
+Cohesion: 0.06
+Nodes (25): _detect_url_type(), _download_binary(), _fetch_arxiv(), _fetch_html(), _fetch_tweet(), _fetch_webpage(), _free_capture_path(), _host_is() (+17 more)
 
 ### Community 114 - "zepto_mom.py"
 Cohesion: 0.05
 Nodes (57): _ask_choice(), build_analytics_url(), build_lookup(), build_sheet(), build_tasks(), clear_session(), click_first(), _com_time() (+49 more)
 
-### Community 115 - "_lang_family"
-Cohesion: 0.04
-Nodes (47): _discover_root_manifest(), _load_toml(), _member_manifest_paths(), package_name(), _is_top_level_function_definition(), _lang_family(), _lang_is_case_insensitive(), _merge_swift_extensions() (+39 more)
+### Community 115 - "_park_unresolved_member_call"
+Cohesion: 0.08
+Nodes (22): _park_unresolved_member_call(), _resolve_go_member_calls(), _key(), same_package_types(), _resolve_objc_member_calls(), _defines_selector(), _key(), _park_absent() (+14 more)
 
 ### Community 116 - "test_pascal_singleton_resolution.py"
 Cohesion: 0.06
 Nodes (24): _basename(), _corpus_path_matcher(), match(), _is_pascal(), _raw_path_of(), resolve_pascal_singleton_calls(), _unit_stem(), _calls() (+16 more)
 
 ### Community 117 - "test_reflect.py"
-Cohesion: 0.09
-Nodes (29): aggregate_lessons(), render_lessons_md(), _days_before(), _doc(), test_aggregate_counts_each_outcome(), test_community_grouping_uses_plurality_community(), test_contested_node_renders_once_under_contested(), test_corroboration_counts_distinct_docs_not_citations() (+21 more)
+Cohesion: 0.06
+Nodes (26): render_lessons_md(), _days_before(), _doc(), test_aggregate_counts_each_outcome(), test_community_grouping_uses_plurality_community(), test_contested_node_renders_once_under_contested(), test_corroboration_counts_distinct_docs_not_citations(), test_corroboration_threshold_promotes_only_repeated_nodes() (+18 more)
 
 ### Community 118 - "test_codebuddy.py"
 Cohesion: 0.05
-Nodes (34): codebuddy_install(), _codebuddy_install_user(), _codebuddy_md_path(), _settings_path(), _skill_path_user(), test_codebuddy_in_platform_config(), test_codebuddy_install_hook_has_bash_matcher(), test_codebuddy_install_hook_has_read_glob_matcher() (+26 more)
+Nodes (36): codebuddy_install(), _codebuddy_install_user(), _codebuddy_md_path(), _settings_path(), _skill_path_user(), test_codebuddy_in_main_help_text(), test_codebuddy_in_platform_config(), test_codebuddy_install_hint_git_add() (+28 more)
 
 ### Community 119 - "_node"
 Cohesion: 0.12
-Nodes (15): _node(), _references(), test_ambiguous_bare_name_yields_no_edge(), test_bare_function_mention_survives_when_symbol_itself_cited_with_parentheses(), test_bare_function_mention_survives_when_the_document_cites_another_symbol_from_its_file(), test_bare_lowercase_word_does_not_link_to_an_unrelated_function(), test_bare_method_with_parentheses_still_resolves(), test_dotted_mentions_need_qualifier_evidence() (+7 more)
+Nodes (15): _node(), _references(), test_ambiguous_bare_name_yields_no_edge(), test_bare_function_mention_in_a_sibling_section_needs_its_own_evidence(), test_bare_function_survives_when_a_class_in_its_file_is_cited(), test_bare_function_survives_when_file_is_cited(), test_bare_lowercase_word_does_not_link_to_an_unrelated_method(), test_bare_method_with_parentheses_still_resolves() (+7 more)
 
 ### Community 120 - "test_cobol_extractor.py"
 Cohesion: 0.07
 Nodes (28): _copybook(), _copybook_performs(), _edge_labels(), _go_to_edges(), _program(), test_cobol_data_copybook_is_still_read_as_data(), test_cobol_data_copybook_with_a_statement_lookalike_stays_data(), test_cobol_fixed_format_with_sequence_numbers() (+20 more)
 
-### Community 121 - "test_devin.py"
-Cohesion: 0.05
-Nodes (26): _devin_install_user(), _rules_path(), _skill_path_project(), _skill_path_user(), test_devin_in_main_help_text(), test_devin_in_platform_config(), test_devin_install_project_creates_rules_file(), test_devin_install_project_creates_skill_file() (+18 more)
+### Community 121 - "_rewire_unique_stub_nodes"
+Cohesion: 0.13
+Nodes (19): _discover_root_manifest(), _load_toml(), _member_manifest_paths(), package_name(), _is_top_level_function_definition(), _node_label_key(), _rewire_unique_stub_nodes(), crate_of() (+11 more)
 
 ### Community 122 - "reflect.py"
-Cohesion: 0.07
-Nodes (24): _build_id_label_maps(), build_learning_overlay(), _add(), _code_fingerprint(), _content_hash(), _decay(), _dedupe_by_question(), _doc_community() (+16 more)
+Cohesion: 0.12
+Nodes (15): aggregate_lessons(), _build_id_label_maps(), build_learning_overlay(), _add(), _decay(), _dedupe_by_question(), _doc_community(), _empty_bucket() (+7 more)
 
 ### Community 123 - "test_java_member_calls.py"
-Cohesion: 0.14
-Nodes (41): _call_owners(), _calls(), _find(), _owner_of(), test_ambiguous_receiver_type_emits_no_edge(), test_ancestor_outside_the_corpus_leaves_inherited_call_unresolved(), test_bare_call_declared_by_two_interfaces_binds_nothing(), test_bare_call_reaches_a_method_inherited_from_another_file() (+33 more)
+Cohesion: 0.09
+Nodes (63): _call_owners(), _calls(), _find(), _owner_of(), test_ambiguous_receiver_type_emits_no_edge(), test_ancestor_outside_the_corpus_leaves_inherited_call_unresolved(), test_bare_call_declared_by_two_interfaces_binds_nothing(), test_bare_call_reaches_a_method_inherited_from_another_file() (+55 more)
 
 ### Community 124 - "test_alias_folding.py"
-Cohesion: 0.06
-Nodes (35): _fold_confidence(), _fold_edge_aliases(), _fold_node_aliases(), _repair_extraction_field_types(), test_build_from_json_normalizes_drifted_confidence_without_warning(), test_build_from_json_normalizes_node_confidence(), test_build_from_json_normalizes_without_validation_warnings(), test_edge_relation_wins_over_relationship() (+27 more)
+Cohesion: 0.08
+Nodes (23): _fold_confidence(), _fold_edge_aliases(), _fold_node_aliases(), _repair_extraction_field_types(), test_build_from_json_normalizes_drifted_confidence_without_warning(), test_build_from_json_normalizes_node_confidence(), test_build_from_json_normalizes_without_validation_warnings(), test_edge_relation_wins_over_relationship() (+15 more)
 
 ### Community 125 - "test_cpp_inherited_member_resolution.py"
-Cohesion: 0.18
-Nodes (26): _calls(), _extract(), test_a_derived_declaration_blocks_a_base_method(), test_a_hidden_this_member_is_not_rebound_to_a_base_method(), test_a_scope_qualified_call_preserves_receiver_case(), test_a_scope_qualified_inherited_static_call(), test_absent_members_do_not_rewalk_shared_inheritance_subtrees(), test_aliased_base_preserves_namespace_and_case() (+18 more)
+Cohesion: 0.10
+Nodes (29): CppTypeLookup, _resolve_cpp_member_calls(), _calls(), _extract(), test_a_derived_declaration_blocks_a_base_method(), test_a_hidden_this_member_is_not_rebound_to_a_base_method(), test_a_scope_qualified_call_preserves_receiver_case(), test_a_scope_qualified_inherited_static_call() (+21 more)
 
 ### Community 126 - "hooks.py"
 Cohesion: 0.06
 Nodes (24): _builtin_hooks_dir(), _comparable_block(), _has_merge_attr(), _hooks_dir(), _hooks_path_allowed(), _install_hook(), _is_within(), _load_graphifyrc() (+16 more)
 
 ### Community 127 - "test_markdown_sections.py"
-Cohesion: 0.09
-Nodes (35): format_section(), read_section(), _resolve_inside(), Section, section_root(), _tool_get_section(), doc(), _node() (+27 more)
+Cohesion: 0.10
+Nodes (32): is_section_node(), read_section(), _resolve_inside(), doc(), _node(), _project(), _read(), _run_cli() (+24 more)
 
 ### Community 128 - "test_solidity_extractor.py"
 Cohesion: 0.11
@@ -1678,13 +1633,13 @@ Nodes (39): ask_refresh_days(), ask_start_date(), build_analytics_url(), build_l
 Cohesion: 0.10
 Nodes (44): _caller_hits(), _calls(), _class_pairs(), _cross_file_edges(), _hits(), _parked(), test_a_class_declared_in_an_sfc_script_block_still_answers(), test_a_class_from_another_language_neither_answers_nor_blocks_parking() (+36 more)
 
-### Community 131 - "test_provider_registry.py"
+### Community 131 - "_semantic_id_remap"
 Cohesion: 0.09
-Nodes (14): _custom_providers_path(), _load_custom_providers(), provider_base_url_ok(), test_custom_provider_add_list_show_remove(), test_custom_provider_cannot_shadow_builtin(), test_custom_provider_pricing_defaults_to_zero(), test_detect_backend_custom_provider_after_builtins(), test_dispatch_command_provider_add_invalid_pricing_float() (+6 more)
+Nodes (13): _semantic_id_remap(), test_fresh_mcp_graph_is_not_flagged_legacy(), test_graph_has_legacy_ids_ignores_global_mcp_ids(), test_graph_has_legacy_ids_skips_absolute_from_either_platform(), test_legacy_id_source_prefix_reads_the_relative_marker(), test_semantic_rekey_relative_vs_absolute_source_file(), test_semantic_rekey_skips_absolute_from_either_platform(), test_build_from_json_with_root_level_concept_node() (+5 more)
 
 ### Community 132 - "cmd_prs"
-Cohesion: 0.19
-Nodes (5): _classify(), make_pr(), TestAttachGraphImpact, TestClassify, TestCmdPrsDetail
+Cohesion: 0.24
+Nodes (5): _classify(), cmd_prs(), make_pr(), TestClassify, TestCmdPrsDetail
 
 ### Community 133 - "test_go_qualified_resolution.py"
 Cohesion: 0.10
@@ -1703,16 +1658,16 @@ Cohesion: 0.09
 Nodes (27): _callable_signature(), _callee_text(), _collision_groups(), _element_type(), extract_solidity(), add_edge(), add_member(), add_node() (+19 more)
 
 ### Community 137 - "render_all"
-Cohesion: 0.06
-Nodes (21): _scan_blocks(), _python_blocks(), _split_host_bodies(), test_all_cached_run_is_routed_through_the_b3_merge(), test_all_cached_run_reaches_part_c_with_cached_nodes_and_no_stale_chunks(), test_all_progressive_hosts_check_and_audit_clean(), test_always_on_files_are_guarded_by_check(), test_always_on_included_in_full_render_not_per_platform() (+13 more)
+Cohesion: 0.04
+Nodes (33): _scan_blocks(), _python_blocks(), _split_host_bodies(), test_all_cached_run_is_routed_through_the_b3_merge(), test_all_cached_run_reaches_part_c_with_cached_nodes_and_no_stale_chunks(), test_agents_audit_baseline_is_amps_v8_body(), test_agents_body_matches_amp_modulo_hooks_wording(), test_all_progressive_hosts_check_and_audit_clean() (+25 more)
 
 ### Community 138 - "test_unverified_semantic_shrink.py"
 Cohesion: 0.08
-Nodes (24): _ast_node(), _boot_corpus(), _cache_entry(), _clear_partial_flag(), _doc_result(), _mock_extract(), _run_cli(), _sem_node() (+16 more)
+Nodes (25): _resolve_prompt_fp(), _ast_node(), _boot_corpus(), _cache_entry(), _clear_partial_flag(), _doc_result(), _mock_extract(), _run_cli() (+17 more)
 
 ### Community 139 - "Product_KW_3.py"
-Cohesion: 0.09
-Nodes (37): browser_profile_lock(), BrowserProfileError, build_analytics_url(), build_tasks(), clear_session(), click_first(), _com_time(), delete_from() (+29 more)
+Cohesion: 0.08
+Nodes (38): browser_profile_lock(), BrowserProfileError, _chrome_process_ids_using_profile(), build_analytics_url(), build_tasks(), clear_session(), click_first(), _com_time() (+30 more)
 
 ### Community 140 - "test_terraform.py"
 Cohesion: 0.09
@@ -1723,8 +1678,8 @@ Cohesion: 0.05
 Nodes (9): test_extract_bpp_fallback_skips_already_completed_files(), test_extract_falls_back_to_sequential_when_parallel_returns_false(), fake_parallel(), wrapped_sequential(), test_extract_falls_back_when_worker_future_breaks_pool(), test_extract_legitimately_empty_result_keeps_no_error_marker(), test_extract_parallel_retries_failed_future_sequentially(), test_extract_skips_pool_up_front_on_unusable_main() (+1 more)
 
 ### Community 142 - "_invoke"
-Cohesion: 0.12
-Nodes (51): _assert_stale(), _project(), test_basename_or_suffix_collision_is_not_extraction_evidence(), test_custom_output_manifest_is_used(), test_decomposed_filename_matches_normalized_manifest_key(), test_legacy_hash_schema(), test_needs_update_wins_over_matching_hash(), test_newer_unchanged_file_uses_real_extraction_hash() (+43 more)
+Cohesion: 0.18
+Nodes (37): test_older_file_does_not_hash(), _fixture(), _grep(), test_bash_search_stays_advisory_without_consuming_deny(), test_cli_search_passes_strict_flag(), test_first_grep_denies_then_nudges(), test_fresh_query_bypasses_grep_deny(), test_grep_bad_payload_fails_open() (+29 more)
 
 ### Community 143 - "test_kotlin_grammar.py"
 Cohesion: 0.13
@@ -1743,8 +1698,8 @@ Cohesion: 0.08
 Nodes (29): extract_lazarus_package(), extract_lazarus_form(), _dup_edges(), _labels(), _relations(), test_dfm_contains_edges_form_hierarchy(), test_dfm_finds_event_handlers(), test_dfm_finds_root_form_class() (+21 more)
 
 ### Community 147 - "raw/analyze.py"
-Cohesion: 0.08
-Nodes (19): test_partition_passes_canonical_weighted_edges_to_native_leiden(), leiden(), _cross_community_surprises(), _cross_file_surprises(), _file_category(), god_nodes(), graph_diff(), _is_concept_node() (+11 more)
+Cohesion: 0.09
+Nodes (18): leiden(), _cross_community_surprises(), _cross_file_surprises(), _file_category(), god_nodes(), graph_diff(), _is_concept_node(), _is_file_node() (+10 more)
 
 ### Community 148 - "test_python_underscore_resolution.py"
 Cohesion: 0.12
@@ -1754,9 +1709,9 @@ Nodes (22): _labels_to_ids(), _rationale_free_nodes(), test_call_edge_resolves_t
 Cohesion: 0.07
 Nodes (23): AuthedHttpClient, token_, main(), Connection, resource, HttpClient, main(), main() (+15 more)
 
-### Community 150 - "_rebuild_lock"
-Cohesion: 0.08
-Nodes (17): _rebuild_lock(), _win_try_lock(), _bounded_sleep(), test_rebuild_code_empty_change_set_does_not_claim_queued(), test_rebuild_code_full_request_queues_marker_on_contention(), test_rebuild_code_queues_on_lock_contention(), test_rebuild_lock_blocking_does_not_spin_when_filesystem_cannot_lock(), test_rebuild_lock_blocking_still_waits_while_msvcrt_lock_is_contended() (+9 more)
+### Community 150 - "test_edge_also_seen.py"
+Cohesion: 0.13
+Nodes (16): _dispatch(), _module(), _node(), _path_graph(), _report_extraction(), test_cli_path_surfaces_weakest_tag(), test_different_relation_replacing_an_edge_does_not_inherit_its_also_seen(), test_different_relation_replacing_an_edge_does_not_inherit_its_score_or_location() (+8 more)
 
 ### Community 151 - "test_cpp_conditional_initializers.py"
 Cohesion: 0.12
@@ -1764,11 +1719,11 @@ Nodes (25): _cpp_conditional_groups(), _stamp_cpp_condition_provenance(), _cover
 
 ### Community 152 - "callflow_html.py"
 Cohesion: 0.08
-Nodes (19): build_section_node_map(), CallflowOptions, classify_edges(), detect_lang(), generate_header(), generate_nav(), html_comment_text(), infer_project_name() (+11 more)
+Nodes (14): build_section_node_map(), CallflowOptions, classify_edges(), detect_lang(), html_comment_text(), infer_project_name(), load_labels(), load_report() (+6 more)
 
 ### Community 153 - "extract_scala"
-Cohesion: 0.09
-Nodes (30): extract_scala(), test_scala_constructor_parameter_field_context(), test_scala_enum_definition_cases_and_methods(), test_scala_finds_class(), test_scala_finds_methods(), test_scala_finds_object(), test_scala_method_return_type_context(), test_scala_no_error() (+22 more)
+Cohesion: 0.06
+Nodes (44): extract_scala(), _node_by_label(), _normalize_symbol_label(), test_java_annotation_references_are_not_duplicated(), test_scala_constructor_parameter_field_context(), test_scala_enum_definition_cases_and_methods(), test_scala_finds_class(), test_scala_finds_methods() (+36 more)
 
 ### Community 154 - "test_transcribe.py"
 Cohesion: 0.07
@@ -1790,17 +1745,17 @@ Nodes (25): all_weeks(), build_analytics_url(), click_first(), completed_weeks()
 Cohesion: 0.10
 Nodes (42): extract_terraform(), _add_edge(), _add_node(), _block_parts(), _clean_val_str(), _collect_direct_attributes(), _collect_refs(), _head_and_attrs() (+34 more)
 
-### Community 159 - "_markdown_reconcile_fixture"
-Cohesion: 0.09
-Nodes (20): _ast_reference(), _markdown_reconcile_fixture(), _semantic_doc(), test_markdown_reconcile_distinguishes_same_basename_paths(), test_markdown_reconcile_does_not_resurrect_a_deleted_target(), test_markdown_reconcile_does_not_suffix_match_top_level_target(), test_markdown_reconcile_does_not_suffix_match_unresolved_target(), test_markdown_reconcile_keeps_existing_semantic_relation() (+12 more)
+### Community 159 - "test_affected_path_file_node.py"
+Cohesion: 0.13
+Nodes (11): _build(), _file_node_id(), _graph_with_shared_basename(), _run_graphify(), test_affected_cli_resolves_shared_basename_with_docstring(), test_affected_cli_resolves_shared_basename_without_docstring(), test_ambiguous_file_shaped_labels_still_refuse_to_guess(), test_shared_basename_resolves_from_absolute_path() (+3 more)
 
 ### Community 160 - "ingest_scip_json"
-Cohesion: 0.06
-Nodes (17): ingest_scip_json(), test_documents_field_non_list_returns_empty(), test_ingest_edge_with_zero_sourceline_has_empty_location(), test_ingest_multiple_symbols_in_one_document(), test_ingest_node_metadata_control_chars_stripped(), test_ingest_symbol_trailing_hash_no_display_name_has_non_empty_label(), test_ingest_symbol_with_documentation_becomes_description(), test_ingest_symbol_without_documentation_omits_description() (+9 more)
+Cohesion: 0.05
+Nodes (20): ingest_scip_json(), test_ambiguous_duplicate_target_across_docs_creates_stub(), test_documentation_with_non_string_entries_is_ignored(), test_ingest_default_source_file_is_empty_string(), test_ingest_dict_without_documents_key(), test_ingest_document_with_symbols_not_a_list(), test_ingest_many_symbols(), test_ingest_node_id_differs_by_source_file() (+12 more)
 
 ### Community 161 - "test_code_only_scope_4923.py"
-Cohesion: 0.11
-Nodes (29): _current_build_state(), _extractor_epoch(), _cfg(), code_only_repo(), _corpus(), _doc_nodes(), _docs(), _extract_code_only() (+21 more)
+Cohesion: 0.13
+Nodes (27): _cfg(), code_only_repo(), _corpus(), _doc_nodes(), _docs(), _extract_code_only(), _gfy(), _git() (+19 more)
 
 ### Community 162 - "Dermafique/Step7.py"
 Cohesion: 0.11
@@ -1827,16 +1782,16 @@ Cohesion: 0.11
 Nodes (24): apply_deletions(), build_analytics_url(), click_first(), daterange(), do_login(), download_latest_report(), dump_dom(), _enter_otp() (+16 more)
 
 ### Community 168 - "test_src_layout_import_resolution.py"
-Cohesion: 0.07
-Nodes (18): _calls(), _import_edges(), test_ambiguous_absolute_from_import_does_not_bind_symbols_or_calls(), test_ambiguous_import_placeholder_id_is_independent_of_checkout_path(), placeholders(), test_ambiguous_namespace_submodule_does_not_bind_calls(), test_ambiguous_package_alias_is_not_repointed(), test_ambiguous_star_import_does_not_bind_calls() (+10 more)
+Cohesion: 0.14
+Nodes (11): _calls(), _import_edges(), test_ambiguous_package_alias_is_not_repointed(), test_import_edges_identical_from_root_or_src(), test_loose_module_directly_under_src_is_not_aliased(), test_namespace_distributions_under_src_resolve_across_each_other(), test_namespace_module_under_two_src_roots_stays_unresolved(), test_non_python_import_edge_is_not_repointed() (+3 more)
 
 ### Community 169 - "_emitted_hook_run"
 Cohesion: 0.11
 Nodes (23): _changed_dump(), _emitted_hook_run(), _git(), _head(), _repo_with_code_commits(), _repo_with_graph_only_commit(), _stub_python(), test_checkout_hook_rebuilds_when_graphify_out_is_renamed() (+15 more)
 
-### Community 170 - "test_python_member_collisions.py"
-Cohesion: 0.40
-Nodes (7): _calls(), _extract(), test_call_matching_no_method_exactly_is_not_guessed(), test_class_qualified_call_hits_the_spelled_method(), test_inherited_self_call_hits_the_spelled_method(), test_typed_receiver_call_hits_the_spelled_method(), test_uncolliding_method_still_resolves()
+### Community 170 - "cross_repo_calls.py"
+Cohesion: 0.10
+Nodes (11): _drop_previous_output(), _index_declarations(), _index_members(), _java_overload_target(), line(), _key(), _member_keys(), _member_relations() (+3 more)
 
 ### Community 171 - "test_rust_use_trees.py"
 Cohesion: 0.14
@@ -1859,11 +1814,11 @@ Cohesion: 0.11
 Nodes (25): all_weeks(), build_analytics_url(), click_first(), completed_weeks(), delete_weeks(), do_login(), download_latest_report(), dump_dom() (+17 more)
 
 ### Community 176 - "Step_4_savlon_keyword_product_download.py"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (25): all_weeks(), build_analytics_url(), click_first(), completed_weeks(), delete_weeks(), do_login(), download_latest_report(), dump_dom() (+17 more)
 
 ### Community 177 - "Step_4_vivel_keyword_product_download.py"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (25): all_weeks(), build_analytics_url(), click_first(), completed_weeks(), delete_weeks(), do_login(), download_latest_report(), dump_dom() (+17 more)
 
 ### Community 178 - "Missing_test_3.py"
@@ -1871,12 +1826,12 @@ Cohesion: 0.11
 Nodes (28): apply_deletions(), build_analytics_url(), click_first(), _com_time(), do_login(), download_latest_report(), dump_dom(), _entry_id() (+20 more)
 
 ### Community 179 - "to_html"
-Cohesion: 0.17
-Nodes (14): to_html(), _canvas_html(), _js_function(), _large_graph(), _meta_and_payload(), test_graph_above_limit_still_aggregates(), test_hidden_communities_hide_their_edges(), test_large_graph_exposes_edge_relations() (+6 more)
+Cohesion: 0.08
+Nodes (28): _html_document_title(), _html_script(), _html_styles(), _build_large_assets(), _large_layout(), _learning_code(), _pack(), to_large_html() (+20 more)
 
-### Community 180 - "save_cached"
-Cohesion: 0.07
-Nodes (20): _salted_key(), save_cached(), test_cache_entry_round_trips_past_windows_max_path(), _import_result(), test_hit_is_a_miss_once_a_recorded_import_target_is_gone(), test_recorded_targets_are_portable_across_roots(), test_target_missing_when_written_does_not_invalidate(), test_warm_update_after_removing_an_imported_module_matches_a_cold_build() (+12 more)
+### Community 180 - "test_cache_stale_import_target.py"
+Cohesion: 0.27
+Nodes (7): _import_result(), test_hit_is_a_miss_once_a_recorded_import_target_is_gone(), test_recorded_targets_are_portable_across_roots(), test_target_missing_when_written_does_not_invalidate(), test_warm_update_after_removing_an_imported_module_matches_a_cold_build(), corpus(), _write()
 
 ### Community 181 - "test_type_only_import_cycles.py"
 Cohesion: 0.10
@@ -1891,11 +1846,11 @@ Cohesion: 0.14
 Nodes (13): _graph(), test_extract_no_cluster_drops_stub_of_a_removed_import(), extract(), test_extract_no_cluster_resolves_a_framework_import_like_the_clustered_path(), test_extract_no_cluster_writes_no_undeclared_endpoint(), test_finalize_raw_graph_endpoints_drops_edge_still_missing_relation(), test_finalize_raw_graph_endpoints_keeps_an_ambiguous_alias_unresolved(), test_finalize_raw_graph_endpoints_matches_build_from_json() (+5 more)
 
 ### Community 184 - "Response"
-Cohesion: 0.10
-Nodes (4): AsyncClient, BaseClient, Client, Response
+Cohesion: 0.07
+Nodes (5): AsyncClient, BaseClient, Client, Headers, Response
 
 ### Community 185 - "Step_1_dermafique_campaign_downloader.py"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (23): apply_deletions(), build_analytics_url(), click_first(), daterange(), do_login(), download_latest_report(), dump_dom(), _enter_otp() (+15 more)
 
 ### Community 186 - "Step_1_engage_campaign_downloader.py"
@@ -1915,20 +1870,20 @@ Cohesion: 0.12
 Nodes (23): apply_deletions(), build_analytics_url(), click_first(), daterange(), do_login(), download_latest_report(), dump_dom(), _enter_otp() (+15 more)
 
 ### Community 190 - "test_dedup_survivor_richness.py"
-Cohesion: 0.06
-Nodes (25): _content_richness(), _is_variant_pair(), _llm_tiebreak(), _numeric_tokens_differ(), _pick_winner(), _score(), _short_label_blocked(), _UF (+17 more)
+Cohesion: 0.14
+Nodes (16): _content_richness(), _pick_winner(), _score(), _rich(), _shallow(), test_a_stray_source_location_without_a_source_file_grants_no_edge(), test_chunk_suffix_still_dominates_richness(), test_edges_rewire_to_the_rich_survivor() (+8 more)
 
 ### Community 191 - "test_csharp_verbatim_interpolation.py"
-Cohesion: 0.09
-Nodes (20): _blank_csharp_preprocessor(), blank(), close(), keep(), _csharp_branch_balanced(), _csharp_branch_member_sigs(), _csharp_broken_escape_offsets(), _csharp_string_opener() (+12 more)
+Cohesion: 0.14
+Nodes (12): _csharp_broken_escape_offsets(), _normalize_csharp_verbatim_interpolation(), _cs_class(), _extract(), test_file_that_already_parses_is_left_alone(), test_literal_spelling_inside_a_comment_is_not_treated_as_code(), test_long_prefix_run_does_not_blow_up(), test_mask_is_byte_length_preserving() (+4 more)
 
 ### Community 192 - "extract_robot"
 Cohesion: 0.09
 Nodes (31): extract_robot(), add_call_edges(), add_edge(), add_node(), kw_targets(), visit_Keyword(), visit_KeywordCall(), visit_LibraryImport() (+23 more)
 
-### Community 193 - "test_scip_ingest.py"
-Cohesion: 0.06
-Nodes (16): test_ambiguous_duplicate_target_across_docs_creates_stub(), test_build_scip_metadata_with_description(), test_build_scip_metadata_without_description(), test_ingest_multiple_documents(), test_ingest_relationship_metadata_sanitized(), test_ingest_symbol_with_non_list_range_falls_back_to_zero(), test_ingest_symbol_without_hash_uses_full_symbol_as_label(), test_make_scip_node_id_deterministic() (+8 more)
+### Community 193 - "_make_scip_node_id"
+Cohesion: 0.12
+Nodes (8): _make_scip_node_id(), test_make_scip_node_id_deterministic(), test_make_scip_node_id_empty_after_sanitisation_falls_back(), test_make_scip_node_id_source_file_affects_hash(), test_make_scip_node_id_special_characters_are_sanitised(), test_make_scip_node_id_symbol_affects_hash(), test_make_scip_node_id_with_hash_separator(), test_make_scip_node_id_without_hash()
 
 ### Community 194 - "test_sql_tsql_procedures.py"
 Cohesion: 0.11
@@ -1938,17 +1893,17 @@ Nodes (32): _extract_project(), _name(), _raw_labels(), test_bracketed_and_plain
 Cohesion: 0.09
 Nodes (18): build_pivot_and_slicers(), log(), main(), build_pivot_and_slicers(), log(), main(), build_pivot_and_slicers(), log() (+10 more)
 
-### Community 196 - "graphify/build.py"
-Cohesion: 0.02
-Nodes (95): _abs_identity(), _alias_index(), _alias_lang_compatible(), _resolve_endpoint(), _kept(), _build_prune_sets(), _coerce_hyperedge_member_refs(), _coerce_id() (+87 more)
+### Community 196 - "_is_ast_tier"
+Cohesion: 0.03
+Nodes (50): _abs_identity(), _explained(), _kept(), _prune_match(), _replaced_on_purpose(), _build_prune_sets(), _derive_prune_root(), _is_ast_tier() (+42 more)
 
 ### Community 197 - "extract_json"
-Cohesion: 0.15
-Nodes (27): extract_json(), add_edge(), add_node(), _key_text(), paths_base(), _val_node(), walk_object(), _is_config_json() (+19 more)
+Cohesion: 0.17
+Nodes (26): extract_json(), add_edge(), add_node(), _key_text(), paths_base(), _val_node(), walk_object(), _local_extends_target() (+18 more)
 
 ### Community 198 - "test_cpp_forward_declarations.py"
-Cohesion: 0.22
-Nodes (16): _classes(), _extract(), test_cache_anchor_on_another_drive_keeps_distinct_source_and_include_identities(), test_changed_forward_rebuilds_only_its_group_and_preserves_incoming_edges(), test_conventional_header_guards_allow_the_same_include_proof(), test_external_cache_anchor_keeps_distinct_source_and_include_identities(), test_forward_and_reachable_definition_have_one_identity_and_all_sites(), test_group_refresh_stays_inside_the_permitted_corpus_and_handles_deletions() (+8 more)
+Cohesion: 0.21
+Nodes (17): _classes(), _extract(), test_cache_anchor_on_another_drive_keeps_distinct_source_and_include_identities(), test_changed_forward_rebuilds_only_its_group_and_preserves_incoming_edges(), test_conventional_header_guards_allow_the_same_include_proof(), test_external_cache_anchor_keeps_distinct_source_and_include_identities(), test_forward_and_reachable_definition_have_one_identity_and_all_sites(), test_group_refresh_stays_inside_the_permitted_corpus_and_handles_deletions() (+9 more)
 
 ### Community 199 - "test_csharp_object_creation.py"
 Cohesion: 0.15
@@ -1979,24 +1934,24 @@ Cohesion: 0.18
 Nodes (26): _a_theme(), _d_theme(), _edge(), _file_node(), _graph(), _measure(), test_category_a_call_to_a_missing_file_needs_an_unresolved_node_with_the_expected_path(), test_category_a_counts_also_seen_line_and_ignores_dynamic_and_commented_calls() (+18 more)
 
 ### Community 206 - "client.py"
-Cohesion: 0.09
-Nodes (8): Auth, BasicAuth, BearerAuth, DigestAuth, NetRCAuth, Limits, Timeout, Request
+Cohesion: 0.11
+Nodes (5): Auth, BasicAuth, BearerAuth, DigestAuth, NetRCAuth
 
 ### Community 207 - "test_python_parse_release.py"
-Cohesion: 0.13
-Nodes (12): _parse_python_tree(), _edges(), test_each_call_returns_a_fresh_tree(), test_extract_holds_no_parsed_python_trees(), test_extract_output_is_unchanged(), test_missing_file_returns_none(), test_parses_and_returns_source_and_root(), test_repeated_extract_sees_an_edited_file() (+4 more)
+Cohesion: 0.08
+Nodes (21): _java_import_rows(), walk(), _parse_python_tree(), _resolve_cross_file_imports(), resolve_import(), _text(), visit(), _edges() (+13 more)
 
 ### Community 208 - "datetime"
 Cohesion: 0.11
 Nodes (16): date_range_label(), derived(), main(), norm(), ordinal(), read_dump(), read_dump_records(), read_match_types() (+8 more)
 
 ### Community 209 - "extract_rust"
-Cohesion: 0.09
-Nodes (21): extract_rust(), add_edge(), add_node(), emit_param_return_refs(), ensure_named_node(), file_item_nid(), impl_member_nid(), _scan_local_types() (+13 more)
+Cohesion: 0.08
+Nodes (29): extract_rust(), add_edge(), add_node(), emit_param_return_refs(), ensure_named_node(), file_item_nid(), impl_member_nid(), _scan_local_types() (+21 more)
 
-### Community 210 - "validate_extraction"
-Cohesion: 0.12
-Nodes (22): assert_valid(), validate_extraction(), test_malformed_extraction_fields_do_not_break_good_records(), test_legacy_node_name_path_aliases_folded(), test_assert_valid_passes_silently(), test_assert_valid_raises_on_errors(), test_build_repairs_structured_confidence_on_hyperedges(), test_build_repairs_structured_enum_values() (+14 more)
+### Community 210 - "test_llm_parser.py"
+Cohesion: 0.11
+Nodes (11): _make_envelope(), test_empty_response_returns_empty_fragment(), test_fence_with_uppercase_language_tag(), test_fence_without_closing_backticks(), test_instructions_ride_in_user_turn_not_system_prompt(), test_model_env_var_adds_model_flag(), test_no_model_flag_when_env_var_unset(), test_preamble_then_fence_is_parsed() (+3 more)
 
 ### Community 211 - "test_incremental.py"
 Cohesion: 0.09
@@ -2030,9 +1985,9 @@ Nodes (21): _env(), _guard(), _kind(), _markers(), _ours(), _project(), _read(),
 Cohesion: 0.12
 Nodes (25): _log_path(), log_query(), _log_responses(), nodes_from_result(), _clear_log_env(), test_disable_env(), test_disable_env_true(), test_explicit_nodes_returned_takes_precedence() (+17 more)
 
-### Community 219 - "tree_html.py"
-Cohesion: 0.15
-Nodes (11): _attach_files(), _ensure_dir(), _finalise(), _common_root(), emit_html(), _make_truncation_leaf(), _repo_groups(), _no_breakout() (+3 more)
+### Community 219 - "_attach_files"
+Cohesion: 0.29
+Nodes (5): _attach_files(), _ensure_dir(), _finalise(), _make_truncation_leaf(), _repo_groups()
 
 ### Community 220 - "skipif"
 Cohesion: 0.09
@@ -2062,17 +2017,17 @@ Nodes (15): Foundation, CacheManager, createProcessor(), NetworkError, connectio
 Cohesion: 0.09
 Nodes (31): jobs, pi-guard, security-scan, skillgen-check, test, python-version, name, on (+23 more)
 
-### Community 227 - "scope_semantic_result"
-Cohesion: 0.13
-Nodes (9): scope_semantic_result(), _item_identity(), _semantic_source_matcher(), normalize_value(), source_identity(), test_scope_semantic_result_drops_out_of_scope_groups(), test_scope_semantic_result_matches_absolute_and_relative_forms(), test_scope_semantic_result_prunes_edges_referencing_dropped_ids() (+1 more)
+### Community 227 - "_build_server"
+Cohesion: 0.18
+Nodes (19): _git_head(), _build_server(), _build_commit_line(), call_tool(), list_resources(), list_tools(), _load_community_labels(), _load_ctx() (+11 more)
 
 ### Community 228 - "test_csharp_contextual_keyword_names.py"
 Cohesion: 0.11
 Nodes (17): _escape_csharp_contextual_names(), _calls(), _changed_lines(), _extract(), _has_error(), _methods(), test_declaration_and_uses_share_one_spelling(), test_each_word_in_a_form_the_grammar_rejects() (+9 more)
 
-### Community 229 - "sanitize_label"
-Cohesion: 0.09
-Nodes (25): sanitize_label(), _tool_get_community(), _tool_get_neighbors(), _tool_get_node(), _cut_lines_to_budget(), _int_arg(), _node_arg(), _node_line() (+17 more)
+### Community 229 - "_subgraph_to_text"
+Cohesion: 0.03
+Nodes (60): format_section(), Section, sanitize_label(), _tool_get_community(), _tool_get_neighbors(), _tool_get_node(), _tool_get_section(), _cut_lines_to_budget() (+52 more)
 
 ### Community 230 - "csharp.py"
 Cohesion: 0.06
@@ -2087,7 +2042,7 @@ Cohesion: 0.17
 Nodes (27): _crate(), _edges_between(), _imports_between(), _run(), test_a_crate_less_binding_is_flagged_inferred_not_extracted(), test_a_crate_restricted_reexport_does_not_leak_out_of_its_crate(), test_a_crate_use_ignores_another_crates_test_module_import(), test_a_crate_use_with_no_match_in_its_crate_stays_unbound() (+19 more)
 
 ### Community 234 - "Engage/Step_5_adding_sheet_to_Final_Dashboard.py"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (18): _agg_keyword_rows(), build_keyword_sheet(), build_product_sheet(), block(), _col_widths(), _kw_metrics(), load_lookup(), log() (+10 more)
 
 ### Community 235 - "extract_svelte"
@@ -2095,12 +2050,12 @@ Cohesion: 0.13
 Nodes (15): extract_svelte(), _import_targets(), _labels(), test_extract_svelte_comment_after_unterminated_statement(), test_extract_svelte_dynamic_import_in_template(), test_extract_svelte_lang_ts_parses_type_syntax(), test_extract_svelte_line_comment_does_not_swallow_next_script(), test_extract_svelte_markup_only_component_does_not_crash() (+7 more)
 
 ### Community 236 - "test_dotnet.py"
-Cohesion: 0.05
-Nodes (49): extract_slnx(), extract_xaml(), _project_xml_is_safe(), _xaml_inferred_viewmodel_names(), _event_targets(), _labels(), _relations(), test_csharp_members_in_preprocessor_blocks_are_extracted_and_resolved() (+41 more)
+Cohesion: 0.04
+Nodes (57): extract_csproj(), extract_slnx(), extract_xaml(), _project_xml_is_safe(), _xaml_inferred_viewmodel_names(), _event_targets(), _labels(), _relations() (+49 more)
 
 ### Community 237 - "test_extract_code_only_cli.py"
-Cohesion: 0.10
-Nodes (17): _mixed_repo(), _run(), _run_relative_out(), test_code_only_force_preserves_existing_semantic_layer(), test_code_only_force_prunes_removed_semantic_files(), test_code_only_force_rescan_re_resolves_tsconfig_paths_and_preserves_semantics(), test_code_only_succeeds_without_key(), test_exclude_setting_persists_across_flagless_extract() (+9 more)
+Cohesion: 0.07
+Nodes (23): run(), _mixed_repo(), _run(), _run_relative_out(), test_code_only_force_preserves_existing_semantic_layer(), test_code_only_force_prunes_removed_semantic_files(), test_code_only_force_rescan_re_resolves_tsconfig_paths_and_preserves_semantics(), test_code_only_succeeds_without_key() (+15 more)
 
 ### Community 238 - "test_hooks_rewrite.py"
 Cohesion: 0.21
@@ -2111,8 +2066,8 @@ Cohesion: 0.13
 Nodes (22): _calls(), _extract(), _node(), _owner_of(), _repeat_sites(), reset_overrides(), _resolve(), test_a_member_call_outside_php_is_left_alone() (+14 more)
 
 ### Community 240 - "exceptions.py"
-Cohesion: 0.09
-Nodes (15): CloseError, ConnectTimeout, DecodingError, NetworkError, PoolTimeout, ProtocolError, ProxyError, ReadError (+7 more)
+Cohesion: 0.05
+Nodes (22): Limits, Timeout, CloseError, ConnectTimeout, CookieConflict, DecodingError, HTTPError, HTTPStatusError (+14 more)
 
 ### Community 241 - "test_obsidian_vault_migration.py"
 Cohesion: 0.12
@@ -2122,33 +2077,33 @@ Nodes (19): _adopt_pre_manifest_notes(), _is_graphify_note(), _export(), _graph(
 Cohesion: 0.10
 Nodes (23): _make_graph(), test_cluster_only_graph_in_graphify_out_writes_beside_it(), test_cluster_only_happy_path_exits_zero(), test_cluster_only_remaps_labels_to_previous_cids(), test_cluster_only_warns_when_labeling_flags_are_ignored(), test_explain_runs_without_error(), test_export_falkordb_creates_cypher(), test_export_graphml_creates_file() (+15 more)
 
-### Community 243 - "CppTypeLookup"
-Cohesion: 0.18
-Nodes (3): CppTypeLookup, _resolve_cpp_member_calls(), test_new_member_edges_preserve_raw_call_metadata()
+### Community 243 - "test_frontmatter_and_ssrf_hardening.py"
+Cohesion: 0.11
+Nodes (7): _ip_is_blocked(), _resolve_and_validate(), _SSRFGuardedHTTPConnection, _SSRFGuardedHTTPSConnection, test_ip_is_blocked_rejects_multicast_and_unspecified(), test_obsidian_tag_strips_yaml_breaking_chars(), test_safe_yaml_str_escapes_line_breaks_and_controls()
 
 ### Community 244 - "test_ext_tagged_id_clash.py"
 Cohesion: 0.14
 Nodes (16): _assert_unique_ids(), _edges(), _node(), _run(), test_a_python_function_named_like_the_sibling_extension_keeps_its_calls(), test_a_sibling_without_nodes_still_keeps_the_variable_apart(), test_a_stub_from_a_different_stem_keeps_todays_ids(), test_a_swift_type_named_like_the_sibling_extension_keeps_both_file_nodes() (+8 more)
 
-### Community 245 - "_batch_triggers_rebuild"
+### Community 245 - "test_cluster_ambiguous_scale.py"
 Cohesion: 0.13
-Nodes (10): _batch_needs_llm_flag(), _batch_triggers_rebuild(), _has_non_code(), test_batch_code_file_still_triggers_rebuild(), test_batch_doc_only_deletion_skips_llm_flag(), test_batch_doc_only_deletion_triggers_rebuild(), test_batch_mixed_deletion_and_modified_doc(), test_batch_modified_doc_only_does_not_rebuild() (+2 more)
+Nodes (9): _edge_weight_sum(), test_default_scale_demotes_ambiguous_weight(), test_env_override_ignored_when_malformed(), test_env_override_parses_valid_float(), test_graph_input_not_mutated(), test_no_copy_when_no_ambiguous_edges(), test_scale_one_leaves_weights_intact(), test_scale_zero_still_partitions() (+1 more)
 
 ### Community 246 - "prs.py"
-Cohesion: 0.18
-Nodes (24): _default_model_for_backend(), default_graph_json(), attach_graph_impact(), bold(), _c(), _ci_icon(), cmd_prs(), cyan() (+16 more)
+Cohesion: 0.22
+Nodes (20): _default_model_for_backend(), bold(), _c(), _ci_icon(), cyan(), dim(), green(), magenta() (+12 more)
 
-### Community 247 - "export.py"
-Cohesion: 0.02
-Nodes (75): _node_community_map(), _cypher_label(), _dedup_node_filenames(), existing_graph_node_count(), _load_existing_graph_nodes(), _obsidian_tag(), prune_dangling_edges(), to_obsidian() (+67 more)
+### Community 247 - "test_graphdb_push_indexes.py"
+Cohesion: 0.06
+Nodes (23): _distinct_node_labels(), push_to_falkordb(), push_to_neo4j(), _safe_label(), _safe_rel(), fake_falkordb(), fake_neo4j(), _null_attr_graph() (+15 more)
 
 ### Community 248 - "resolve_section_query"
 Cohesion: 0.16
-Nodes (15): is_section_node(), resolve_section_query(), _get_trigram_index(), _node_search_text_from_fields(), _trigrams(), _graph(), _retry_view(), test_heading_still_resolves_with_warm_index() (+7 more)
+Nodes (13): resolve_section_query(), _filter_blank_stdin(), _get_trigram_index(), serve(), _graph(), _retry_view(), test_heading_still_resolves_with_warm_index(), test_non_section_query_does_not_raise() (+5 more)
 
 ### Community 249 - "threading"
-Cohesion: 0.13
-Nodes (8): _GraphContextCache, _gate(), test_concurrent_first_load_of_new_path_builds_once(), test_reload_eventually_serves_the_new_graph(), test_reload_of_one_path_does_not_block_another_path(), test_stale_entry_served_while_a_reload_is_in_flight(), caller(), _write_graph()
+Cohesion: 0.09
+Nodes (13): _communities_from_graph(), _GraphContextCache, _gate(), test_concurrent_first_load_of_new_path_builds_once(), test_reload_eventually_serves_the_new_graph(), test_reload_of_one_path_does_not_block_another_path(), test_stale_entry_served_while_a_reload_is_in_flight(), caller() (+5 more)
 
 ### Community 250 - "test_csharp_extension_resolution.py"
 Cohesion: 0.12
@@ -2163,8 +2118,8 @@ Cohesion: 0.19
 Nodes (13): _calls(), _hits(), _rebuild_calls(), test_a_base_from_outside_or_not_imported_emits_no_edge(), test_a_parameterized_base_is_walked_like_a_bare_one(), test_chains_the_walk_cannot_order_emit_no_edge(), test_changed_files_rebuild_matches_a_full_build(), test_incremental_extract_matches_a_full_extract() (+5 more)
 
 ### Community 253 - "test_manifest_ingest.py"
-Cohesion: 0.22
-Nodes (19): extract_package_manifest(), _pkg_nodes(), _pom_namespace_fixture(), test_apm_dependency_collapses_to_single_canonical_node(), test_apm_parses_name_and_deps(), test_cargo_parses_name_version_and_deps(), test_cargo_target_conditional_deps_are_collected(), test_cargo_virtual_workspace_manifest_emits_no_package() (+11 more)
+Cohesion: 0.19
+Nodes (22): extract_package_manifest(), is_package_manifest_path(), _pkg_nodes(), _pom_namespace_fixture(), test_apm_dependency_collapses_to_single_canonical_node(), test_apm_parses_name_and_deps(), test_cargo_classifies_as_code_manifest(), test_cargo_parses_name_version_and_deps() (+14 more)
 
 ### Community 254 - "test_export_direction.py"
 Cohesion: 0.14
@@ -2199,15 +2154,15 @@ Cohesion: 0.13
 Nodes (18): _agg_keyword_rows(), build_keyword_sheet(), build_product_sheet(), block(), _col_widths(), _kw_metrics(), load_lookup(), log() (+10 more)
 
 ### Community 262 - "Fiama/Step_5_adding_sheet_to_Final_Dashboard.py"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (18): _agg_keyword_rows(), build_keyword_sheet(), build_product_sheet(), block(), _col_widths(), _kw_metrics(), load_lookup(), log() (+10 more)
 
 ### Community 263 - "Nimyle/Step_5_adding_sheet_to_Final_Dashboard.py"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (18): _agg_keyword_rows(), build_keyword_sheet(), build_product_sheet(), block(), _col_widths(), _kw_metrics(), load_lookup(), log() (+10 more)
 
 ### Community 264 - "Savlon/Step_5_adding_sheet_to_Final_Dashboard.py"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (18): _agg_keyword_rows(), build_keyword_sheet(), build_product_sheet(), block(), _col_widths(), _kw_metrics(), load_lookup(), log() (+10 more)
 
 ### Community 265 - "Vivel/Step_5_adding_sheet_to_Final_Dashboard.py"
@@ -2223,12 +2178,12 @@ Cohesion: 0.11
 Nodes (15): RFC-8089, graphify(), HostAPI, HostContext, HostEvent, installedCommand(), isRemote(), localPath() (+7 more)
 
 ### Community 268 - "test_markdown_code_spans.py"
-Cohesion: 0.11
-Nodes (11): _code_span_mention(), add_mention(), test_cited_file_matching(), test_code_span_mentions_are_classified(), test_escaping_citation_does_not_match_in_corpus_file(), test_extract_markdown_heading_code_span_belongs_to_that_heading(), test_extract_markdown_records_a_source_file_link_as_a_citation(), test_extract_markdown_reports_mentions_as_markdown_raw_calls() (+3 more)
+Cohesion: 0.09
+Nodes (11): _run_isolated(), test_cited_file_fallback_respects_explicit_relative_discipline(), test_cited_file_matching(), test_escaping_citation_does_not_match_in_corpus_file(), test_extract_markdown_heading_code_span_belongs_to_that_heading(), test_extract_markdown_records_a_source_file_link_as_a_citation(), test_extract_markdown_reports_mentions_as_markdown_raw_calls(), test_file_citation_evidence_survives_a_rebuild() (+3 more)
 
 ### Community 269 - "_label_batch_with_retry"
-Cohesion: 0.10
-Nodes (14): _label_batch_with_retry(), _run_batch(), _resolve_max_tokens(), test_label_batch_uses_claude_cli_model_env(), _labels_for(), test_a_batch_that_never_parses_still_raises(), test_a_half_that_never_parses_does_not_discard_the_other_half(), fake_call_llm() (+6 more)
+Cohesion: 0.07
+Nodes (18): _decode_json_string_body(), _label_batch_with_retry(), _run_batch(), _parse_label_response(), _resolve_max_tokens(), test_label_batch_uses_claude_cli_model_env(), _labels_for(), test_a_batch_that_never_parses_still_raises() (+10 more)
 
 ### Community 270 - "test_agents_platform.py"
 Cohesion: 0.10
@@ -2242,9 +2197,9 @@ Nodes (12): test_cluster_commands_render_aggregated_html_above_viz_limit(), test
 Cohesion: 0.14
 Nodes (26): _indirect(), test_a_binding_in_a_sibling_scope_does_not_shadow_a_nested_callback(), test_a_sibling_callbacks_param_does_not_shadow(), test_arrow_callback_params_are_not_references(), test_arrow_param_captured_two_levels_down_is_not_a_reference(), test_callback_param_passed_to_a_bare_call_is_not_a_reference(), test_callback_param_passed_to_a_member_call_is_not_a_reference(), test_callback_var_is_not_a_reference() (+18 more)
 
-### Community 273 - "graphify/__init__.py"
-Cohesion: 0.04
-Nodes (17): test_git_head_passes_devnull_stdin(), _assert_single_ending(), patched_home(), _seed(), test_always_on_registration_round_trip_preserves_line_endings(), test_md_writer_round_trip_preserves_line_endings(), test_new_instructions_file_is_written_lf(), test_read_keep_newline_reports_and_normalises() (+9 more)
+### Community 273 - "unittest_mock"
+Cohesion: 0.07
+Nodes (17): _assert_single_ending(), patched_home(), _seed(), test_always_on_registration_round_trip_preserves_line_endings(), test_md_writer_round_trip_preserves_line_endings(), test_new_instructions_file_is_written_lf(), test_read_keep_newline_reports_and_normalises(), test_strip_graphify_md_section_preserves_line_endings() (+9 more)
 
 ### Community 274 - "test_php_language_construct_calls.py"
 Cohesion: 0.17
@@ -2255,24 +2210,24 @@ Cohesion: 0.18
 Nodes (23): _targets(), test_a_bare_call_resolves_a_sibling_function_instead_of_a_local_method(), test_a_bare_function_call_never_selects_a_same_named_method(), test_a_block_binding_shadows_its_parameter_and_restores_it_afterward(), test_a_direct_call_takes_priority_over_a_method_value(), test_a_field_on_the_methods_own_receiver_selects_its_declared_type(), test_a_field_owner_beats_another_structs_same_named_field(), test_a_generic_receiver_keeps_its_base_type() (+15 more)
 
 ### Community 276 - "transport.py"
-Cohesion: 0.11
-Nodes (6): ConnectError, BaseTransport, ConnectionPool, HTTPTransport, MockTransport, ProxyTransport
+Cohesion: 0.10
+Nodes (7): ConnectError, Request, BaseTransport, ConnectionPool, HTTPTransport, MockTransport, ProxyTransport
 
 ### Community 277 - "test_callflow_html.py"
-Cohesion: 0.11
-Nodes (16): first_list(), generate_call_table_rows(), load_graph(), _node_link_payload(), _make_graphify_out(), test_call_table_caller_column_sees_other_sections(), test_call_table_counts_indirect_call_relation(), test_call_table_rows_without_whole_graph_params_unchanged() (+8 more)
+Cohesion: 0.13
+Nodes (14): generate_call_table_rows(), load_graph(), _make_graphify_out(), test_call_table_caller_column_sees_other_sections(), test_call_table_counts_indirect_call_relation(), test_call_table_rows_without_whole_graph_params_unchanged(), test_export_callflow_html_cli_accepts_positional_graph_path(), test_export_callflow_html_cli_creates_file() (+6 more)
 
 ### Community 278 - "test_ts_import_type_arguments.py"
 Cohesion: 0.25
 Nodes (15): _assert_silent(), _extract(), _labelled_edges(), _labels(), test_ts_call_generic_controls_remain_clean(), test_ts_call_import_member_type_keeps_subsequent_declarations(), test_ts_call_import_types_source_locations_are_exact(), test_ts_call_typeof_import_keeps_subsequent_declarations() (+7 more)
 
-### Community 279 - "_file_stem"
-Cohesion: 0.11
-Nodes (10): _md_extract(), test_markdown_frontmatter_lands_on_page_node(), test_markdown_heading_id_is_stable_regardless_of_frontmatter(), test_markdown_horizontal_rule_is_not_frontmatter(), test_markdown_malformed_frontmatter_does_not_raise(), test_markdown_nested_frontmatter_survives(), test_markdown_no_frontmatter_key_when_absent(), test_markdown_node_kind_separates_pages_from_headings() (+2 more)
+### Community 279 - "verilog.py"
+Cohesion: 0.17
+Nodes (14): _augment_systemverilog_semantics(), add_edge(), add_node(), ensure_type(), extract_verilog(), add_edge(), add_node(), _scan_modules() (+6 more)
 
 ### Community 280 - "_normalize_ts_import_types"
-Cohesion: 0.12
-Nodes (11): _normalize_ts_import_types(), _ts_build_range_index(), _ts_error_nodes(), _ts_mask_candidate_is_malformed(), _ts_ranges_containing(), _ts_type_argument_ranges(), test_ts_normalizer_does_not_mask_import_text_in_literals_or_comments(), test_ts_normalizer_masks_only_structural_call_type_arguments() (+3 more)
+Cohesion: 0.08
+Nodes (18): _normalize_ts_import_types(), _normalize_ts_tag_and_import_annotations(), _ts_build_range_index(), _ts_error_nodes(), _ts_import_is_code(), _ts_mask_candidate_is_malformed(), _ts_ranges_containing(), _ts_type_argument_ranges() (+10 more)
 
 ### Community 281 - "test_csharp_extension_calls.py"
 Cohesion: 0.13
@@ -2306,9 +2261,9 @@ Nodes (21): _edges(), _placed(), _run(), test_app_section_ignored_and_missing_se
 Cohesion: 0.16
 Nodes (20): _edge_labels(), test_vbnet_a_class_with_no_operator_is_unaffected(), test_vbnet_call_through_a_value_receiver_stays_unresolved(), test_vbnet_class_methods_and_case_insensitive_calls(), test_vbnet_enum_members_emit_case_of_not_contains(), test_vbnet_fixture_uses_normal_extract_path(), test_vbnet_imported_namespaces_are_valid_global_stubs(), test_vbnet_malformed_tail_comments_and_strings_do_not_create_phantoms() (+12 more)
 
-### Community 289 - "cli.py"
+### Community 289 - "os"
 Cohesion: 0.02
-Nodes (86): load_graph(), format_import_cycles_text(), dedupe_nodes(), edge_lines(), finalize_raw_graph_endpoints(), qualify_csharp_method_labels_in_nodes(), _clone_repo(), _default_graph_path() (+78 more)
+Nodes (87): _bash_commands(), _bash_invokes_search(), _bash_read_target(), _clone_repo(), _enforce_graph_size_cap_or_exit(), _gc_hook_session_markers(), _graph_hint(), _handle_unverified_semantic_shrink() (+79 more)
 
 ### Community 290 - "test_dedup_remaps_hyperedges.py"
 Cohesion: 0.13
@@ -2319,20 +2274,20 @@ Cohesion: 0.10
 Nodes (15): iter_raw_calls(), resolve_cross_file_raw_calls(), test_bash_make_id_identical_to_make_id(), test_bash_make_id_unicode_matches_make_id(), test_iter_raw_calls_drops_non_dict_items_in_list(), test_iter_raw_calls_skips_non_dict_per_file_entries(), test_iter_raw_calls_skips_non_list_raw_calls(), test_resolve_cross_file_raw_calls_call_site_is_test_prefers_test_local() (+7 more)
 
 ### Community 292 - "reflect"
+Cohesion: 0.10
+Nodes (15): _load_known_nodes(), _load_node_community(), reflect(), _overlay_corpus(), _overlay_graph(), test_ambiguous_or_unresolved_citation_is_skipped(), test_flat_layout_does_not_match_same_named_file_one_dir_up(), test_loader_marks_entry_stale_when_source_file_changes() (+7 more)
+
+### Community 293 - "extract_elixir"
+Cohesion: 0.21
+Nodes (16): extract_elixir(), add_edge(), add_node(), _call_keyword(), _call_scope_for(), _def_name(), _def_nid(), _expand_module() (+8 more)
+
+### Community 294 - "test_indirect_call_function_expression_shadow.py"
 Cohesion: 0.12
-Nodes (13): reflect(), _overlay_corpus(), _overlay_graph(), test_ambiguous_or_unresolved_citation_is_skipped(), test_flat_layout_does_not_match_same_named_file_one_dir_up(), test_loader_marks_entry_stale_when_source_file_changes(), test_provenance_capped_to_five_most_recent(), test_reflect_writes_lessons_file() (+5 more)
-
-### Community 293 - "_built"
-Cohesion: 0.18
-Nodes (14): _built(), _entries(), _hops(), _manifest(), _node(), test_a_dependency_entry_is_connected_to_the_code_that_imports_the_package(), test_a_dependency_has_a_single_node_labelled_with_its_bare_name(), test_a_dependency_named_like_a_local_module_stays_a_namespaced_external_ref() (+6 more)
-
-### Community 294 - "os"
-Cohesion: 0.04
-Nodes (45): _pin_hash_seed_if_needed(), _reexec(), _silence_broken_pipe(), _extract(), _labels(), test_case_sensitive_cross_file_ref_respects_case(), test_exact_case_cross_file_still_resolves(), test_php_case_insensitive_resolution_preserved() (+37 more)
+Nodes (15): _extract_js_dir(), _indirect(), test_arrow_callback_still_shadows(), test_call_attribution_inside_the_expression_is_unchanged(), test_function_expression_local_shadows(), test_generator_function_expression_param_shadows(), test_genuine_reference_inside_the_function_expression_still_emits(), test_inline_function_expression_param_emits_no_indirect_call() (+7 more)
 
 ### Community 295 - "test_external_stub_endpoints.py"
-Cohesion: 0.13
-Nodes (14): _backfill_origin(), mint_external_stubs_in_data(), _graph(), _import_extraction(), test_backfill_origin_leaves_external_stubs_unstamped(), test_build_from_json_mints_external_import_stub(), test_external_stub_is_dropped_with_its_last_import(), test_external_stub_makes_serialized_graph_self_consistent() (+6 more)
+Cohesion: 0.16
+Nodes (12): mint_external_stubs_in_data(), _graph(), _import_extraction(), test_build_from_json_mints_external_import_stub(), test_external_stub_is_dropped_with_its_last_import(), test_external_stub_makes_serialized_graph_self_consistent(), test_mint_external_stubs_in_data_is_idempotent(), test_no_cluster_update_leaves_no_undeclared_endpoint() (+4 more)
 
 ### Community 296 - "test_java_overloads.py"
 Cohesion: 0.19
@@ -2363,12 +2318,12 @@ Cohesion: 0.16
 Nodes (21): resolve_csharp_interface_dispatch(), _extract(), _find(), _reachable(), test_a_gate_failing_implementer_does_not_dilute_confidence(), test_a_non_csharp_implementer_is_not_dispatched_to(), test_abstract_base_class_is_out_of_scope(), test_an_existing_dispatch_edge_is_not_duplicated() (+13 more)
 
 ### Community 303 - "test_objc_field_table_remap.py"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (7): _remap_objc_field_tables(), _calls(), test_a_cached_shard_replays_with_consistent_table_keys(), test_receiver_typing_still_works_with_relative_paths(), test_receiver_typing_survives_absolute_input_paths(), test_the_in_process_remap_rewrites_the_table_keys(), _write()
 
 ### Community 304 - "test_semantic_cache_out_root.py"
 Cohesion: 0.16
-Nodes (8): _count_cache_files(), _semantic_dir(), test_extract_corpus_parallel_accepts_cache_root_kwarg(), test_final_save_with_out_root_populates_cache(), test_final_save_with_wrong_root_emits_warning(), test_save_semantic_cache_backward_compat_no_cache_root(), test_save_semantic_cache_no_corpus_graphify_out_created(), test_save_semantic_cache_writes_to_cache_root_not_corpus()
+Nodes (8): _count_cache_files(), _semantic_dir(), test_checkpoint_with_cache_root_is_found_by_check_semantic_cache(), test_final_save_with_out_root_populates_cache(), test_final_save_with_wrong_root_emits_warning(), test_save_semantic_cache_backward_compat_no_cache_root(), test_save_semantic_cache_no_corpus_graphify_out_created(), test_save_semantic_cache_writes_to_cache_root_not_corpus()
 
 ### Community 305 - "CsharpNameResolver"
 Cohesion: 0.18
@@ -2398,29 +2353,29 @@ Nodes (15): backtick_lines_in_dq_blocks(), _bash_has_xtracefd(), bash_statements
 Cohesion: 0.09
 Nodes (9): Cookies, build_url_with_params(), flatten_queryparams(), is_known_encoding(), normalize_header_key(), obfuscate_sensitive_headers(), parse_content_type(), primitive_value_to_str() (+1 more)
 
-### Community 312 - "_get_extractor"
-Cohesion: 0.08
-Nodes (16): _get_extractor(), test_h2_path_keyed_global_cache_serves_a_stale_answer(), test_dispatch_table(), test_extensionless_shebang_via_dispatch(), test_extensionless_without_usable_shebang_stays_unsupported(), test_extract_bash_via_dispatch(), test_extract_json_via_dispatch(), test_get_extractor_routes_matlab_m_away_from_objc() (+8 more)
+### Community 312 - "_extract_pascal_regex"
+Cohesion: 0.11
+Nodes (7): _extract_pascal_regex(), _pascal_find_body(), _pascal_split_bases(), _pascal_split_sections(), _pascal_split_uses(), _pascal_strip_comments(), _resolve_pascal_callee_factory()
 
 ### Community 313 - "_make_symbol_doc"
 Cohesion: 0.07
 Nodes (14): _make_symbol_doc(), test_ingest_duplicate_edges_are_deduplicated(), test_ingest_edge_structure_complete(), test_ingest_is_definition_emits_scip_def_edge(), test_ingest_is_implementation_emits_scip_impl_edge(), test_ingest_is_reference_emits_scip_ref_edge(), test_ingest_is_type_definition_emits_scip_typed_edge(), test_ingest_multiple_relationships_on_one_symbol() (+6 more)
 
-### Community 314 - "test_sql_comma_joins_and_dblink.py"
-Cohesion: 0.18
-Nodes (6): _edges_set(), test_comma_join_with_bracketed_names(), test_issue_5169_repro_comma_join(), test_issue_5169_repro_dblink(), test_local_and_remote_tables_remain_distinct_nodes(), _ts_sql_ge()
+### Community 314 - "test_build_merge_ghost_fold_4955.py"
+Cohesion: 0.27
+Nodes (17): _merge(), _n(), _save(), test_ambiguous_file_label_is_not_folded(), test_clean_graph_is_untouched(), test_directory_qualified_file_label_folds(), test_document_naming_a_file_is_not_an_unexplained_drop(), test_edge_into_the_ghost_is_repointed_to_the_survivor() (+9 more)
 
-### Community 315 - "normalize_id"
-Cohesion: 0.03
-Nodes (39): extract_dart(), _swift_member_nid(), _swift_type_decl_name(), _file_stem(), make_id(), normalize_id(), _make_id(), _bash_make_id() (+31 more)
+### Community 315 - "DeclIdRegistry"
+Cohesion: 0.14
+Nodes (11): DeclIdRegistry, _extract(), test_registry_reuses_only_same_kind_or_same_spelling(), test_same_spelling_across_kinds_stays_one_declaration(), test_the_call_belongs_to_the_function_not_the_class(), test_type_and_function_differing_in_case_are_two_nodes(), _extract(), test_ids_do_not_depend_on_a_rebuild() (+3 more)
 
 ### Community 316 - "test_watch_manifest_location.py"
 Cohesion: 0.10
 Nodes (8): _corpus(), test_built_at_commit_comes_from_the_target_repo(), test_manifest_lands_in_the_target_not_the_cwd(), test_relative_target_manifest_is_consumable_by_detect_incremental(), test_relative_target_manifest_keys_stay_portable(), test_second_run_reaches_the_same_topology_early_return(), test_update_does_not_destroy_the_cwd_projects_own_manifest(), two_projects()
 
 ### Community 317 - "csharp_extension_harness.py"
-Cohesion: 0.20
-Nodes (11): apply_strategy(), _bindings_from_edges(), _build_decls(), _edge(), _edge_id(), ExtDecl, Fixture, _key() (+3 more)
+Cohesion: 0.14
+Nodes (12): apply_strategy(), _bindings_from_edges(), _build_decls(), _edge(), _edge_id(), ExtDecl, Fixture, _Graph (+4 more)
 
 ### Community 318 - "test_cpp_objc_cross_file_calls.py"
 Cohesion: 0.22
@@ -2447,36 +2402,36 @@ Cohesion: 0.06
 Nodes (48): Button, ButtonProps, buttonVariants, Pattern(), clampRange(), selectPreset(), selectRange(), updateMonth() (+40 more)
 
 ### Community 324 - "test_workers_by_work_size.py"
-Cohesion: 0.12
-Nodes (17): _default_max_workers(), test_concurrent_captures_preserve_both_payloads(), _corpus(), _run_extract(), _SpyPool, test_big_job_gets_every_core(), test_env_override_wins(), test_extract_honours_env() (+9 more)
+Cohesion: 0.16
+Nodes (16): _default_max_workers(), _corpus(), _run_extract(), _SpyPool, test_big_job_gets_every_core(), test_env_override_wins(), test_extract_honours_env(), test_extract_honours_max_workers_argument() (+8 more)
 
 ### Community 325 - "test_evidence_binding.py"
 Cohesion: 0.17
 Nodes (18): _bind_node_evidence(), _label_identifiers(), _by_label(), _run(), test_bind_node_evidence_returns_downgrade_count(), test_case_variant_extracted_confidence_is_still_evidence_checked(), test_document_and_sourceless_nodes_are_never_flagged(), test_downgrade_emits_stderr_summary() (+10 more)
 
-### Community 326 - "test_ignore_file_encoding.py"
-Cohesion: 0.13
-Nodes (15): _read_ignore_text(), _corpus(), _scanned(), test_ansi_encoded_rule_still_excludes(), test_ansi_encoded_rule_warns_once_naming_the_file(), test_ascii_rules_are_untouched(), test_decoding_never_raises_on_arbitrary_bytes(), test_empty_file_is_empty() (+7 more)
+### Community 326 - "_csharp_token_end"
+Cohesion: 0.15
+Nodes (11): _blank_csharp_preprocessor(), blank(), close(), keep(), _csharp_branch_balanced(), _csharp_branch_member_sigs(), _csharp_contextual_name_offsets(), _csharp_string_opener() (+3 more)
 
 ### Community 327 - "test_semantic_cleanup.py"
-Cohesion: 0.19
-Nodes (16): validate_semantic_fragment(), test_validate_accepts_node_ids_keyed_hyperedge(), test_validate_hyperedge_caps_count(), test_validate_hyperedge_rejects_bad_id(), test_validate_hyperedge_rejects_bad_node_ref(), test_validate_hyperedge_requires_list(), test_validate_semantic_fragment_accepts_concept_file_type(), test_validate_semantic_fragment_accepts_rationale_file_type() (+8 more)
+Cohesion: 0.13
+Nodes (20): load_validated_semantic_fragment(), validate_semantic_fragment(), test_load_validated_semantic_fragment_accepts_valid(), test_load_validated_semantic_fragment_rejects_invalid_json(), test_load_validated_semantic_fragment_rejects_oversize_before_parse(), test_validate_accepts_node_ids_keyed_hyperedge(), test_validate_hyperedge_caps_count(), test_validate_hyperedge_rejects_bad_id() (+12 more)
 
 ### Community 328 - "test_csharp_method_owner_labels.py"
-Cohesion: 0.11
-Nodes (20): _qualify_csharp_method_labels(), bare_csharp_method_label(), csharp_method_label_reassignments(), _is_plain_csharp_name(), _edges(), _graph(), _labels(), test_bare_label_recognizes_only_method_shapes() (+12 more)
+Cohesion: 0.18
+Nodes (14): _edges(), _graph(), _labels(), test_bare_label_recognizes_only_method_shapes(), test_class_segment_less_method_alias_still_resolves_a_qualified_method(), test_extraction_keeps_the_bare_resolver_label(), test_ids_and_edges_match_the_raw_extraction(), test_incremental_rebuild_binds_into_an_unchanged_file() (+6 more)
 
 ### Community 329 - "test_hollow_chunks_arm_shrink_guard.py"
 Cohesion: 0.18
 Nodes (12): _arm(), _corpus(), _record_force(), _run(), test_a_chunk_that_omitted_files_arms_the_shrink_guard(), test_a_hollow_chunk_arms_the_shrink_guard(), test_a_run_with_every_file_covered_keeps_force_write(), test_a_truncated_run_does_not_get_the_coverage_note() (+4 more)
 
-### Community 330 - "_partial_source_files"
-Cohesion: 0.15
-Nodes (9): _checkpoint_chunk(), _save_checkpoint(), _merge_two(), _mark_partial(), _merged_partial_files(), _partial_source_files(), test_mark_partial_and_partial_source_files(), test_partial_files_carries_empty_parse_truncation() (+1 more)
+### Community 330 - "test_confidence.py"
+Cohesion: 0.14
+Nodes (8): _make_extraction(), test_ambiguous_edges_score_at_most_04(), test_confidence_score_round_trip(), test_extracted_edges_have_score_1(), test_inferred_edges_score_in_range(), test_report_inferred_tag_with_score(), test_report_shows_avg_confidence_for_inferred(), test_to_json_defaults_missing_confidence_score()
 
 ### Community 331 - "affected_nodes"
 Cohesion: 0.07
-Nodes (25): affected_nodes(), _dart_style_graph(), _python_style_graph(), test_affected_reaches_defining_file_via_defines(), test_affected_reaches_importers_through_defines(), test_defines_excluded_by_relation_filter(), test_defines_is_in_DEFAULT_AFFECTED_RELATIONS(), test_defines_only_one_hop() (+17 more)
+Nodes (26): affected_nodes(), AffectedHit, _dart_style_graph(), _python_style_graph(), test_affected_reaches_defining_file_via_defines(), test_affected_reaches_importers_through_defines(), test_defines_excluded_by_relation_filter(), test_defines_is_in_DEFAULT_AFFECTED_RELATIONS() (+18 more)
 
 ### Community 332 - "test_kotlin_java_call_edges_4935.py"
 Cohesion: 0.22
@@ -2542,9 +2497,9 @@ Nodes (13): Anchors, _blocks(), _env(), _find(), _project(), _run(), Runbook, _s
 Cohesion: 0.31
 Nodes (18): _calls_into(), _edges(), _explicit(), _extract(), _methods(), _public(), test_bare_call_skips_an_explicit_implementation_declared_first(), test_class_without_explicit_implementations_keeps_its_ids() (+10 more)
 
-### Community 348 - "_calls"
-Cohesion: 0.09
-Nodes (14): _calls(), test_cl_custom_definer_in_call_graph(), test_cl_emits_calls(), test_cuda_host_call_edges(), test_dm_ambiguous_member_call_left_unresolved(), test_dm_resolves_in_file_calls(), test_dm_super_call_not_emitted(), test_elixir_defmacro_and_defguard_are_extracted() (+6 more)
+### Community 348 - "_edges_with_relation"
+Cohesion: 0.05
+Nodes (38): _calls(), _edges_with_relation(), test_cl_custom_definer_in_call_graph(), test_cl_emits_calls(), test_cpp_import_edges_have_import_context(), test_cuda_host_call_edges(), test_dm_ambiguous_member_call_left_unresolved(), test_dm_call_edges_have_call_context() (+30 more)
 
 ### Community 349 - "test_python_local_import_call_shadowing_5421.py"
 Cohesion: 0.19
@@ -2583,12 +2538,12 @@ Cohesion: 0.12
 Nodes (8): _body_content(), test_body_content_dash_text_line_is_not_close_delimiter(), test_body_content_dash_title_start_is_not_frontmatter(), test_body_content_hr_start_is_not_frontmatter(), test_body_content_later_proper_close_skips_dash_text_lines(), test_body_content_no_frontmatter(), test_body_content_strips_frontmatter(), test_body_content_well_formed_output_byte_identical()
 
 ### Community 358 - "test_non_regular_files.py"
-Cohesion: 0.16
-Nodes (12): _is_regular_file(), _symlink(), test_broken_symlink_is_rejected_without_raising(), test_char_device_is_rejected(), test_directory_named_like_a_source_file_is_rejected(), test_fifo_is_rejected(), test_missing_path_is_rejected_without_raising(), test_regular_source_file_is_accepted() (+4 more)
+Cohesion: 0.19
+Nodes (11): _is_regular_file(), _symlink(), test_broken_symlink_is_rejected_without_raising(), test_char_device_is_rejected(), test_directory_named_like_a_source_file_is_rejected(), test_fifo_is_rejected(), test_missing_path_is_rejected_without_raising(), test_regular_source_file_is_accepted() (+3 more)
 
 ### Community 359 - "_Collector"
 Cohesion: 0.02
-Nodes (62): _blank_pseudos(), css_result(), css_selector_id(), css_selectors(), extract_css(), selector_nodes_edges(), _add_js_symbols(), _blank_js_comments() (+54 more)
+Nodes (64): _blank(), _blank_pseudos(), css_result(), css_selector_id(), css_selectors(), extract_css(), _mask_noise(), selector_nodes_edges() (+56 more)
 
 ### Community 360 - "extract_pascal"
 Cohesion: 0.18
@@ -2607,16 +2562,16 @@ Cohesion: 0.10
 Nodes (33): acosText(), aggregateProducts(), asNumber(), asText(), includesSelection(), inRange(), integer(), money() (+25 more)
 
 ### Community 364 - "test_prs.py"
-Cohesion: 0.09
-Nodes (10): build_community_labels(), fetch_pr(), format_prs_text(), _parse_pr_dict(), _path_match(), TestBuildCommunityLabels, TestFetchPr, TestFormatPrsText (+2 more)
+Cohesion: 0.16
+Nodes (6): fetch_pr(), format_prs_text(), _parse_pr_dict(), TestFetchPr, TestFormatPrsText, TestParsePrDict
 
 ### Community 365 - "test_ollama_ctx_sizing.py"
 Cohesion: 0.16
 Nodes (9): _estimate_prompt_tokens(), _ollama_request_extras(), _no_env_override(), test_chinese_chunk_gets_room_for_its_tokens(), test_estimate_counts_non_latin_chars_as_tokens(), test_estimate_unchanged_for_accented_latin(), test_estimate_unchanged_for_english_and_code(), test_extraction_call_sizes_for_its_system_prompt() (+1 more)
 
-### Community 366 - "test_java_nested_type_identity.py"
-Cohesion: 0.30
-Nodes (22): _extract(), _targets(), test_ambiguous_inherited_nested_types_stay_unlinked(), test_cached_nested_identities_survive_checkout_relocation(), test_deep_and_generic_nested_receivers(), test_inherited_field_type_ignores_subclass_type_shadow(), test_inherited_field_type_uses_declaring_import(), test_inherited_nested_type_resolves_through_imported_superclass() (+14 more)
+### Community 366 - "_build"
+Cohesion: 0.22
+Nodes (10): _build(), _cross_repo_calls(), _merge(), _parked(), test_a_java_build_parks_the_call_and_the_merge_finishes_it(), test_cpp_call_conditions_survive_parking_and_merge(), test_each_language_parks_the_call_and_the_merge_finishes_it(), test_extraction_parks_the_argument_count() (+2 more)
 
 ### Community 367 - "test_elixir_qualified_calls.py"
 Cohesion: 0.26
@@ -2626,37 +2581,33 @@ Nodes (16): _calls(), _module(), _qualified(), test_alias_as(), test_aliased_cal
 Cohesion: 0.18
 Nodes (11): builtin_shadow_repo(), _edges_between(), _extract_go(), _label(), _nodes_by_file(), test_builtin_append_does_not_bind_in_file(), test_builtin_append_does_not_bind_to_user_method(), test_go_selector_call_to_shadowing_method_survives() (+3 more)
 
-### Community 369 - "load_platforms"
-Cohesion: 0.05
-Nodes (19): test_relocating_only_the_cache_does_not_rename_part_a_nodes(), _powershell_platform_keys(), test_agents_audit_baseline_is_amps_v8_body(), test_agents_body_matches_amp_modulo_hooks_wording(), test_amp_audit_coverage_passes_against_its_own_v8(), test_audit_catches_an_induced_per_host_drop(), test_audit_coverage_passes(), test_audit_coverage_passes_for_codex_and_windows() (+11 more)
-
 ### Community 370 - "test_js_extends_require_4688.py"
 Cohesion: 0.24
 Nodes (13): _calls_targets(), _inherits_targets(), test_bare_exports_assignment_is_not_a_default_export(), test_bare_exports_only_does_not_export_a_default(), test_chained_module_exports_exports_equals_uses_final_rhs(), test_const_require_extends_lands_on_required_class(), test_esm_default_import_extends_still_works(), test_external_require_binds_locally_unlike_external_esm() (+5 more)
 
 ### Community 371 - "test_python_member_call_language_gate.py"
-Cohesion: 0.10
-Nodes (28): _resolve_python_member_calls(), _emit_call(), _file_node(), _inherited_method(), _is_python_file(), _key(), _method_of(), _module_stem_key() (+20 more)
+Cohesion: 0.17
+Nodes (17): _caller(), _calls(), _class_with_method(), _member_call(), reset_overrides(), _resolve(), test_extensionless_caller_still_binds_python_class(), test_file_mapped_to_python_by_graphifyrc_still_binds() (+9 more)
 
-### Community 372 - "_shrink_payload"
-Cohesion: 0.12
-Nodes (8): _shrink_payload(), test_check_shrink_allows_explicit_deletions(), test_check_shrink_allows_force_override(), test_check_shrink_allows_growth(), test_check_shrink_allows_no_existing_data(), test_check_shrink_blocks_silent_shrink(), test_check_shrink_keeps_tmp_when_deletions_declared(), test_check_shrink_unlinks_tmp_on_refuse()
+### Community 372 - "test_hook_content_freshness.py"
+Cohesion: 0.27
+Nodes (14): _assert_stale(), _project(), test_basename_or_suffix_collision_is_not_extraction_evidence(), test_custom_output_manifest_is_used(), test_decomposed_filename_matches_normalized_manifest_key(), test_legacy_hash_schema(), test_needs_update_wins_over_matching_hash(), test_newer_unchanged_file_uses_real_extraction_hash() (+6 more)
 
 ### Community 373 - "test_sourceless_call_targets.py"
 Cohesion: 0.18
 Nodes (10): _calls(), _extract_tree(), _labelled_edges(), _nodes(), test_constructor_call_survives_same_file_annotation_stub(), test_csharp_new_survives_generic_arg_stub_without_binding_members(), test_csharp_stub_rescued_call_follows_using(), test_source_backed_exception_call_is_preserved() (+2 more)
 
 ### Community 374 - "WEB/scripts/build_dashboard_data.py"
-Cohesion: 0.24
-Nodes (11): build_dashboard_data(), build_keyword_product_report(), build_month_on_month_report(), default_campaign_links_path(), default_keyword_product_workbook_path(), default_month_on_month_workbook_path(), default_sd_workbook_path(), default_workbook_path() (+3 more)
+Cohesion: 0.23
+Nodes (13): build_dashboard_data(), build_keyword_product_report(), build_month_on_month_report(), default_campaign_links_path(), default_keyword_product_workbook_path(), default_month_on_month_workbook_path(), default_sd_workbook_path(), default_workbook_path() (+5 more)
 
 ### Community 375 - "test_file_node_id_spec.py"
-Cohesion: 0.13
-Nodes (6): test_cross_file_import_edges_stay_connected(), test_file_node_id_uses_parent_dir_and_stem_no_extension(), test_nested_file_symbol_ids_unchanged(), test_symbol_and_file_ids_share_the_same_stem(), test_top_level_file_node_id_is_bare_stem(), test_top_level_file_SYMBOL_ids_use_bare_stem()
+Cohesion: 0.10
+Nodes (9): test_cross_file_import_edges_stay_connected(), test_file_node_id_uses_parent_dir_and_stem_no_extension(), test_nested_file_symbol_ids_unchanged(), test_symbol_and_file_ids_share_the_same_stem(), test_top_level_file_node_id_is_bare_stem(), test_top_level_file_SYMBOL_ids_use_bare_stem(), test_factory_method_ids_and_local_bindings_follow_their_owners(), test_returned_arrows_keep_the_factory_receiver() (+1 more)
 
 ### Community 376 - "test_compact_graph_json.py"
-Cohesion: 0.22
-Nodes (14): _assert_one_line(), _corpus(), _graph_file(), _node(), _run(), test_extract_no_cluster_output_is_one_line(), test_global_graph_output_is_one_line(), test_merge_driver_output_is_one_line_union() (+6 more)
+Cohesion: 0.17
+Nodes (16): _prune_graph_json_sources(), backup_if_protected(), _assert_one_line(), _corpus(), _graph_file(), _node(), _run(), test_extract_no_cluster_output_is_one_line() (+8 more)
 
 ### Community 377 - "manifest.json"
 Cohesion: 0.10
@@ -2679,12 +2630,12 @@ Cohesion: 0.08
 Nodes (17): drop_unreported_chunk_sources(), from_unread(), full(), key(), _step_body(), _substituted(), test_a_partly_read_file_is_cached_as_a_miss_so_the_next_update_retries_it(), test_an_unreported_file_is_retried_instead_of_cached_as_complete() (+9 more)
 
 ### Community 382 - "generate_section_flowchart"
-Cohesion: 0.13
-Nodes (10): generate_overview_graph(), generate_section_flowchart(), mermaid_class_defs(), mermaid_init(), mermaid_section_id(), node_label(), node_mermaid_id(), relation_label() (+2 more)
+Cohesion: 0.11
+Nodes (12): generate_overview_graph(), generate_section_cards(), generate_section_flowchart(), group_nodes_by_file(), mermaid_class_defs(), mermaid_init(), node_label(), preferred_edges() (+4 more)
 
 ### Community 383 - "test_inherited_field_receivers.py"
-Cohesion: 0.09
-Nodes (24): _bind_member_field_tables(), _resolve_java_member_calls(), _chain_type(), _inherited_field_type(), _inherited_method(), _jvm_bases(), key(), _method_on_type_or_bases() (+16 more)
+Cohesion: 0.15
+Nodes (11): _bind_member_field_tables(), _graph(), test_binder_matches_by_label_and_disambiguates_by_file(), test_binder_skips_what_it_cannot_disambiguate(), test_csharp_same_file_inherited_field_types_the_receiver(), test_java_a_redeclared_field_uses_the_nearest_declaration(), test_java_cross_file_inherited_field_types_the_receiver(), test_java_grandparent_field_is_reachable_through_the_chain() (+3 more)
 
 ### Community 384 - "extract_c"
 Cohesion: 0.16
@@ -2695,16 +2646,16 @@ Cohesion: 0.15
 Nodes (14): _key(), _method_name(), resolve_ruby_member_calls(), _class_by_const_path(), _has_external_method_owner(), _inherited_method(), _promote_inferred(), _segment_path() (+6 more)
 
 ### Community 386 - "sanitize_semantic_fragment"
-Cohesion: 0.10
-Nodes (10): sanitize_semantic_fragment(), test_sanitize_boundary_sentence_threshold(), test_sanitize_converts_allowed_filetype_sentence_via_rationale_for_edge(), test_sanitize_converts_sentence_rationale_node_to_attribute(), test_sanitize_drops_hyperedge_with_only_unknown_refs(), test_sanitize_drops_rationale_filetype_node(), test_sanitize_filters_hyperedges_after_node_removal(), test_sanitize_keeps_members_keyed_hyperedge() (+2 more)
+Cohesion: 0.07
+Nodes (16): _coerce_hyperedge_member_refs(), _coerce_id(), _normalize_hyperedge_members(), _append_rationale_attr(), _is_sentence_like_rationale_label(), sanitize_semantic_fragment(), _validate_semantic_id(), test_sanitize_boundary_sentence_threshold() (+8 more)
 
 ### Community 387 - "test_query_names_its_graph.py"
 Cohesion: 0.17
 Nodes (12): _display_graph_path(), _graph(), _header(), test_a_graph_outside_the_cwd_is_shown_in_full(), test_display_is_absolute_outside_cwd(), test_display_is_relative_under_cwd(), test_display_never_raises_on_a_hostile_path(), test_display_uses_posix_separators() (+4 more)
 
-### Community 388 - "_claude_artifacts"
-Cohesion: 0.13
-Nodes (8): _claude_artifacts(), test_eight_references_render_for_claude(), test_enum_is_full_six_value_superset_in_extraction_spec(), test_lean_core_has_no_reference_only_content(), test_lean_core_runs_default_pipeline_with_zero_references(), test_query_heading_is_homed_in_core_stub_only(), test_reference_pointers_in_core_resolve_to_real_fragments(), test_references_contain_no_core_pipeline_content()
+### Community 388 - "fetch_worktrees"
+Cohesion: 0.17
+Nodes (8): fetch_worktrees(), _graph_root(), _tool_get_pr_impact(), _tool_list_prs(), _tool_query_graph(), _tool_triage_prs(), ToolError, TestFetchWorktrees
 
 ### Community 389 - "test_cpp_type_alias.py"
 Cohesion: 0.26
@@ -2736,15 +2687,15 @@ Nodes (18): _label_edges(), _node_by_id(), test_java_ambiguous_implements_disamb
 
 ### Community 396 - "test_js_member_collisions.py"
 Cohesion: 0.14
-Nodes (23): _calls(), _extract(), test_bare_unqualified_call_is_unaffected(), test_delegating_wrapper_does_not_self_loop(), test_factory_object_sibling_call_is_unaffected(), test_receiver_call_does_not_bind_to_an_unrelated_sibling(), test_this_method_call_is_unaffected(), test_ts_typed_receiver_still_resolves_through_its_own_type() (+15 more)
+Nodes (22): _calls(), _extract(), _members(), test_call_edges_go_to_the_right_member(), test_callers_reach_the_right_member(), test_cross_file_call_matching_no_member_exactly_is_not_guessed(), test_cross_file_loose_match_with_a_single_candidate_is_unchanged(), test_cross_file_ts_typed_receiver_hits_each_member() (+14 more)
 
 ### Community 397 - "test_lua_import.py"
 Cohesion: 0.17
 Nodes (10): _import_edges(), test_lua_assigned_require_still_emits_import_edge(), test_lua_bare_require_emits_import_edge(), test_lua_bare_require_resolves_lua_directory_layout(), test_lua_bare_require_without_parens_double_quotes(), test_lua_bare_require_without_parens_single_quotes(), test_lua_method_style_require_is_not_an_import(), test_lua_multiple_bare_requires_each_emit_an_import_edge() (+2 more)
 
-### Community 398 - "test_wheel_packaging.py"
-Cohesion: 0.19
-Nodes (6): _expected_artifacts(), _has_build(), _skill_bodies(), test_skill_artifact_ships_in_wheel(), _wheel_build_lock(), wheel_namelist()
+### Community 398 - "test_community_labels_skill.py"
+Cohesion: 0.17
+Nodes (7): _code_blocks(), _skill_bodies(), test_core_fragments_step5_reexport_with_curated_labels(), test_skill_step5_reexports_graph_json_with_curated_labels(), test_to_json_community_labels_kwarg_writes_community_name(), test_to_json_without_labels_kwarg_writes_no_community_name(), _two_community_graph()
 
 ### Community 399 - "test_python_builtin_call_shadowing_4989.py"
 Cohesion: 0.21
@@ -2752,7 +2703,7 @@ Nodes (9): _calls(), _extract(), test_builtin_exception_passed_by_name_has_no_cr
 
 ### Community 400 - "_run"
 Cohesion: 0.10
-Nodes (12): _make_graph(), _run(), test_cli_node_existence_gate_drops_stale_node_end_to_end(), test_cli_reflect_cold_start_writes_empty_lessons(), test_cli_reflect_end_to_end(), test_cli_reflect_groups_by_community_when_graph_present(), test_cli_reflect_if_stale_reruns_when_labels_newer(), test_cli_reflect_if_stale_skips_when_fresh() (+4 more)
+Nodes (17): lessons_fresh(), _run(), test_cli_node_existence_gate_drops_stale_node_end_to_end(), test_cli_reflect_cold_start_writes_empty_lessons(), test_cli_reflect_end_to_end(), test_cli_reflect_groups_by_community_when_graph_present(), test_cli_reflect_if_stale_reruns_when_labels_newer(), test_cli_reflect_if_stale_skips_when_fresh() (+9 more)
 
 ### Community 401 - "test_rust_case_collisions.py"
 Cohesion: 0.21
@@ -2787,20 +2738,20 @@ Cohesion: 0.12
 Nodes (18): if, runs-on, steps, jobs, contributor-label, pr-standards, name, on (+10 more)
 
 ### Community 409 - "test_global_add_tag_inference.py"
-Cohesion: 0.20
-Nodes (13): distinct_repo_tags(), _manifest(), _nodes(), _run(), store(), test_a_nameless_repo_dir_degrades_to_repo(), test_bare_graph_path_gets_a_non_empty_tag(), test_explicit_as_tag_still_wins() (+5 more)
+Cohesion: 0.25
+Nodes (11): _manifest(), _nodes(), _run(), store(), test_a_nameless_repo_dir_degrades_to_repo(), test_bare_graph_path_gets_a_non_empty_tag(), test_explicit_as_tag_still_wins(), test_relative_path_infers_from_the_resolved_repo_dir() (+3 more)
 
 ### Community 410 - "Step_2_vivel_merge_dump.py"
 Cohesion: 0.25
 Nodes (9): build_lookup(), build_sheet(), _front_order(), log(), main(), merge_brand(), _month_date(), _norm() (+1 more)
 
-### Community 411 - "test_issue_3405_python_resolution.py"
-Cohesion: 0.12
-Nodes (8): test_python_async_nested_function(), test_python_deep_nesting(), test_python_local_non_callable_suppression(), test_python_nested_function_node_and_contains(), test_python_nested_function_shadows_module_function(), test_python_nested_recursion(), test_python_nested_sibling_call(), test_python_outer_calls_nested_function()
+### Community 411 - "test_csharp_call_site_generic_args.py"
+Cohesion: 0.18
+Nodes (9): _all_refs(), _refs(), test_call_site_generic_args_appear_in_issue_repro(), test_call_without_type_argument_is_unchanged(), test_member_call_with_multiple_type_arguments(), test_member_call_with_one_type_argument(), test_nested_type_argument_in_call_site(), test_null_conditional_member_call_with_type_argument() (+1 more)
 
-### Community 412 - "_norm_ident"
-Cohesion: 0.15
-Nodes (8): _clean_part(), _collect_defined_names(), _norm_ident(), _routine_body_refs(), _usable(), test_comma_join_stops_at_keywords(), test_routine_body_refs_comma_join_multi_tables(), test_routine_body_refs_dblink_read_and_write()
+### Community 412 - "test_semantic_similarity.py"
+Cohesion: 0.18
+Nodes (12): _make_extraction_with_semantic_edge(), _make_graph_with_semantic_edge(), _make_report_with_semantic_surprise(), _make_two_edge_graph(), test_report_no_semantic_tag_for_other_relations(), test_report_renders_semantically_similar_tag(), test_report_semantic_tag_on_correct_line(), test_semantic_edge_confidence_score_preserved() (+4 more)
 
 ### Community 414 - "symbol_resolution.py"
 Cohesion: 0.13
@@ -2835,8 +2786,8 @@ Cohesion: 0.22
 Nodes (12): _has_inherits(), test_class_extends_same_file(), test_class_implements_same_file_interface(), test_imported_class_extends_still_works(), test_interface_extends_generic_base_same_file(), test_interface_extends_imported(), test_interface_extends_multiple_same_file(), test_interface_extends_same_file() (+4 more)
 
 ### Community 422 - "mearging_code_test3.py"
-Cohesion: 0.19
-Nodes (11): build_lookup(), build_sheet(), ensure_output_available(), _front_order(), load_existing_workbook(), log(), main(), merge_brands() (+3 more)
+Cohesion: 0.10
+Nodes (17): _expected_artifacts(), _has_build(), _skill_bodies(), test_skill_artifact_ships_in_wheel(), _wheel_build_lock(), wheel_namelist(), build_lookup(), build_sheet() (+9 more)
 
 ### Community 423 - "compilerOptions"
 Cohesion: 0.11
@@ -2854,13 +2805,13 @@ Nodes (6): Demo.ViewModels, DesignViewModel, PrismOrderViewModel, DesignView, Us
 Cohesion: 0.18
 Nodes (9): RootPanel, SaveButton, UserNameBox, Window, UserName, MainWindow, Button, StackPanel (+1 more)
 
-### Community 427 - "test_lost_saved_semantic_nodes.py"
-Cohesion: 0.11
-Nodes (33): _has_independent_semantic_evidence(), _lost_saved_semantic_nodes(), _check_shrink(), _ast(), _ast_file(), _mention(), _mixed_saved_graph(), _node_data() (+25 more)
+### Community 427 - "_resolve_java_member_calls"
+Cohesion: 0.23
+Nodes (13): _resolve_java_member_calls(), _chain_type(), _inherited_field_type(), _inherited_method(), _jvm_bases(), key(), _method_on_type_or_bases(), _one() (+5 more)
 
 ### Community 428 - "extract_vue"
-Cohesion: 0.18
-Nodes (13): extract_vue(), _targets(), test_dynamic_import_recovered(), test_generic_component_open_tag_with_angle_brackets(), test_plain_js_script_block(), test_script_setup_extracts_symbols_with_correct_lines(), test_script_setup_ts_static_imports_resolve(), test_template_only_file_does_not_crash() (+5 more)
+Cohesion: 0.15
+Nodes (14): extract_vue(), _vue_mask_non_script(), _targets(), test_dynamic_import_recovered(), test_generic_component_open_tag_with_angle_brackets(), test_plain_js_script_block(), test_script_setup_extracts_symbols_with_correct_lines(), test_script_setup_ts_static_imports_resolve() (+6 more)
 
 ### Community 429 - "test_pascal_parse_recovery.py"
 Cohesion: 0.17
@@ -2911,24 +2862,24 @@ Cohesion: 0.24
 Nodes (10): _edges(), _extract(), _sourced(), test_associated_const_colliding_with_a_method_name_also_splits(), test_calls_from_each_colliding_method_bind_to_its_own_body(), test_case_only_methods_are_both_salted(), test_collision_split_across_two_impl_blocks_of_one_type(), test_methods_differing_by_underscore_get_separate_nodes() (+2 more)
 
 ### Community 441 - "TestSwiftComputedProperties"
-Cohesion: 0.62
+Cohesion: 0.47
 Nodes (3): _labels(), _rel(), TestSwiftComputedProperties
 
 ### Community 442 - "test_ts_decorators.py"
 Cohesion: 0.29
 Nodes (13): _class_nid(), _has_deco(), _method_nid(), test_class_decorator_on_exported_class(), test_class_decorator_on_plain_class(), test_external_decorator_stub_disambiguated_per_file(), test_field_decorator_attributes_to_class(), test_method_decorator_attributes_to_method() (+5 more)
 
-### Community 443 - "test_watch_inotify_overflow.py"
-Cohesion: 0.16
-Nodes (8): _Callback, _drain(), _mask_for(), test_default_mask_requests_read_events_but_change_filter_does_not(), test_overflow_makes_watchdog_rebuild_the_recursive_watch_tree(), test_read_only_traffic_alone_overflows_the_queue(), test_reading_one_directory_emits_open_and_close_nowrite(), _watchdog7()
+### Community 443 - "attach_graph_impact"
+Cohesion: 0.19
+Nodes (6): attach_graph_impact(), build_community_labels(), fetch_pr_files(), _load_graph_json(), TestAttachGraphImpact, TestBuildCommunityLabels
 
 ### Community 444 - "hover-trace-bar-chart.tsx"
 Cohesion: 0.16
 Nodes (15): axisDateLabel(), ChartMetric, ChartPoint, dateLabel(), DateRange, HoverTraceBarChart(), formatPointAxisLabel(), HoverTraceBarChartProps (+7 more)
 
 ### Community 445 - "extract_sql"
-Cohesion: 0.32
-Nodes (13): _clean_ident(), extract_sql(), _add_edge(), _add_node(), _is_temp(), _obj_name(), _read(), _ref_stub() (+5 more)
+Cohesion: 0.05
+Nodes (35): _clean_ident(), _clean_part(), extract_sql(), _add_edge(), _add_node(), _collect_defined_names(), _is_temp(), _obj_name() (+27 more)
 
 ### Community 446 - "TDataProcessor"
 Cohesion: 0.14
@@ -2943,7 +2894,7 @@ Cohesion: 0.12
 Nodes (16): types, jobs, welcome, name, on, issues, pull_request_target, permissions (+8 more)
 
 ### Community 449 - "test_affected_seed_reference_forms.py"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (11): _run_affected(), test_affected_cli_exits_3_on_ambiguous_seed(), test_affected_cli_exits_4_on_unmatched_seed(), test_affected_cli_resolves_path_scoped_symbol(), test_resolve_seed_accepts_dotted_python_name(), test_resolve_seed_accepts_path_scoped_symbol(), test_resolve_seed_bare_ambiguous_name_still_returns_none(), test_resolve_seed_outcome_reports_no_rivals_for_a_miss() (+3 more)
 
 ### Community 450 - "resolve_python_import_guided_calls"
@@ -2958,13 +2909,13 @@ Nodes (19): _fresh_warnings(), _graph(), test_bom_marked_utf16_and_utf32_are_dec
 Cohesion: 0.19
 Nodes (8): test_generic_tagged_templates_recover_after_misparsed_opening(), test_generic_tagged_templates_resolve_import_alias_and_interpolation(), test_import_qualified_annotation_keeps_export_and_calls(), test_multiline_type_preserves_offsets_and_line_numbers(), test_tagged_template_keeps_later_declarations_and_calls(), test_type_import_does_not_hide_real_dynamic_import_after_unicode(), test_type_import_offsets_survive_newlines_and_bom(), test_typed_tag_candidate_scan_has_no_catastrophic_backtracking()
 
-### Community 453 - "_mapping_pairs"
+### Community 453 - "_code_fingerprint"
 Cohesion: 0.17
-Nodes (6): _construct_permissive(), _doc_label(), _top_keys(), _is_config_yaml(), _mapping_pairs(), _permissive_loader()
+Nodes (8): _code_fingerprint(), _content_hash(), _is_stale(), _resolve_source_path(), _overlay_graph_json(), test_is_stale_false_when_source_unchanged(), test_is_stale_true_when_source_content_changes(), test_is_stale_true_when_source_file_vanishes()
 
-### Community 454 - "test_incomplete_build_guard.py"
-Cohesion: 0.15
-Nodes (15): _arm_extract(), _stub_corpus(), _arm_no_cluster(), _make_docs_corpus(), _seed_existing_graph(), _seed_to_json_recorder(), test_allow_partial_forces_write_despite_incomplete(), test_complete_extraction_keeps_force_write() (+7 more)
+### Community 454 - "test_shrink_guard_replaced_sources.py"
+Cohesion: 0.26
+Nodes (11): _ids(), _llm(), _run_cli(), _saved(), _sem(), test_extract_edit_with_new_ids_and_omitted_file_writes(), test_pruned_source_is_not_lost(), test_reextracted_source_with_new_ids_is_not_lost() (+3 more)
 
 ### Community 455 - "DataProcessor"
 Cohesion: 0.18
@@ -2982,9 +2933,9 @@ Nodes (14): _extract(), _members(), test_class_forward_beside_an_uncertain_owner
 Cohesion: 0.33
 Nodes (14): _calls(), _extract(), test_explicit_this_chain_and_implicit_field(), test_forward_declaration_is_not_a_competing_definition(), test_incremental_caller_uses_persisted_header_fields(), test_inner_binding_is_the_only_target(), test_lowercase_smart_pointer_type_uses_the_declared_receiver(), test_namespace_ambiguity_does_not_pick_a_same_named_class() (+6 more)
 
-### Community 459 - "bench_query_scoring.py"
-Cohesion: 0.20
-Nodes (11): _bench(), _legacy_score_and_pick(), _legacy_traversal_count(), _load_real_graph(), main(), _optimized_score_and_pick(), _resolve_scenarios(), _row() (+3 more)
+### Community 459 - "_pick_seeds"
+Cohesion: 0.05
+Nodes (33): _pick_seeds(), _seed_label_key(), _bench(), _build_random_graph(), _legacy_score_and_pick(), _legacy_traversal_count(), _load_real_graph(), main() (+25 more)
 
 ### Community 460 - "_calls"
 Cohesion: 0.12
@@ -2998,9 +2949,9 @@ Nodes (8): _cross_file_calls(), test_call_without_import_or_use_does_not_bind(),
 Cohesion: 0.28
 Nodes (11): _merge(), _run(), test_a_type_with_no_namespace_is_not_linked(), test_non_type_nodes_are_not_linked(), test_same_name_in_different_namespaces_is_not_linked(), test_same_namespace_and_name_across_repos_are_linked(), test_same_namespace_and_name_link_even_when_the_declarations_drift(), test_sourceless_stub_is_not_linked() (+3 more)
 
-### Community 463 - "test_confidence_score_output.py"
-Cohesion: 0.21
-Nodes (8): _cli(), _load(), report_graph(), test_cli_path_prints_scores(), test_confidence_tag(), test_explain_prints_scores(), test_mcp_neighbors_print_scores(), test_mcp_path_prints_scores()
+### Community 463 - "test_ts_object_alias_methods.py"
+Cohesion: 0.22
+Nodes (12): _method_edges(), test_alias_method_calls_require_a_typed_receiver(), test_alias_methods_do_not_supply_a_base_class(), test_ambient_import_only_shadows_its_own_module_body(), test_exported_readonly_shadows_across_reopened_namespaces(), test_imported_alias_callable_properties_resolve_to_distinct_members(), test_object_type_aliases_keep_direct_callable_properties(), test_object_type_aliases_keep_direct_method_signatures() (+4 more)
 
 ### Community 464 - "test_no_dedup_flag.py"
 Cohesion: 0.22
@@ -3015,16 +2966,12 @@ Cohesion: 0.25
 Nodes (9): build_lookup(), build_sheet(), _front_order(), log(), main(), merge_brand(), _month_date(), _norm() (+1 more)
 
 ### Community 467 - "test_swift_protocol_dispatch.py"
-Cohesion: 0.21
-Nodes (19): _extract(), _find(), _reachable(), test_a_csharp_corpus_is_untouched_by_the_swift_pass(), test_a_kotlin_conformer_of_a_same_named_protocol_is_not_dispatched_to(), test_builtin_protocol_conformance_is_skipped_and_static_requirements_link(), test_chain_through_an_injected_dependency_becomes_reachable(), test_class_conformer_links_when_the_protocol_is_in_the_same_file() (+11 more)
+Cohesion: 0.07
+Nodes (37): LanguageResolver, registered_resolvers(), run_language_resolvers(), test_language_resolvers_wake_for_the_declared_language(), _make_resolver(), test_default_registry_contains_swift_then_python(), test_failing_resolver_is_isolated(), test_resolver_mutates_edges_in_place() (+29 more)
 
 ### Community 468 - "test_php_member_collisions.py"
 Cohesion: 0.29
 Nodes (13): _calls(), _extract(), _members(), test_both_methods_are_nodes_with_distinct_ids(), test_calls_bind_to_the_right_method_and_no_self_loop(), test_external_call_binds_to_the_public_method(), test_interface_enum_and_abstract_bodies(), test_method_names_are_case_insensitive() (+5 more)
-
-### Community 470 - "AsyncHTTPTransport"
-Cohesion: 0.12
-Nodes (3): URL, AsyncBaseTransport, AsyncHTTPTransport
 
 ### Community 471 - "components.json"
 Cohesion: 0.12
@@ -3043,16 +2990,16 @@ Cohesion: 0.15
 Nodes (9): _count_archetype_keywords(), edge_score(), node_degree_scores(), node_importance(), node_kind(), select_diagram_nodes(), add_node(), fallback_key() (+1 more)
 
 ### Community 475 - "pick_text"
-Cohesion: 0.13
-Nodes (8): _describe_node(), generate_section_intro(), is_zh(), label_for_community(), pick_text(), _report_highlights(), section_keywords(), _suggest_tag()
+Cohesion: 0.11
+Nodes (10): _describe_node(), generate_section_intro(), is_zh(), label_for_community(), normalize_communities(), normalize_sections(), pick_text(), _report_highlights() (+2 more)
 
 ### Community 476 - "resolve_bash_source_edges"
 Cohesion: 0.07
 Nodes (18): _context_file_nid(), _file_node_id_for_path(), resolve_bash_source_edges(), test_bash_call_resolver_emits_call_edges_from_sourced_files(), test_bash_call_resolver_emits_source_edges(), test_bash_call_resolver_skips_ambiguous_multiple_candidates(), test_bash_call_resolver_skips_existing_pair(), test_bash_call_resolver_skips_non_bash_raw_calls() (+10 more)
 
-### Community 477 - "typescript_tags.py"
-Cohesion: 0.23
-Nodes (7): _normalize_ts_tag_and_import_annotations(), _ts_import_is_code(), _comparison_type_spans(), mask_ts_tag_type_arguments(), _mask_type_spans(), _repair_template_openings(), _template_at()
+### Community 477 - "test_llm_ambiguous_fragments.py"
+Cohesion: 0.19
+Nodes (12): _fenced(), test_bare_array_without_a_fragment_is_refused(), test_complete_top_level_object_is_authoritative(), test_duplicate_discovery_of_one_fragment_is_not_ambiguity(), test_fenced_array_cannot_hide_later_fragments_behind_candidate_limit(), test_fenced_array_without_a_fragment_does_not_shadow_the_answer(), test_independent_fragments_fail_closed_and_trigger_retry(), test_later_edges_or_hyperedges_also_prevent_first_fragment_acceptance() (+4 more)
 
 ### Community 478 - "Step_2_fiama_merge_dump.py"
 Cohesion: 0.25
@@ -3070,9 +3017,9 @@ Nodes (9): build_lookup(), build_sheet(), _front_order(), log(), main(), merge_b
 Cohesion: 0.23
 Nodes (8): _assert_no_root_slug(), _astro_paths(), _astro_project(), test_astro_absolute_inputs_no_ghost_import_nodes(), test_astro_relative_inputs_keep_canonical_ids(), test_astro_unresolved_relative_import_id_still_portable(), test_svelte_absolute_inputs_no_ghost_import_nodes(), _write()
 
-### Community 482 - "test_scala_extension_methods.py"
-Cohesion: 0.32
-Nodes (11): _file_contains(), _graph(), _method(), test_call_between_extension_methods_resolves(), test_extension_in_another_file_attaches_to_the_real_class(), test_extension_is_deterministic(), test_extension_on_external_and_generic_types(), test_extension_on_local_class_attaches_to_that_class() (+3 more)
+### Community 482 - "_write_ts"
+Cohesion: 0.13
+Nodes (10): test_js_adr_in_string_literal_not_extracted(), test_js_adr_reference_extracted(), test_js_adr_reference_normalized_and_deduped(), test_js_block_comment_rationale_extracted(), test_js_rationale_comment_extracted(), test_js_rationale_comment_opening_with_unbroken_long_token_keeps_content(), test_js_rationale_label_never_ends_with_bare_period_when_truncated(), test_js_rationale_label_truncates_on_word_boundary() (+2 more)
 
 ### Community 483 - "test_cpp_std_stubs.py"
 Cohesion: 0.29
@@ -3086,17 +3033,17 @@ Nodes (13): main(), _text(), update_lookup(), build_dashboard_data(), build_keyw
 Cohesion: 0.12
 Nodes (12): _find(), test_base_receiver_resolves_to_base_class_method(), test_case_pattern_receiver_resolves(), test_cross_method_name_reuse_does_not_poison(), test_field_receiver_resolves_to_declared_type_not_bare_match(), test_is_not_pattern_receiver_resolves(), test_is_pattern_receiver_resolves(), test_namespace_using_directive_disambiguates_receiver_type() (+4 more)
 
-### Community 486 - "mcp_ingest.py"
-Cohesion: 0.24
-Nodes (5): _add_edge(), _add_node(), _detect_package_from_args(), _emit_server(), _strip_version()
+### Community 486 - "_graph_stats_for"
+Cohesion: 0.17
+Nodes (8): _ambiguous_graph_file(), _git(), _graph_stats_for(), _repo_with_graph(), test_graph_stats_flags_graph_behind_head(), test_graph_stats_reports_built_at_commit_without_git(), test_graph_stats_unchanged_without_built_at_commit(), test_graph_stats_without_git_binary_still_shows_commit()
 
 ### Community 487 - "test_extract_incremental_dynamic_import_stubs.py"
 Cohesion: 0.42
 Nodes (11): _cold(), _corpus(), _extract(), _shape(), test_a_deleted_scanned_file_is_still_pruned(), test_a_missing_manifest_keeps_the_placeholder(), test_a_non_string_source_file_in_graph_json_does_not_crash(), test_a_removed_referrer_takes_the_placeholder_with_it() (+3 more)
 
 ### Community 488 - "test_go_interface_dispatch.py"
-Cohesion: 0.10
-Nodes (11): _is_go_interface(), resolve_go_interface_dispatch(), required(), declared_in(), _dispatch_confidence(), _implementing_pairs(), method_label(), _overload_pairs() (+3 more)
+Cohesion: 0.07
+Nodes (24): _is_go_interface(), resolve_go_interface_dispatch(), required(), declared_in(), _dispatch_confidence(), _implementing_pairs(), method_label(), _overload_pairs() (+16 more)
 
 ### Community 489 - "test_hook_chain_survives_skip.py"
 Cohesion: 0.29
@@ -3126,13 +3073,13 @@ Nodes (14): _calls(), _greet_edge(), test_a_class_from_another_language_never_an
 Cohesion: 0.31
 Nodes (11): _extract(), _labels(), _pairs(), test_a_bare_same_name_re_export_keeps_references_on_the_original(), test_a_reference_from_another_module_lands_on_the_alias(), test_a_same_name_re_export_emits_no_node(), test_an_alias_and_a_function_that_fold_to_one_id_stay_separate(), test_annotations_reference_the_local_aliases() (+3 more)
 
-### Community 496 - "_spawn_cannot_reimport_main"
-Cohesion: 0.17
-Nodes (6): _spawn_cannot_reimport_main(), test_spawn_cannot_reimport_main_false_for_real_script(), test_spawn_cannot_reimport_main_false_under_fork(), test_spawn_cannot_reimport_main_false_when_main_has_a_spec(), test_spawn_cannot_reimport_main_true_for_repl_without_file(), test_spawn_cannot_reimport_main_true_for_stdin_caller()
+### Community 496 - "test_stat_index_multi_root.py"
+Cohesion: 0.19
+Nodes (6): _fresh_index(), _make_project(), _stat_index_file(), test_each_root_gets_its_own_stat_index_file_not_the_first_roots(), test_revisiting_the_first_root_reloads_its_own_entries(), test_switching_cache_root_mid_process_warns()
 
-### Community 497 - "_ts_emit_decorator_edges"
-Cohesion: 0.17
-Nodes (7): _ts_decorator_name(), _ts_decorator_target_name(), _ts_descendant_decorators(), rec(), _ts_emit_decorator_edges(), emit(), _ts_method_name()
+### Community 497 - "test_obsidian_unicode_tags.py"
+Cohesion: 0.22
+Nodes (8): _obsidian_tag(), _graph(), _tags(), test_degenerate_labels_stay_valid_tags(), test_distinct_non_latin_communities_get_distinct_tags(), test_graph_view_colour_group_matches_the_note_tag(), test_non_latin_labels_keep_their_letters(), test_punctuation_is_still_stripped()
 
 ### Community 498 - "AccountService"
 Cohesion: 0.15
@@ -3148,7 +3095,7 @@ Nodes (14): description, label, options, value, body, attributes, id, type (+6 m
 
 ### Community 501 - "bench_extract.py"
 Cohesion: 0.23
-Nodes (6): clear_cache(), _count_by_ext(), _format_languages(), main(), _run_extraction(), test_clear_cache()
+Nodes (6): clear_cache(), _count_by_ext(), _format_languages(), main(), _run_extraction(), test_clear_cache_removes_deep_namespace()
 
 ### Community 502 - "resolve_solidity_inherited_calls"
 Cohesion: 0.30
@@ -3199,8 +3146,8 @@ Cohesion: 0.21
 Nodes (7): _make_corpus(), _reset_stat_index(), test_cache_keys_stay_relative_for_out_of_cwd_corpus(), test_default_cache_does_not_leave_stat_index_in_source_tree(), test_default_cache_lands_in_cwd_not_source_tree(), test_default_cache_round_trips_via_extract(), test_explicit_cache_root_still_wins()
 
 ### Community 514 - "detect_backend_with_source"
-Cohesion: 0.07
-Nodes (20): backend_detection_env_vars(), backend_disabled_by_env(), _backend_env_keys(), detect_backend_with_source(), _first_set_env(), _graphify_backend_setting(), _can_symlink(), _cold_stat_index() (+12 more)
+Cohesion: 0.12
+Nodes (10): backend_detection_env_vars(), _can_symlink(), _cold_stat_index(), _isolate_backend_env(), pytest_collection_modifyitems(), requires_symlinks(), _sandbox_home(), test_autouse_fixture_clears_the_backend_environment() (+2 more)
 
 ### Community 515 - "test_install_references.py"
 Cohesion: 0.05
@@ -3214,9 +3161,9 @@ Nodes (12): _run_merge(), test_merge_chunks_accepts_synonym_file_type(), test_me
 Cohesion: 0.27
 Nodes (7): _neutralise_injection_sentinels(), _wrap_untrusted(), test_a_llama3_turn_forgery_cannot_reach_the_model_intact(), test_case_variants_are_covered(), test_control_tokens_never_survive_intact(), test_defanged_text_stays_human_readable(), test_ordinary_code_and_prose_are_untouched()
 
-### Community 518 - "test_out_dir_evidence.py"
-Cohesion: 0.19
-Nodes (7): _scanned(), test_compiled_artifacts_one_level_down_prune_out(), test_hexagonal_out_layers_are_scanned(), test_intellij_out_production_is_pruned(), test_next_export_out_is_pruned(), test_other_skip_dirs_stay_unconditional(), test_wide_out_dir_markers_beyond_twenty_subdirs_still_prune()
+### Community 518 - "_write_version_stamp"
+Cohesion: 0.15
+Nodes (6): _write_version_stamp(), test_write_version_stamp_ignores_precreated_predictable_tmp_symlink(), test_write_version_stamp_is_atomic_and_cleans_tmp(), test_write_version_stamp_permissions_without_touching_umask(), test_write_version_stamp_preserves_existing_on_replace_failure(), test_write_version_stamp_replaces_symlink_instead_of_following()
 
 ### Community 519 - "test_php_type_resolution.py"
 Cohesion: 0.37
@@ -3238,29 +3185,29 @@ Nodes (13): _calls(), _has(), test_annotated_parameter_receiver(), test_class_no
 Cohesion: 0.22
 Nodes (8): _fallback_script(), _run_fallback(), test_fallback_avoids_duplicate_edges_in_undirected_graph(), test_fallback_does_not_include_edges_beyond_depth(), test_fallback_keeps_cycle_and_cross_links(), test_fallback_keeps_edges_between_seed_nodes(), test_fallback_keeps_parallel_relationship_attributes(), test_fallback_output_budget_still_truncates()
 
-### Community 524 - "_parse_apm_fallback"
-Cohesion: 0.27
-Nodes (8): _parse_apm_fallback(), test_a_manifest_with_no_name_is_rejected(), test_a_manifest_without_a_version_still_parses(), test_a_version_inside_the_dependencies_block_is_not_the_package_version(), test_fallback_returns_the_version(), test_fallback_still_returns_name_and_deps(), test_quoted_version_is_unwrapped(), test_version_with_a_trailing_comment()
-
-### Community 525 - "_norm"
-Cohesion: 0.20
-Nodes (6): _is_label_char(), _norm(), test_norm_keeps_combining_marks(), test_norm_still_separates_punctuation_for_latin(), test_prefix_guard_does_not_block_same_length_typos(), test_prefix_guard_fires_for_extension_pairs()
-
-### Community 526 - "_inferred_uses"
+### Community 524 - "safe_fetch"
 Cohesion: 0.17
-Nodes (6): _inferred_uses(), test_inferred_uses_edge_attributes_to_the_referencing_symbol(), test_inferred_uses_edge_dropped_for_module_top_level_reference(), test_inferred_uses_edge_emitted_once_per_referencing_symbol(), test_inferred_uses_edge_follows_an_import_alias(), test_inferred_uses_edge_kept_when_the_class_body_references_the_import()
+Nodes (11): _build_opener(), safe_fetch(), _make_mock_response(), test_safe_fetch_raises_on_non_2xx(), test_safe_fetch_raises_on_size_exceeded(), test_safe_fetch_rejects_file_url(), test_safe_fetch_rejects_ftp_url(), test_safe_fetch_returns_bytes() (+3 more)
+
+### Community 525 - "_llm_tiebreak"
+Cohesion: 0.05
+Nodes (23): _content_token_swap(), _crossfile_fileanchored_blocked(), _crossfile_join(), _crossfile_union(), _get_prot(), _union_with_prot(), _is_label_char(), _is_variant_pair() (+15 more)
+
+### Community 526 - "test_export_idempotent_writes.py"
+Cohesion: 0.24
+Nodes (7): _mtime(), test_to_obsidian_rerun_does_not_rewrite_unchanged_notes(), test_to_obsidian_rerun_still_rewrites_changed_notes(), test_to_wiki_rerun_does_not_rewrite_unchanged_articles(), test_to_wiki_rerun_sweeps_orphaned_relabelled_article(), test_write_text_atomic_if_changed_skips_identical(), _two_node_graph()
 
 ### Community 527 - "test_query_induced_edges.py"
 Cohesion: 0.13
-Nodes (21): _bfs(), _complete_induced_edges_indexed(), _degree_data(), _dfs(), _traversal_index(), _add(), _induced(), _link() (+13 more)
+Nodes (22): _bfs(), _complete_induced_edges_indexed(), _degree_data(), _dfs(), _render_query(), _traversal_index(), _add(), _induced() (+14 more)
 
-### Community 528 - "_python_call_pairs"
-Cohesion: 0.17
-Nodes (6): _python_call_pairs(), test_python_self_and_super_calls_walk_in_file_bases(), test_python_self_call_binds_to_own_class_not_last_declared(), test_python_self_call_multiple_inheritance_tie_binds_nothing(), test_python_self_call_never_binds_to_an_unrelated_class(), test_python_self_call_to_stored_module_function_still_binds()
+### Community 528 - "test_swift_import_resolution.py"
+Cohesion: 0.37
+Nodes (11): _foundation_nodes(), _import_edges(), _module_nodes(), test_differently_named_modules_collision_still_warns(), test_mixed_module_collision_still_warns(), test_module_namespace_collision_still_warns(), test_shared_module_import_prints_no_collision_warning(), test_swift_import_edges_survive_build() (+3 more)
 
 ### Community 529 - "_extract"
 Cohesion: 0.17
-Nodes (7): _extract(), test_dotted_mention_resolves_when_method_name_is_a_builtin(), test_link_to_unscanned_source_file_yields_no_edge_or_phantom(), test_namespace_and_member_chains_resolve(), test_pascal_case_in_a_lowercase_convention_language_needs_evidence(), test_reference_definition_section_does_not_license_bare_mention(), test_reference_style_use_licenses_its_own_section()
+Nodes (7): _extract(), test_bare_function_mention_survives_when_symbol_itself_cited_with_parentheses(), test_bare_function_with_snake_case_or_camel_case_resolves_without_file_citation(), test_bare_lowercase_word_does_not_link_to_an_unrelated_function(), test_link_to_unscanned_source_file_yields_no_edge_or_phantom(), test_mentions_resolve_to_references_edges_end_to_end(), test_reference_style_use_licenses_its_own_section()
 
 ### Community 530 - "Step_2_savlon_merge_dump.py"
 Cohesion: 0.25
@@ -3282,9 +3229,9 @@ Nodes (6): _grammar_fingerprint(), _reset_grammar_fp_cache(), test_ast_cache_dir
 Cohesion: 0.16
 Nodes (21): AnalyticsBento(), AnalyticsBentoProps, AnalyticsMetric, categoryColors, categoryMetrics, categoryMetricValue(), CategoryTotals, DateRange (+13 more)
 
-### Community 535 - "test_php_object_creation.py"
-Cohesion: 0.26
-Nodes (7): _extract(), test_cross_file_dispatcher_reaches_the_command_class(), test_dynamic_and_self_construction_produce_no_junk(), test_new_in_argument_position_links_the_message_bus_shape(), test_new_in_assignment_links_to_the_constructed_class(), test_qualified_new_names_the_last_segment(), test_static_call_resolves_to_the_actual_method_not_the_class()
+### Community 535 - "_main"
+Cohesion: 0.17
+Nodes (9): _main(), _max_server_contexts(), serve_http(), test_cli_api_key_from_env(), test_cli_defaults_to_stdio(), test_cli_http_passes_flags(), test_graph_stats_ignores_non_string_built_at_commit(), test_max_server_contexts_parsing() (+1 more)
 
 ### Community 536 - "Z_Test_3/WEB/src/components/ui/calendar.tsx"
 Cohesion: 0.18
@@ -3306,9 +3253,9 @@ Nodes (11): _calls(), _find(), _menu(), test_ambiguous_name_resolves_once_only_o
 Cohesion: 0.14
 Nodes (7): _path_dropped_input(), test_path_dropped_doc_id_keeps_both_files(), test_path_dropped_foreign_reference_edge_is_dropped_by_build(), test_path_dropped_foreign_reference_is_not_guessed(), test_path_dropped_id_stays_qualified_after_collision_disappears(), test_path_dropped_rebuild_is_idempotent(), test_path_dropped_rename_is_order_independent()
 
-### Community 541 - "_run"
-Cohesion: 0.29
-Nodes (9): _run(), test_tree_cli_absolute_root_mismatch_exits_1(), test_tree_cli_default_root_succeeds(), test_tree_cli_directory_cap_serializes_existing_schema(), check_keys(), test_tree_cli_merged_graph_renders_repo_roots(), test_tree_cli_negative_cap_does_not_write_html(), test_tree_cli_partial_match_root_succeeds() (+1 more)
+### Community 541 - "test_cpp_receiver_parameters.py"
+Cohesion: 0.26
+Nodes (7): _calls(), test_a_class_field_receiver_resolves(), test_a_shadowing_local_beats_the_parameter(), test_builtin_typed_parameters_contribute_nothing(), test_chained_receivers_stay_deferred(), test_every_parameter_form_resolves_like_the_local_does(), test_the_existing_receiver_tiers_are_unchanged()
 
 ### Community 542 - "test_explain_same_file_tie.py"
 Cohesion: 0.27
@@ -3358,9 +3305,9 @@ Nodes (10): _edges(), test_augmented_assignment_reads_the_property(), test_chang
 Cohesion: 0.29
 Nodes (9): test_absent_explicit_type_never_falls_back_to_bare_name(), test_changed_caller_keeps_unchanged_qualified_type_facts(), rebuild(), test_competing_type_preserves_explicit_receiver(), test_csharp_inherited_nested_lookup_does_not_bypass_a_missing_or_hidden_type(), test_csharp_qualified_type_respects_lexical_shadowing(), test_kotlin_import_alias_only_binds_its_local_name(), test_swift_nested_lexical_type_beats_unrelated_top_level_type() (+1 more)
 
-### Community 555 - ".install"
-Cohesion: 0.10
-Nodes (6): _caller_is_reconcile(), get(), test_production_sniffer_reads_only_the_cap(), test_sniff_headers_false_reads_nothing_for_h(), counting_open(), counting_read_bytes()
+### Community 555 - "test_php_unparsed_casts.py"
+Cohesion: 0.25
+Nodes (7): _php_blank_unparsed_casts(), _extract(), test_blanking_keeps_offsets_and_line_numbers(), test_cast_on_match_parses_and_keeps_what_follows(), test_files_without_the_pattern_extract_exactly_as_before(), test_strings_and_comments_are_never_blanked(), test_void_cast_keeps_the_call_and_parses_cleanly()
 
 ### Community 556 - "test_solidity_inherited_calls.py"
 Cohesion: 0.31
@@ -3374,9 +3321,9 @@ Nodes (10): _ids(), _norm(), _project(), _read_targets(), test_bracket_and_plain
 Cohesion: 0.29
 Nodes (9): _has_node(), _node_label(), test_ambient_string_module_quotes_stripped(), test_module_keyword_is_node(), test_namespace_is_node(), test_namespace_members_still_extracted(), test_namespace_node_not_emitted_in_js(), test_nested_namespace_name() (+1 more)
 
-### Community 559 - "test_python_subscript_type_refs.py"
-Cohesion: 0.29
-Nodes (5): _python_collect_param_refs(), _python_collect_type_refs(), _refs(), test_dotted_subscript_value_is_collected_once(), test_nested_dotted_subscript_value_is_collected_once()
+### Community 559 - "extract_dm"
+Cohesion: 0.36
+Nodes (10): extract_dm(), add_edge(), add_node(), _emit_call(), _ensure_type(), _find_child(), _read_include_path(), _type_path_text() (+2 more)
 
 ### Community 560 - "sample.razor"
 Cohesion: 0.15
@@ -3426,9 +3373,9 @@ Nodes (8): _edges_from(), _labels(), _node(), test_form_class_links_to_the_unit_
 Cohesion: 0.23
 Nodes (6): _ast_symbol_id(), _examples(), _spec_files(), test_cautionary_wrong_forms_are_actually_wrong(), test_spec_files_are_discoverable(), test_spec_node_id_examples_match_ast_extractor()
 
-### Community 573 - "_self_attr_call_targets"
-Cohesion: 0.20
-Nodes (5): _self_attr_call_targets(), test_python_self_attr_call_ambiguous_or_missing_method_adds_no_edge(), test_python_self_attr_call_resolves_across_an_import(), test_python_self_attr_call_resolves_to_constructor_class_same_file(), test_python_self_attr_call_uses_the_annotation()
+### Community 573 - "validate_graph_path"
+Cohesion: 0.18
+Nodes (7): validate_graph_path(), test_validate_graph_path_allows_inside_base(), test_validate_graph_path_blocks_traversal(), test_validate_graph_path_default_base_discovers_output_dir(), test_validate_graph_path_default_base_honours_graphify_out_override(), test_validate_graph_path_raises_if_file_missing(), test_validate_graph_path_requires_base_exists()
 
 ### Community 574 - "_md_heading_labels"
 Cohesion: 0.15
@@ -3458,17 +3405,17 @@ Nodes (7): _graph(), _inline_links(), test_a_genuinely_absent_article_is_still_s
 Cohesion: 0.24
 Nodes (6): _labels(), _run(), test_go_after_keyword_line_is_a_separator(), test_go_inside_block_comment_is_not_a_separator(), test_go_separated_tables_are_both_found(), test_semicolon_separated_tables_are_both_found()
 
-### Community 581 - "test_extract_reports_skipped_media.py"
-Cohesion: 0.42
-Nodes (5): _run(), test_media_only_corpus_reports_skipped_audio_file(), test_mixed_repo_reports_media_alongside_code(), test_no_media_prints_no_media_notice(), _write_silence_wav()
+### Community 581 - "test_js_member_call_bare_name_fallback.py"
+Cohesion: 0.40
+Nodes (8): _calls(), _extract(), test_bare_unqualified_call_is_unaffected(), test_delegating_wrapper_does_not_self_loop(), test_factory_object_sibling_call_is_unaffected(), test_receiver_call_does_not_bind_to_an_unrelated_sibling(), test_this_method_call_is_unaffected(), test_ts_typed_receiver_still_resolves_through_its_own_type()
 
 ### Community 582 - "test_ts_import_require.py"
 Cohesion: 0.33
 Nodes (8): _has_edge(), test_esm_imports_unaffected(), test_import_require_bare_module_targets_ref_stub(), test_import_require_parity_with_namespace_import(), edges_from(), test_import_require_relative_emits_file_edge(), test_import_require_single_quotes(), _write()
 
-### Community 583 - "test_detect_fastpath.py"
-Cohesion: 0.32
-Nodes (3): test_detect_rejects_outside_symlink_and_keeps_regular_file(), test_is_ignored_lexical_relative_boundaries(), test_looks_like_paper_3000_char_boundary()
+### Community 583 - "_run"
+Cohesion: 0.18
+Nodes (6): _flipped_marker_graph(), _run(), test_path_canonical_marker_graph_still_forward(), test_path_direction_recovered_from_src_tgt_markers(), test_path_relation_fallback_related_when_missing(), test_path_relation_matches_stored_edge_not_fabricated()
 
 ### Community 584 - "test_swift_macro_declarations.py"
 Cohesion: 0.39
@@ -3482,13 +3429,17 @@ Nodes (9): _edge_counts(), test_csharp_repeated_parameter_annotation_emits_one_e
 Cohesion: 0.17
 Nodes (11): description, label, placeholder, value, body, attributes, id, type (+3 more)
 
-### Community 587 - "generate_section_cards"
-Cohesion: 0.17
-Nodes (6): derive_flow_chain(), generate_overview_cards(), generate_section_cards(), preferred_edges(), section_edge_summary(), should_include_edge()
+### Community 587 - "callflow_html.py"
+Cohesion: 0.10
+Nodes (11): derive_flow_chain(), first_list(), generate_header(), generate_nav(), generate_overview_cards(), mermaid_section_id(), node_in_section(), _node_link_payload() (+3 more)
 
 ### Community 588 - "safe_file_path"
-Cohesion: 0.17
-Nodes (6): format_node_refs(), group_nodes_by_file(), humanize_label(), node_display_name(), safe_file_path(), truncate_text()
+Cohesion: 0.25
+Nodes (4): format_node_refs(), humanize_label(), node_display_name(), truncate_text()
+
+### Community 589 - "_write_nodes"
+Cohesion: 0.18
+Nodes (6): _no_such_node_graph(), test_ambiguity_hint_names_symbol_not_query(), test_path_refuses_endpoint_that_names_no_node(), test_path_still_refuses_genuinely_ambiguous_label(), test_shortest_path_tool_refuses_endpoint_that_names_no_node(), _write_nodes()
 
 ### Community 590 - "test_ts_export_type_star.py"
 Cohesion: 0.24
@@ -3502,13 +3453,13 @@ Nodes (15): _build(), _edge(), _extract(), _graph(), _names(), _rebuild_cycles()
 Cohesion: 0.27
 Nodes (6): _walk_python_tree(), _parse(), _reference_preorder(), test_deeply_nested_does_not_recurse(), test_matches_recursive_preorder(), test_visits_every_node_once()
 
-### Community 593 - "test_objc_enum_declarations.py"
-Cohesion: 0.31
-Nodes (11): _edge_labels(), test_objc_anonymous_and_bodyless_enums_mint_no_phantom(), test_objc_macro_enum_declaration_forms(), test_objc_macro_enum_preserves_members_with_attributes(), test_objc_macro_enum_preserves_original_utf8_member_lines(), test_objc_macro_enum_rejects_unrelated_and_malformed_declarations(), test_objc_macro_enum_types_and_members_survive_cache(), test_objc_macro_enum_unsupported_parts_do_not_emit_partial_enums() (+3 more)
+### Community 593 - "extract_vbnet"
+Cohesion: 0.42
+Nodes (8): extract_vbnet(), add_data_member(), add_edge(), add_node(), process_type(), scan(), type_reference(), _flatten_multiline_strings()
 
-### Community 594 - "test_blade_extractor.py"
-Cohesion: 0.48
-Nodes (5): _edge_labels(), test_blade_extends_links_view_to_its_layout(), test_blade_wire_click_binds_the_bare_method_name(), test_blade_wire_click_magic_action_is_not_bound(), test_blade_wire_click_with_a_modifier_is_still_bound()
+### Community 594 - "test_indirect_call_for_of_binding_shadow.py"
+Cohesion: 0.33
+Nodes (5): _extract_js_dir(), _indirect(), test_for_of_binding_does_not_fabricate_indirect_call(), test_for_of_destructuring_binding_shadows(), test_genuine_reference_outside_the_loop_still_emits()
 
 ### Community 595 - "test_msbuild_dir_evidence.py"
 Cohesion: 0.26
@@ -3516,7 +3467,7 @@ Nodes (8): _scanned(), _sdk_project(), test_built_sdk_project_prunes_obj_and_bin
 
 ### Community 596 - "test_update_lock_contention.py"
 Cohesion: 0.06
-Nodes (30): _drain_pending(), _drain_pending_full(), _drain_pending_incremental(), _queue_pending(), _queue_pending_full(), _artifacts(), built(), _contend() (+22 more)
+Nodes (30): _drain_pending_full(), _drain_pending_incremental(), _queue_pending_full(), _rebuild_lock(), _win_try_lock(), _artifacts(), built(), _contend() (+22 more)
 
 ### Community 597 - "hooks"
 Cohesion: 0.17
@@ -3529,10 +3480,6 @@ Nodes (5): LOCAL_CONST, readCookie(), writeCookie(), basePathRewrite(), getFullU
 ### Community 599 - "importlib"
 Cohesion: 0.24
 Nodes (6): test_claude_base_url_and_model_env_override(), test_claude_defaults_without_env(), _needs(), test_graphify_openai_model_wins_over_openai_model(), test_openai_base_url_and_model_env_override(), test_openai_defaults_without_env()
-
-### Community 600 - "test_cpp_incremental_type_resolution.py"
-Cohesion: 0.48
-Nodes (4): _assert_call(), _corpus(), test_cli_extract_retains_unchanged_cpp_type_facts(), test_watcher_rebuild_retains_unchanged_cpp_type_facts()
 
 ### Community 601 - "test_warm_cache_from_another_root_does_not_leak_that_root"
 Cohesion: 0.20
@@ -3614,25 +3561,25 @@ Nodes (8): _contains(), _has_node(), test_async_generator_declaration_is_node(),
 Cohesion: 0.26
 Nodes (5): _extract(), _labels(), test_cts_uses_the_typescript_grammar(), test_mts_uses_the_typescript_grammar(), test_uppercase_typescript_extensions_use_typescript_grammar()
 
-### Community 621 - "test_ruby_bare_self_send_calls.py"
-Cohesion: 0.37
-Nodes (11): _calls(), _extract(), _labels(), test_a_block_parameter_read_is_not_a_call(), test_a_local_variable_read_is_not_a_call(), test_a_parameter_read_is_not_a_call(), test_bare_call_as_an_argument_is_a_call(), test_bare_call_between_module_methods_is_a_call() (+3 more)
+### Community 621 - "tempfile"
+Cohesion: 0.06
+Nodes (49): _extract(), _labels(), _rel(), test_data_member_is_still_a_field(), test_declared_virtual_and_prototype_are_methods(), test_override_definition_shares_the_declaration_node(), test_pure_virtual_method_is_a_method_node(), _extract_source() (+41 more)
 
 ### Community 622 - "derive_sections_from_communities"
 Cohesion: 0.18
 Nodes (7): build_community_index(), _community_text(), derive_sections_from_communities(), _rank_grouped_sections(), test_derive_sections_groups_by_architecture_keywords(), test_derive_sections_preserves_keyword_boundaries_and_ties(), test_derive_sections_releases_previous_community_text()
 
-### Community 623 - "_save_checkout_manifest"
-Cohesion: 0.20
-Nodes (7): _save_checkout_manifest(), test_save_manifest_drops_other_checkout_keys_mixed_with_relative_keys(), test_save_manifest_move_has_no_absolute_key_when_scan_corpus_is_set(), test_save_manifest_move_has_no_absolute_key_when_scan_corpus_is_unset(), test_save_manifest_reclone_drops_other_checkout_when_scan_corpus_is_set(), test_save_manifest_subset_save_keeps_other_checkout_absolute_keys(), _write_checkout_files()
+### Community 623 - "test_file_truncation_warning.py"
+Cohesion: 0.28
+Nodes (4): _reset_warn_flag(), test_read_files_exceeding_char_cap_warns(), test_read_files_under_char_cap_does_not_warn(), test_read_files_warns_once_across_multiple_oversized_files()
 
-### Community 624 - "test_resolution_one_parse_per_file.py"
-Cohesion: 0.33
-Nodes (3): test_java_import_rows_keep_every_form(), test_js_facts_hold_one_file_at_a_time(), _watch_parses()
+### Community 624 - "test_path_endpoint_selects_named_node"
+Cohesion: 0.25
+Nodes (4): test_path_endpoint_selects_named_node(), test_path_refuses_ambiguous_endpoint(), test_shortest_path_tool_refuses_ambiguous_endpoint(), _twin_method_graph()
 
-### Community 625 - "parse_memory_doc"
-Cohesion: 0.18
-Nodes (6): parse_memory_doc(), _yaml_unescape(), test_parse_handles_crlf(), test_parse_returns_none_for_foreign_doc(), test_parse_round_trips_a_saved_doc(), test_round_trip_survives_backslash_newline_and_quoted_node()
+### Community 625 - "load_memory_docs"
+Cohesion: 0.09
+Nodes (13): load_memory_docs(), parse_memory_doc(), _yaml_unescape(), test_dead_ends_and_corrections_follow_doc_order(), test_lessons_artifact_cannot_be_globbed_back_into_memory(), test_load_memory_docs_missing_dir_is_empty(), test_load_memory_docs_orders_by_date_then_filename(), test_load_memory_docs_skips_foreign_and_sorts() (+5 more)
 
 ### Community 626 - "TMainForm"
 Cohesion: 0.18
@@ -3702,9 +3649,9 @@ Nodes (7): _extractors(), _method_edges_from(), _node(), test_operator_is_not_wr
 Cohesion: 0.29
 Nodes (7): _calls(), test_classmethod_calling_imported_function_of_same_name(), test_method_calling_same_file_module_function_of_same_name(), test_module_function_recursion_still_links_to_itself(), test_nested_function_in_method_skips_the_method(), test_plain_method_calling_imported_function_of_same_name(), test_self_method_call_still_resolves()
 
-### Community 643 - "test_llm_null_token_counts.py"
-Cohesion: 0.12
-Nodes (10): fake_falkordb(), fake_neo4j(), _RecordingTarget, _fake_anthropic_null_usage(), _fake_boto3_null_usage(), _fake_openai_null_usage(), test_azure_null_token_counts_coerced_to_zero(), test_bedrock_null_token_counts_coerced_to_zero() (+2 more)
+### Community 643 - "test_symlinked_root_source_file.py"
+Cohesion: 0.42
+Nodes (5): _extract(), _linked_root(), test_pruning_a_deleted_page_keeps_the_reextracted_one(), test_same_basename_files_stay_distinct_under_a_symlinked_root(), test_source_file_is_repo_relative_under_a_symlinked_root()
 
 ### Community 644 - "test_python_module_call_exact_name.py"
 Cohesion: 0.35
@@ -3742,9 +3689,9 @@ Nodes (9): _assert_silent(), _extract(), _labels(), test_ts_generic_tagged_templ
 Cohesion: 0.35
 Nodes (8): _calls(), test_direct_property_call_does_not_guess_from_unknown_receiver(), test_direct_property_call_resolves_exact_member_in_callback(), test_direct_property_call_resolves_imported_pick_and_barrel(), test_property_alias_resolves_calls_in_callback(), test_property_alias_takes_precedence_over_file_wide_receiver_type(), test_property_alias_uses_lexical_bindings_at_declaration_and_call(), test_unsupported_shapes_do_not_guess_from_property_or_method_name()
 
-### Community 653 - "test_extract_allow_partial_continues_past_ast_failure"
-Cohesion: 0.18
-Nodes (5): test_extract_allow_partial_continues_past_ast_failure(), _one_chunk_succeeded(), test_extract_exits_nonzero_when_ast_extraction_raises(), _ast_failed(), test_extract_succeeds_when_at_least_one_chunk_completes()
+### Community 653 - "_make_corpus"
+Cohesion: 0.06
+Nodes (18): _make_corpus(), _recording_extractor(), test_extract_allow_partial_continues_past_ast_failure(), _one_chunk_succeeded(), test_extract_exits_nonzero_when_all_semantic_chunks_fail(), test_extract_exits_nonzero_when_ast_extraction_raises(), _ast_failed(), test_extract_force_flag_redispatches_and_stamps_manifest() (+10 more)
 
 ### Community 654 - "TSampleF"
 Cohesion: 0.24
@@ -3770,17 +3717,17 @@ Nodes (7): _calls(), _extract(), _ids_by_label(), _one(), test_bang_and_dunder_t
 Cohesion: 0.53
 Nodes (7): _edges(), _extract(), _file_node(), test_intra_module_import_reaches_every_file_of_the_package(), test_repoint_keeps_the_call_edge_and_adds_no_self_import(), test_stdlib_and_external_imports_stay_sinks(), _write_module()
 
-### Community 660 - "test_ts_factory_call_ownership.py"
-Cohesion: 0.38
-Nodes (3): test_factory_method_ids_and_local_bindings_follow_their_owners(), test_returned_arrows_keep_the_factory_receiver(), test_returned_factory_methods_own_their_calls()
+### Community 660 - "test_case_sensitive_resolution.py"
+Cohesion: 0.54
+Nodes (6): _extract(), _labels(), test_case_sensitive_cross_file_ref_respects_case(), test_exact_case_cross_file_still_resolves(), test_php_case_insensitive_resolution_preserved(), test_python_Path_does_not_resolve_to_shell_PATH()
 
 ### Community 661 - "compilerOptions"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleResolution, noEmit (+10 more)
 
 ### Community 662 - "label_communities_by_hub"
-Cohesion: 0.26
-Nodes (11): community_member_sigs(), label_communities_by_hub(), _g(), test_absent_members_fall_back_to_placeholder(), test_community_member_sigs_are_deterministic_and_order_independent(), test_community_member_sigs_change_when_membership_changes(), test_labels_by_highest_degree_hub(), test_multiple_communities_each_get_their_own_hub() (+3 more)
+Cohesion: 0.17
+Nodes (13): community_member_sigs(), label_communities_by_hub(), label_still_applies(), _store_cached_partition(), _g(), test_absent_members_fall_back_to_placeholder(), test_community_member_sigs_are_deterministic_and_order_independent(), test_community_member_sigs_change_when_membership_changes() (+5 more)
 
 ### Community 663 - "test_java_enum_members.py"
 Cohesion: 0.36
@@ -3815,16 +3762,16 @@ Cohesion: 0.29
 Nodes (6): _build(), test_a_real_in_repo_import_still_resolves(), test_a_same_named_module_in_another_package_still_resolves(), test_external_base_aliased_in_a_same_named_module_is_not_a_self_loop(), test_uses_of_the_alias_do_not_point_at_the_local_class(), test_warm_rebuild_keeps_the_fix()
 
 ### Community 671 - "_unescape_bash_dq"
-Cohesion: 0.24
-Nodes (5): _python_step_bodies(), test_powershell_translator_rejects_unknown_bash(), _rm_to_remove_item(), _translate_bash_block(), _unescape_bash_dq()
-
-### Community 672 - "test_ast_ownership_does_not_evict_fail_closed_preserved_node"
 Cohesion: 0.15
-Nodes (5): test_ast_ownership_does_not_evict_fail_closed_preserved_node(), test_full_rebuild_preserves_alive_source_removed_from_detected_corpus(), test_shrink_involving_fail_closed_sources_does_not_deadlock_shrink_guard(), test_update_keeps_alive_file_dropped_from_corpus_without_ignore_rule(), narrowed()
+Nodes (8): _python_step_bodies(), test_powershell_translator_rejects_unknown_bash(), test_windows_python_step_bodies_match_posix_verbatim(), _core_to_powershell(), _rm_to_remove_item(), _translate_bash_block(), _translate_prose_line(), _unescape_bash_dq()
 
-### Community 673 - "collect_files"
-Cohesion: 0.10
-Nodes (20): collect_files(), _ignored(), test_collect_files_keeps_coverage_code_namespace(), _legacy_collect_files(), test_case_insensitive_suffix_filtering(), test_collect_files_follows_symlinked_directory(), test_collect_files_from_dir(), test_collect_files_handles_circular_symlinks() (+12 more)
+### Community 672 - "test_cross_repo_external_call_guards.py"
+Cohesion: 0.29
+Nodes (3): _graph(), test_cross_repo_calls_honor_csharp_using_visibility(), test_real_csharp_external_receiver_does_not_bind_to_unrelated_repo_type()
+
+### Community 673 - "test_tsconfig_declaration_targets.py"
+Cohesion: 0.38
+Nodes (6): _edges(), test_exact_paths_alias_references_its_file(), test_external_or_missing_extends_keeps_its_stub(), test_local_extends_points_at_the_real_config(), test_paths_use_baseurl_inherited_through_extends(), test_wildcard_or_missing_paths_target_gets_no_edge()
 
 ### Community 674 - "test_kotlin_interface_dispatch.py"
 Cohesion: 0.40
@@ -3846,9 +3793,9 @@ Nodes (3): _method_name(), resolve_dfm_handlers(), _sibling_unit_files()
 Cohesion: 0.16
 Nodes (15): axisDateLabel(), ChartMetric, ChartPoint, dateLabel(), DateRange, HoverTraceBarChart(), formatPointAxisLabel(), HoverTraceBarChartProps (+7 more)
 
-### Community 679 - "lessons_fresh"
-Cohesion: 0.25
-Nodes (6): lessons_fresh(), test_lessons_fresh_false_when_graph_newer(), test_lessons_fresh_false_when_graph_sidecar_newer(), test_lessons_fresh_false_when_memory_newer(), test_lessons_fresh_missing_output_is_not_fresh(), test_lessons_fresh_true_when_output_newer_than_inputs()
+### Community 679 - "test_java_anonymous_class.py"
+Cohesion: 0.57
+Nodes (6): _edges(), _extract(), _find(), test_anonymous_class_member_call_resolves_to_enclosing_method(), test_anonymous_class_members_get_nodes_and_method_edges(), test_two_anonymous_classes_in_one_method_do_not_collide()
 
 ### Community 680 - "Widget"
 Cohesion: 0.28
@@ -3874,17 +3821,13 @@ Nodes (6): dot3(), saxpy(), Vec3, x, y, z
 Cohesion: 0.22
 Nodes (8): compilerOptions, module, outDir, strict, target, extends, include, @tsconfig/strictest/tsconfig.json
 
-### Community 687 - "test_rust_in_file_call_binding.py"
-Cohesion: 0.42
-Nodes (8): _edges(), test_bare_call_never_binds_to_a_method_and_member_call_never_to_a_free_fn(), test_call_on_a_type_the_file_does_not_implement_gets_no_edge(), test_enum_variant_constructor_is_still_a_reference(), test_primitive_and_path_qualified_impl_types_bind(), test_self_call_binds_to_the_callers_own_type(), test_self_call_to_another_files_impl_still_resolves(), test_type_qualified_call_binds_to_that_types_method()
+### Community 687 - "_cross_file_symbol_graph"
+Cohesion: 0.25
+Nodes (4): _cross_file_symbol_graph(), test_path_scoped_endpoint_honors_file_qualifier(), test_path_scoped_endpoint_refuses_when_file_has_no_symbol(), test_shortest_path_tool_refuses_scoped_endpoint_miss()
 
 ### Community 688 - "test_cpp_member_call_by_receiver_type.py"
 Cohesion: 0.36
 Nodes (6): _calls(), test_a_local_in_one_function_does_not_retype_a_parameter_in_another(), test_auto_receiver_keeps_its_in_file_binding(), test_base_pointer_call_reaches_the_base_method(), test_this_call_keeps_in_file_binding(), test_typed_local_receiver_still_resolves()
-
-### Community 689 - "test_variadic_param_refs.py"
-Cohesion: 0.52
-Nodes (3): _refs_to_opt(), test_a_variadic_parameter_references_its_type(), test_an_ordinary_parameter_still_references_its_type()
 
 ### Community 690 - "test_cross_language_call_resolution.py"
 Cohesion: 0.58
@@ -3910,9 +3853,13 @@ Nodes (12): ComparisonValue, metricValue(), PeriodComparisonDataRow, PeriodCompa
 Cohesion: 0.36
 Nodes (6): _extract(), test_exported_destructure_emits_one_node_per_name(), test_renamed_property_exports_under_its_key_not_its_local_alias(), test_rest_pattern_is_skipped_not_mangled(), test_single_name_import_resolves_to_its_own_node(), test_unexported_require_destructure_does_not_create_a_colliding_node()
 
-### Community 696 - "_crossfile_fileanchored_blocked"
-Cohesion: 0.40
-Nodes (5): _crossfile_fileanchored_blocked(), _crossfile_join(), _crossfile_union(), _get_prot(), _union_with_prot()
+### Community 696 - "test_python_reexport_type_binding.py"
+Cohesion: 0.43
+Nodes (4): _edge_set(), _settings_stub_count(), test_reexported_type_reference_binds_to_single_located_def(), test_unresolved_type_references_coalesce_to_unique_def()
+
+### Community 697 - "test_skill_codex_semantic_merge.py"
+Cohesion: 0.39
+Nodes (5): _codex_skill(), _python_blocks(), _run(), test_codex_b2_persists_each_result_and_fails_closed(), test_codex_chunk_results_survive_b3_merge_cache_and_all_cached_rerun()
 
 ### Community 698 - "test_python_aliased_call_in_method.py"
 Cohesion: 0.36
@@ -3934,45 +3881,41 @@ Nodes (7): _check_trait_edges(), test_fn_sugar_supertrait_does_not_inherit_its_p
 Cohesion: 0.09
 Nodes (12): _copy_in_tmp(), fake_progressive_bundle(), _has_real_bundle(), _install_via_entrypoint(), test_amp_project_install_at_agents_path(), test_amp_user_install_at_corrected_agents_path(), test_install_entrypoint_roundtrip_for_progressive_and_monolith(), test_interrupted_references_staging_self_heals() (+4 more)
 
-### Community 704 - "semantic_cleanup.py"
-Cohesion: 0.25
-Nodes (4): _normalize_hyperedge_members(), _append_rationale_attr(), _is_sentence_like_rationale_label(), _validate_semantic_id()
+### Community 703 - "test_skill_part_a_explicit_root.py"
+Cohesion: 0.29
+Nodes (3): _split_hosts(), test_relocating_only_the_cache_does_not_rename_part_a_nodes(), test_split_hosts_are_discovered()
 
 ### Community 705 - "first_present"
 Cohesion: 0.29
 Nodes (4): endpoint_id(), first_present(), normalize_edge(), normalize_node()
 
-### Community 706 - "_content_token_swap"
-Cohesion: 0.25
-Nodes (4): _content_token_swap(), _same_word_variant(), test_content_token_swap_helper(), test_same_word_variant_helper()
+### Community 707 - "test_qualified_annotation_stub_bind.py"
+Cohesion: 0.43
+Nodes (3): _edge_set(), test_bare_underscore_class_does_not_absorb_sibling_reference(), test_qualified_annotation_does_not_bind_to_private_local_class()
 
 ### Community 708 - "test_cycles_cli.py"
 Cohesion: 0.36
 Nodes (10): _run(), test_cycles_cli_aliases_and_empty_graph(), test_cycles_cli_json(), test_cycles_cli_max_length_and_top(), test_cycles_cli_missing_graph_errors(), test_cycles_cli_rejects_invalid_bounds(), test_cycles_cli_text_output(), test_cycles_cli_top_zero_returns_no_cycles() (+2 more)
 
-### Community 709 - "_parse_label_response"
-Cohesion: 0.25
-Nodes (4): _decode_json_string_body(), _parse_label_response(), test_parse_label_response_salvage_decodes_json_escapes(), test_parse_label_response_salvage_keeps_value_with_invalid_escape()
+### Community 709 - "test_extract_js_destructured_require_named_symbols"
+Cohesion: 0.33
+Nodes (3): _cjs_require_with_targets(), test_extract_js_destructured_require_named_symbols(), test_extract_js_member_require_emits_property_symbol()
 
 ### Community 710 - "pi/package.json"
 Cohesion: 0.25
 Nodes (7): description, license, name, pi, extensions, private, type
 
-### Community 712 - "load_memory_docs"
-Cohesion: 0.25
-Nodes (5): load_memory_docs(), test_dead_ends_and_corrections_follow_doc_order(), test_load_memory_docs_missing_dir_is_empty(), test_load_memory_docs_orders_by_date_then_filename(), test_load_memory_docs_skips_foreign_and_sorts()
-
-### Community 713 - "load_validated_semantic_fragment"
-Cohesion: 0.25
-Nodes (4): load_validated_semantic_fragment(), test_load_validated_semantic_fragment_accepts_valid(), test_load_validated_semantic_fragment_rejects_invalid_json(), test_load_validated_semantic_fragment_rejects_oversize_before_parse()
+### Community 713 - "_normalizing_decoy_graph"
+Cohesion: 0.33
+Nodes (3): _normalizing_decoy_graph(), test_path_accepts_exact_node_id_over_normalizing_decoy(), test_shortest_path_tool_accepts_exact_node_id_over_normalizing_decoy()
 
 ### Community 714 - "TPanel"
 Cohesion: 0.25
 Nodes (5): TButton, TPanel, TLabel, TSampleForm, TTimer
 
-### Community 716 - "test_go_interface_dispatch.py"
-Cohesion: 0.25
-Nodes (13): _extract(), _find(), _reachable(), test_a_non_go_interface_is_untouched(), test_a_type_missing_one_method_does_not_implement(), test_embedded_interface_methods_are_required(), test_empty_interface_is_ignored(), test_interface_embedding_an_external_interface_is_skipped() (+5 more)
+### Community 716 - "test_endpoint_falls_back_to_score_head"
+Cohesion: 0.33
+Nodes (3): test_endpoint_falls_back_to_score_head(), test_endpoint_prefers_full_token_match(), _write_misranking_graph()
 
 ### Community 717 - "test_pr10_csharp_overrides.py"
 Cohesion: 0.67
@@ -3987,16 +3930,12 @@ Cohesion: 0.54
 Nodes (5): _edges(), _graph(), test_defdelegate_defines_functions(), test_defdelegate_leaves_no_dangling_edges(), test_defdelegate_same_module_calls_resolve()
 
 ### Community 720 - "_plant_skill_tree"
-Cohesion: 0.21
-Nodes (5): _plant_skill_tree(), test_bare_call_still_removes_global(), test_project_dir_call_never_touches_global(), test_project_true_removes_only_project_tree(), test_remove_user_skill_opt_in_with_project_dir()
+Cohesion: 0.18
+Nodes (6): _plant_skill_tree(), test_bare_call_still_removes_global(), test_project_dir_call_never_touches_global(), test_project_true_removes_only_project_tree(), test_project_uninstall_codebuddy_spares_global(), test_remove_user_skill_opt_in_with_project_dir()
 
-### Community 721 - "test_zero_node_no_cache.py"
+### Community 721 - "_same_file_twin_graph"
 Cohesion: 0.33
-Nodes (3): test_no_warning_when_all_files_produce_nodes(), test_normal_file_still_cached(), test_zero_node_result_not_cached_then_self_heals()
-
-### Community 722 - "_resolve_cross_file_imports"
-Cohesion: 0.70
-Nodes (4): _resolve_cross_file_imports(), resolve_import(), _text(), visit()
+Nodes (3): _same_file_twin_graph(), test_path_refuses_same_file_duplicate_endpoint(), test_path_same_file_endpoints_still_resolve()
 
 ### Community 723 - "test_js_module_level_anonymous_calls.py"
 Cohesion: 0.39
@@ -4018,9 +3957,9 @@ Nodes (7): _by_label(), test_settings_bracket_form_links(), test_settings_global
 Cohesion: 0.57
 Nodes (5): _corpus(), _run(), test_extract_no_cluster_omits_run_only_keys(), test_run_only_keys_are_the_ones_extract_returns(), test_update_no_cluster_first_build_matches_a_rebuild()
 
-### Community 729 - "test_cpp_method_declarations.py"
-Cohesion: 0.47
-Nodes (7): _extract(), _labels(), _rel(), test_data_member_is_still_a_field(), test_declared_virtual_and_prototype_are_methods(), test_override_definition_shares_the_declaration_node(), test_pure_virtual_method_is_a_method_node()
+### Community 728 - "_section"
+Cohesion: 0.67
+Nodes (3): _section(), test_uninstall_empties_symlink_target_and_keeps_link(), test_uninstall_still_deletes_a_regular_file_left_empty()
 
 ### Community 730 - "test_merge_does_not_delete_an_unrelated_node_sharing_a_half_id"
 Cohesion: 0.22
@@ -4058,10 +3997,6 @@ Nodes (4): _same_file_pair(), test_prefix_derived_word_is_not_merged_as_a_typo()
 Cohesion: 0.35
 Nodes (7): _call_edges(), _check_calls(), test_lambda_parameter_blocks_local_edges_and_corpus_candidates(), test_lambda_parameter_stays_shadowed_when_a_collision_is_removed_and_restored(), check_rebuild(), test_lambda_shadowing_uses_python_identifier_identity(), _write_corpus()
 
-### Community 742 - "test_scala_abstract_methods.py"
-Cohesion: 0.50
-Nodes (7): _calls(), _extract(), _method_edge(), test_abstract_class_deferred_method_is_a_node(), test_deferred_method_with_params_is_a_node(), test_deferred_method_without_parens_is_a_node(), test_pure_interface_trait_keeps_every_contract_method()
-
 ### Community 743 - "test_js_require_external_package_call.py"
 Cohesion: 0.48
 Nodes (3): test_a_resolvable_require_still_suppresses_its_binding_node(), test_new_through_an_external_package_require_stays_visible(), _write()
@@ -4074,10 +4009,6 @@ Nodes (4): test_label_cli_drops_sentinel_and_bare_key_echoes(), test_label_cli_m
 Cohesion: 0.29
 Nodes (4): _atx_headings(), test_markdown_heading_closing_sequence_is_not_part_of_the_label(), test_markdown_heading_indented_up_to_three_spaces_is_a_heading(), test_markdown_heading_keeps_a_hash_that_is_part_of_the_text()
 
-### Community 746 - "_run_isolated"
-Cohesion: 0.29
-Nodes (3): _run_isolated(), test_cited_file_fallback_respects_explicit_relative_discipline(), test_file_citation_evidence_survives_a_rebuild()
-
 ### Community 747 - "test_go_method_declaration_emits_refs_only_when_name_present"
 Cohesion: 0.38
 Nodes (5): test_go_method_declaration_emits_refs_only_when_name_present(), _guarded_by_name_node(), _is_guarded(), _stmt_chain(), _is_early_return_on_falsy_name_node()
@@ -4085,10 +4016,6 @@ Nodes (5): test_go_method_declaration_emits_refs_only_when_name_present(), _guar
 ### Community 748 - "test_python_nested_class_identity.py"
 Cohesion: 0.48
 Nodes (5): _extract(), test_nested_class_decorators_and_docstrings_have_real_owners(), test_nested_class_identity_is_stable_across_cache_and_checkout(), test_same_name_as_parent_has_distinct_identity(), test_same_named_nested_classes_keep_nodes_methods_and_parent()
-
-### Community 749 - "test_extract_warns_sql_grammar_failed_to_load"
-Cohesion: 0.50
-Nodes (3): test_extract_sql_reports_load_failure_not_missing(), _broken_import(), test_extract_warns_sql_grammar_failed_to_load()
 
 ### Community 751 - "sample_doctest.cpp"
 Cohesion: 0.33
@@ -4118,10 +4045,6 @@ Nodes (8): find_unique_python_symbol(), ImportedSymbol, _module_stem(), parse_py
 Cohesion: 0.60
 Nodes (4): _extract(), _node(), test_delegate_is_a_sourced_node_not_a_sourceless_stub(), test_namespaced_delegate_is_scoped_and_sourced()
 
-### Community 762 - "test_pascal_resolution.py"
-Cohesion: 0.31
-Nodes (6): _call_edge(), _find_raw_call(), _labels(), test_calls_resolve_across_files_via_inherits_chain(), test_cross_file_calls_do_not_cross_unrelated_classes(), test_single_file_extraction_reports_unresolved_inherited_call()
-
 ### Community 764 - "_assert_wiki_complete"
 Cohesion: 0.20
 Nodes (4): _assert_wiki_complete(), test_to_wiki_unicode_case_fold_collision_keeps_both_articles(), test_to_wiki_unicode_case_fold_relabel_removes_stale_twin(), test_to_wiki_unicode_case_fold_repeat_export_is_stable()
@@ -4129,14 +4052,6 @@ Nodes (4): _assert_wiki_complete(), test_to_wiki_unicode_case_fold_collision_kee
 ### Community 765 - "test_go_package_var_calls.py"
 Cohesion: 0.53
 Nodes (4): _calls(), test_a_call_inside_a_package_level_var_closure_is_credited_to_the_file(), test_a_same_file_call_in_a_package_level_var_initialiser_is_credited_to_the_file(), test_a_var_declared_inside_a_function_stays_with_the_function()
-
-### Community 766 - "test_ts_abstract_methods.py"
-Cohesion: 0.47
-Nodes (7): _calls(), _extract(), _method_edge(), test_abstract_and_concrete_methods_both_present(), test_abstract_method_becomes_a_node(), test_abstract_method_parity_with_interface_method(), test_call_through_abstract_type_resolves_to_the_declaration()
-
-### Community 767 - "load_learning_overlay"
-Cohesion: 0.28
-Nodes (4): load_learning_overlay(), load_learning_for_report(), test_learning_overlay_ignores_non_object_root(), test_learning_overlay_keeps_valid_entries_beside_malformed_source()
 
 ### Community 768 - "_unresolved"
 Cohesion: 0.33
@@ -4190,25 +4105,17 @@ Nodes (8): _calls(), test_path_directed_backwards_is_no_path(), test_path_direct
 Cohesion: 0.21
 Nodes (5): terminalRunnerPlugin(), appendOutput(), rebuildDashboardData(), refreshDashboardData(), updateLookup()
 
-### Community 793 - "raw/models.py"
-Cohesion: 0.17
-Nodes (4): CookieConflict, HTTPError, HTTPStatusError, InvalidURL
-
 ### Community 794 - "test_manifest_tomli_required.py"
-Cohesion: 0.10
-Nodes (14): _coerce_deps(), _load_toml_module(), _parse_apm(), _parse_cargo(), _parse_gomod(), _parse_pom(), _parse_pyproject(), _pep508_name() (+6 more)
+Cohesion: 0.08
+Nodes (21): _coerce_deps(), _load_toml_module(), _parse_apm(), _parse_apm_fallback(), _parse_cargo(), _parse_gomod(), _parse_pyproject(), _pep508_name() (+13 more)
 
-### Community 798 - "detect.py"
-Cohesion: 0.02
-Nodes (71): _auto_follow_symlinks(), classify_manifest_deletions(), convert_office_file(), count_words(), _ignored_for_scan(), _docx_blocks(), _docx_cell_markdown(), _docx_children() (+63 more)
+### Community 798 - "graphify/__init__.py"
+Cohesion: 0.03
+Nodes (46): convert_office_file(), count_words(), _wc(), extract_pdf_text(), _file_within_size_cap(), xlsx_to_markdown(), _zip_within_caps(), test_count_words_does_not_read_binary_media() (+38 more)
 
 ### Community 800 - "test_indirect_dispatch_getattr.py"
 Cohesion: 0.38
 Nodes (10): _extract(), _ind(), test_dynamic_getattr_names_emit_nothing(), test_getattr_feeds_affected(), test_getattr_non_callable_name_emits_nothing(), test_getattr_string_literal_emits_indirect_call(), test_getattr_string_not_shadowed_by_param(), test_getattr_with_default_emits() (+2 more)
-
-### Community 801 - "test_python_imported_call_caller_collision.py"
-Cohesion: 0.33
-Nodes (6): _call_edges(), _extract(), test_both_declarations_survive_as_distinct_nodes(), test_class_field_reference_stays_on_the_class_not_a_method(), test_private_main_call_not_attributed_to_public_main(), test_underscore_sibling_without_collision_is_unchanged()
 
 ### Community 804 - "test_html_theme.py"
 Cohesion: 0.38
@@ -4222,13 +4129,9 @@ Nodes (3): SAMPLE, HELPER-PARA, MAIN-PARA
 Cohesion: 0.83
 Nodes (3): App(), fmtCount(), fmtDate()
 
-### Community 811 - "test_sql_oracle_editionable.py"
-Cohesion: 0.36
-Nodes (4): _graph(), test_edition_keyword_matches_plain_ddl(), test_edition_trigger_keeps_its_subject_table(), test_edition_word_alone_is_not_a_routine()
-
 ### Community 812 - "render_always_on"
-Cohesion: 0.24
-Nodes (5): test_always_on_renders_six_blocks(), test_always_on_roundtrip_is_byte_faithful(), _always_on_constants(), always_on_roundtrip(), render_always_on()
+Cohesion: 0.14
+Nodes (7): test_always_on_renders_six_blocks(), test_always_on_roundtrip_is_byte_faithful(), _always_on_constants(), always_on_roundtrip(), bless(), _expected_path(), render_always_on()
 
 ### Community 813 - "_init_git_repo"
 Cohesion: 0.33
@@ -4237,14 +4140,6 @@ Nodes (3): _init_git_repo(), test_cluster_only_preserves_built_at_commit_from_no
 ### Community 816 - "MainViewModel"
 Cohesion: 0.40
 Nodes (3): MainViewModel, MainWindow, Window
-
-### Community 827 - "test_ignored_dir_pruned_walk_never_lists_contents"
-Cohesion: 0.33
-Nodes (3): test_ignored_dir_pruned_walk_never_lists_contents(), test_negation_does_not_disable_directory_pruning(), tracking_walk()
-
-### Community 832 - "test_ollama_retry_cap.py"
-Cohesion: 0.39
-Nodes (5): _capture_client_kwargs(), test_api_timeout_is_passed_to_client(), test_cloud_backend_keeps_default_retries(), test_ollama_defaults_to_zero_sdk_retries(), test_ollama_honors_explicit_max_retries()
 
 ### Community 835 - "I:\\games\\raid\\siege-web\\.worktrees\\experiment-graphify-dry-run-doc\\backend\\alembic\\env.py"
 Cohesion: 0.67
@@ -4894,13 +4789,13 @@ Nodes (3): _extract(), _node(), test_typealias_is_a_sourced_node_not_a_sourceles
 Cohesion: 0.33
 Nodes (3): _append_duplicate_config_entries(), test_hooks_dir_duplicate_config_keys_honor_custom_hookspath(), test_hooks_dir_no_warning_on_duplicate_config_keys()
 
-### Community 1002 - "test_rebuild_code_sidecar_writes_are_atomic_and_labels_first"
-Cohesion: 0.53
-Nodes (5): test_rebuild_code_sidecar_writes_are_atomic_and_labels_first(), _label(), _tracking_open(), _tracking_replace(), _tracking_write_text()
-
 ### Community 1003 - "test_ts_new_expression_calls.py"
 Cohesion: 0.47
 Nodes (6): _calls(), test_js_new_expression_emits_calls_edge(), test_ts_member_new_expression_raw_calls(), test_ts_new_expression_emits_calls_edge_in_file(), test_ts_new_expression_resolves_cross_file(), test_tsx_new_expression_emits_calls_edge()
+
+### Community 1004 - "scip_ingest.py"
+Cohesion: 0.11
+Nodes (12): _build_scip_metadata(), _coerce_str(), _emit_relationships(), _emit_symbol_node(), _first_occurrence_line(), _is_true(), _resolve_relationship_target(), _scip_kind_to_file_type() (+4 more)
 
 ### Community 1006 - "test_pi_guard_install.py"
 Cohesion: 0.22
@@ -4909,14 +4804,6 @@ Nodes (3): test_pi_guard_delegates_to_host_and_propagates_failure(), test_pi_gua
 ### Community 1007 - "test_incremental_rebuild_preserves_call_to_unchanged_typescript_target"
 Cohesion: 0.50
 Nodes (3): test_incremental_rebuild_preserves_call_to_unchanged_typescript_target(), has_call(), node_id()
-
-### Community 1008 - "_wc"
-Cohesion: 0.50
-Nodes (3): _wc(), cache_root(), tmp_file()
-
-### Community 1011 - "_topology_signature_for_compare"
-Cohesion: 0.40
-Nodes (3): _topology_signature_for_compare(), _combine(), _elem_digest()
 
 ### Community 1032 - "_rename"
 Cohesion: 0.40
@@ -4938,6 +4825,10 @@ Nodes (4): buildCommand, framework, outputDirectory, rewrites
 Cohesion: 0.40
 Nodes (4): buildCommand, framework, outputDirectory, rewrites
 
+### Community 1043 - "test_scip_ingest.py"
+Cohesion: 0.06
+Nodes (17): test_document_entry_non_dict_is_skipped(), test_duplicate_local_symbol_resolves_to_same_document(), test_duplicate_same_document_definition_does_not_create_false_ambiguity(), test_ingest_document_without_language_defaults_to_function_param(), test_ingest_documents_not_a_list_is_skipped(), test_ingest_empty_doc_returns_empty_lists(), test_ingest_node_metadata_control_chars_stripped(), test_ingest_node_metadata_html_escaped() (+9 more)
+
 ### Community 1057 - "walk_manifest"
 Cohesion: 0.47
 Nodes (5): walk_manifest(), _collect_string_nodes(), find_modulename_entries(), _psd1_collect_string_literals(), _walk()
@@ -4952,22 +4843,22 @@ Nodes (5): walk_manifest(), _collect_string_nodes(), find_modulename_entries(), 
 
 ## Knowledge Gaps
 - **112 isolated node(s):** `Invoice.Tax`, `TaxConverter`, `StackPanel`, `User.Name`, `Order.Total` (+107 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 9690 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **196 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 9691 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **167 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `extract()` connect `extract` to `test_extract.py`, `extract.py`, `pathlib`, `test_languages.py`, `build_from_json`, `test_build.py`, `test_watch.py`, `extract_js`, `test_js_import_resolution.py`, `_edge_labels`, `gen.py`, `build`, `test_ruby_resolution.py`, `_single_file_call_pairs`, `test_multilang.py`, `write_text_atomic`, `test_import_self_loops.py`, `resolve_seed`, `test_cross_repo_member_calls.py`, `extract_cpp`, `test_csharp_qualified_receiver_calls.py`, `pytest`, `extract_python`, `test_cache.py`, `test_cluster.py`, `test_language_overrides.py`, `test_csharp_extension_metadata.py`, `extract_php`, `_extract`, `watch.py`, `networkx`, `test_path_type_member.py`, `dedup.py`, `_read_text`, `extract_objc`, `test_python_import_resolution.py`, `test_rust_self_member_calls.py`, `_lang_family`, `test_pascal_singleton_resolution.py`, `test_cobol_extractor.py`, `test_java_member_calls.py`, `test_alias_folding.py`, `test_cpp_inherited_member_resolution.py`, `test_solidity_extractor.py`, `test_ts_receiver_member_calls.py`, `test_go_qualified_resolution.py`, `test_indirect_dispatch.py`, `test_extract_twice_failing_file_carries_error_marker`, `test_kotlin_grammar.py`, `test_python_underscore_resolution.py`, `test_cpp_conditional_initializers.py`, `test_terraform_modules.py`, `test_src_layout_import_resolution.py`, `test_python_member_collisions.py`, `test_rust_use_trees.py`, `save_cached`, `test_type_only_import_cycles.py`, `test_csharp_verbatim_interpolation.py`, `test_sql_tsql_procedures.py`, `graphify/build.py`, `test_cpp_forward_declarations.py`, `test_csharp_object_creation.py`, `test_go_receiver_member_calls.py`, `test_failed_ast_replacement.py`, `test_cpp_alias_member_resolution.py`, `test_theme_gate.py`, `test_python_parse_release.py`, `test_incremental.py`, `test_js_dynamic_imports.py`, `extract_ejs`, `test_csharp_contextual_keyword_names.py`, `csharp.py`, `_vault_extract`, `test_rust_crate_use_scope.py`, `test_dotnet.py`, `test_php_member_call_gaps.py`, `test_ext_tagged_id_clash.py`, `test_csharp_extension_resolution.py`, `test_affected_overrides.py`, `test_python_inherited_method_calls.py`, `test_manifest_ingest.py`, `test_liquid_extractor.py`, `_theme`, `test_swift_cross_file_calls.py`, `test_markdown_code_spans.py`, `test_indirect_call_file_scope_callback_shadow.py`, `test_php_language_construct_calls.py`, `test_go_same_file_receiver_calls.py`, `test_ts_import_type_arguments.py`, `test_cpp_template_members.py`, `test_file_id_collision_4854.py`, `test_jsconfig_baseurl.py`, `test_partial_extraction_warning.py`, `test_shopify_theme_json_extractor.py`, `test_vbnet_extractor.py`, `cli.py`, `test_symbol_resolution.py`, `_built`, `os`, `test_java_overloads.py`, `_corpus`, `test_csharp_interface_dispatch.py`, `test_objc_field_table_remap.py`, `CsharpNameResolver`, `test_csharp_member_nodes.py`, `test_c_include_resolution.py`, `_get_extractor`, `normalize_id`, `csharp_extension_harness.py`, `test_cpp_objc_cross_file_calls.py`, `test_csharp_underscore_collisions.py`, `test_r_extractor.py`, `test_workers_by_work_size.py`, `test_csharp_method_owner_labels.py`, `affected_nodes`, `test_kotlin_java_call_edges_4935.py`, `test_python_decorators.py`, `test_inferred_confidence_rubric.py`, `test_pascal_base_class_resolution.py`, `test_csharp_explicit_interface.py`, `test_python_local_import_call_shadowing_5421.py`, `test_rust_scoped_call_resolution.py`, `test_php_class_const_initializer_refs.py`, `test_unmapped_at_alias_resolution.py`, `_Collector`, `test_loose_sibling_import_resolution.py`, `test_java_nested_type_identity.py`, `test_elixir_qualified_calls.py`, `test_go_builtin_call_targets.py`, `load_platforms`, `test_js_extends_require_4688.py`, `test_python_member_call_language_gate.py`, `test_sourceless_call_targets.py`, `test_file_node_id_spec.py`, `test_inherited_field_receivers.py`, `extract_c`, `test_cpp_type_alias.py`, `test_cross_extension_reexport_self_cycle.py`, `test_csharp_member_chain_calls.py`, `test_elixir_import_resolution.py`, `test_indirect_call_block_scoped_shadow.py`, `test_java_type_resolution.py`, `test_js_member_collisions.py`, `test_lua_import.py`, `test_python_builtin_call_shadowing_4989.py`, `test_rust_case_collisions.py`, `test_js_dynamic_import_affected.py`, `test_issue_3405_python_resolution.py`, `test_4874_jvm_resolution.py`, `test_csharp_enum_members.py`, `test_csharp_overloads.py`, `test_imported_export_forwarding.py`, `test_ts_inheritance.py`, `extract_vue`, `test_cpp_forward_receiver_completion.py`, `test_go_type_alias.py`, `test_rust_use_self_module.py`, `test_indirect_call_external_import_shadow.py`, `test_indirect_dispatch_module_attr.py`, `test_objc_category_interfaces.py`, `test_rust_impl_method_collisions.py`, `test_ts_decorators.py`, `test_source_file_encoding.py`, `test_cpp_member_declaration_identity.py`, `test_cpp_receiver_chains.py`, `_calls`, `test_elixir_unqualified_call_scope.py`, `test_confidence_score_output.py`, `test_package_json_subpath_imports.py`, `test_swift_protocol_dispatch.py`, `test_php_member_collisions.py`, `resolve_bash_source_edges`, `test_go_sibling_receiver_with_outside_reference.py`, `test_astro_import_ids.py`, `test_scala_extension_methods.py`, `test_cpp_std_stubs.py`, `test_indirect_call_nested_closure_shadow.py`, `test_php_static_call_resolution.py`, `test_objc_method_collisions.py`, `test_objc_property_ivar_receivers.py`, `test_php_receiver_member_calls.py`, `test_python_type_alias.py`, `_spawn_cannot_reimport_main`, `bench_extract.py`, `test_csharp_partial_classes.py`, `test_erlang_extractor.py`, `test_go_interface_methods.py`, `test_csharp_field_generic_args.py`, `test_csharp_receiver_type_names.py`, `test_csharp_var_call_return_type.py`, `test_extract_cache_location.py`, `test_php_type_resolution.py`, `test_python_injected_factory_calls.py`, `test_python_pytest_fixture_receivers.py`, `test_python_typed_receiver_calls.py`, `_inferred_uses`, `_python_call_pairs`, `_extract`, `test_php_object_creation.py`, `test_csharp_generic_callsites.py`, `test_csharp_static_property_receiver.py`, `test_go_package_type_fold.py`, `test_go_same_name_receiver_across_packages.py`, `test_indirect_call_arrow_single_param_shadow.py`, `test_architecture_doc.py`, `test_lua_method_calls.py`, `test_node_id_canonical.py`, `test_python_external_import_calls.py`, `test_python_property_reads.py`, `test_qualified_type_competition.py`, `test_solidity_inherited_calls.py`, `test_sql_cross_file_tables.py`, `test_ts_namespace.py`, `test_cpp_anonymous_namespace_receivers.py`, `test_csharp_extension_keyword_types.py`, `test_csharp_foreach_loop_variable.py`, `test_delphi_form_resolution.py`, `_self_attr_call_targets`, `test_objc_member_calls.py`, `test_phantom_external_import.py`, `test_indirect_call_catch_binding_shadow.py`, `test_ts_import_require.py`, `test_swift_macro_declarations.py`, `collections`, `test_ts_export_type_star.py`, `test_undirected_two_file_import_cycle.py`, `test_objc_enum_declarations.py`, `test_blade_extractor.py`, `test_elixir_keyword_def_calls.py`, `test_js_callback_calls.py`, `test_js_exported_fn_call_resolution.py`, `test_js_namespace_import_call_edges.py`, `test_js_this_member_expressions.py`, `test_jsx_component_usage_calls.py`, `Path`, `test_objc_callable_markers.py`, `test_pnpm_workspace_globs.py`, `test_rust_macro_argument_calls.py`, `test_rust_type_alias_union.py`, `test_ts_generators.py`, `test_ruby_bare_self_send_calls.py`, `test_js_incremental_reexports.py`, `test_cpp_underscore_ids.py`, `test_csharp_directive_encoding.py`, `test_csharp_member_calls.py`, `test_go_method_value_indirect_calls.py`, `test_java_underscore_ids.py`, `test_kotlin_object_literal.py`, `test_lua_underscore_ids.py`, `test_python_bare_call_not_enclosing_method.py`, `test_python_module_call_exact_name.py`, `test_python_module_instance_calls.py`, `test_python_param_call_shadowing.py`, `test_ruby_underscore_ids.py`, `test_scala_underscore_ids.py`, `test_swift_underscore_ids.py`, `test_ts_decorator_chains.py`, `test_ts_parse_warning.py`, `test_ts_typed_property_receivers.py`, `test_dart_underscore_ids.py`, `test_decl_def_merge_edge_scope.py`, `test_elixir_underscore_ids.py`, `test_go_import_repoint.py`, `test_ts_factory_call_ownership.py`, `test_java_enum_members.py`, `test_java_lombok_getter.py`, `test_kotlin_underscore_ids.py`, `test_objc_category_portable_ids.py`, `test_phantom_cross_package_call.py`, `test_python_import_never_resolves_to_itself.py`, `collect_files`, `test_kotlin_interface_dispatch.py`, `test_rust_in_file_call_binding.py`, `test_cpp_member_call_by_receiver_type.py`, `test_variadic_param_refs.py`, `test_cross_language_call_resolution.py`, `test_typescript_enum_members.py`, `test_go_package_var_type_refs.py`, `test_js_destructured_export.py`, `test_python_aliased_call_in_method.py`, `test_python_forward_ref_file_id.py`, `test_python_import_scope_leak_5421.py`, `test_rust_prelude_trait_edges.py`, `test_go_interface_dispatch.py`, `test_elixir_defdelegate.py`, `test_zero_node_no_cache.py`, `_resolve_cross_file_imports`, `test_js_module_level_anonymous_calls.py`, `test_js_nested_function_scope.py`, `_md_link_fixture`, `test_no_cluster_run_only_keys.py`, `test_cpp_method_declarations.py`, `test_3252_repoint_visits_only_the_importing_files_edges`, `test_dedup_prefix_derived_words.py`, `test_python_lambda_call_shadowing.py`, `test_scala_abstract_methods.py`, `test_js_require_external_package_call.py`, `test_python_nested_class_identity.py`, `test_extract_warns_sql_grammar_failed_to_load`, `test_csharp_delegate_declarations.py`, `test_pascal_resolution.py`, `test_go_package_var_calls.py`, `test_ts_abstract_methods.py`, `test_owned_type_sources.py`, `_find`, `test_python_namespace_package_submodule_imports_resolve_member_calls`, `test_python_aliased_call_survives_warm_cache`, `test_python_unresolved_member_calls_do_not_bind_to_bare_function`, `test_python_imported_call_caller_collision.py`, `test_js_require_binding_shadow.py`, `test_kotlin_typealias_declarations.py`, `_drop_shadowed_csharp_partial_bases`, `test_ts_new_expression_calls.py`, `importlib_util`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Why does `extract()` connect `extract` to `test_extract.py`, `test_csharp_var_call_return_type.py`, `extract.py`, `pathlib`, `test_extract_cache_location.py`, `test_languages.py`, `build_from_json`, `graphify/build.py`, `test_watch.py`, `importlib_util`, `test_php_type_resolution.py`, `extract_js`, `test_python_injected_factory_calls.py`, `test_python_pytest_fixture_receivers.py`, `test_python_typed_receiver_calls.py`, `test_swift_import_resolution.py`, `_extract`, `test_cache.py`, `test_js_import_resolution.py`, `_edge_labels`, `watch.py`, `test_csharp_generic_callsites.py`, `test_csharp_static_property_receiver.py`, `test_cpp_receiver_parameters.py`, `build`, `test_go_package_type_fold.py`, `test_go_same_name_receiver_across_packages.py`, `test_multilang.py`, `test_indirect_call_arrow_single_param_shadow.py`, `test_ruby_resolution.py`, `write_text_atomic`, `test_architecture_doc.py`, `to_json`, `test_lua_method_calls.py`, `extract_r`, `test_import_self_loops.py`, `test_node_id_canonical.py`, `test_php_unparsed_casts.py`, `resolve_seed`, `test_python_external_import_calls.py`, `test_python_property_reads.py`, `test_cross_repo_member_calls.py`, `test_qualified_type_competition.py`, `cache.py`, `extract_cpp`, `test_csharp_qualified_receiver_calls.py`, `test_solidity_inherited_calls.py`, `test_sql_cross_file_tables.py`, `pytest`, `test_ts_namespace.py`, `test_cpp_anonymous_namespace_receivers.py`, `test_csharp_extension_keyword_types.py`, `test_csharp_foreach_loop_variable.py`, `test_delphi_form_resolution.py`, `extract_python`, `test_cache.py`, `test_objc_member_calls.py`, `test_phantom_external_import.py`, `test_language_overrides.py`, `test_indirect_call_catch_binding_shadow.py`, `test_js_member_call_bare_name_fallback.py`, `test_ts_import_require.py`, `test_swift_macro_declarations.py`, `collections`, `test_csharp_extension_metadata.py`, `_load_graph`, `test_ts_export_type_star.py`, `test_undirected_two_file_import_cycle.py`, `_extract`, `test_indirect_call_for_of_binding_shadow.py`, `test_elixir_keyword_def_calls.py`, `dispatch_command`, `test_js_callback_calls.py`, `test_js_exported_fn_call_resolution.py`, `test_js_namespace_import_call_edges.py`, `test_js_this_member_expressions.py`, `test_jsx_component_usage_calls.py`, `Path`, `test_path_type_member.py`, `test_objc_callable_markers.py`, `test_pnpm_workspace_globs.py`, `test_rust_macro_argument_calls.py`, `test_rust_type_alias_union.py`, `extract_objc`, `test_ts_generators.py`, `tempfile`, `test_python_import_resolution.py`, `test_rust_self_member_calls.py`, `test_js_incremental_reexports.py`, `test_pascal_singleton_resolution.py`, `test_cpp_underscore_ids.py`, `test_csharp_directive_encoding.py`, `test_csharp_member_calls.py`, `test_cobol_extractor.py`, `_rewire_unique_stub_nodes`, `test_go_method_value_indirect_calls.py`, `test_java_member_calls.py`, `test_cpp_inherited_member_resolution.py`, `test_java_underscore_ids.py`, `test_kotlin_object_literal.py`, `test_lua_underscore_ids.py`, `test_solidity_extractor.py`, `test_python_bare_call_not_enclosing_method.py`, `_semantic_id_remap`, `test_python_module_call_exact_name.py`, `test_go_qualified_resolution.py`, `test_indirect_dispatch.py`, `test_python_module_instance_calls.py`, `test_python_param_call_shadowing.py`, `test_ruby_underscore_ids.py`, `test_scala_underscore_ids.py`, `test_swift_underscore_ids.py`, `test_symlinked_root_source_file.py`, `test_extract_twice_failing_file_carries_error_marker`, `test_ts_decorator_chains.py`, `test_kotlin_grammar.py`, `test_dart_underscore_ids.py`, `test_decl_def_merge_edge_scope.py`, `test_elixir_underscore_ids.py`, `test_go_import_repoint.py`, `test_case_sensitive_resolution.py`, `test_python_underscore_resolution.py`, `test_edge_also_seen.py`, `test_cpp_conditional_initializers.py`, `test_java_enum_members.py`, `test_java_lombok_getter.py`, `test_kotlin_underscore_ids.py`, `extract_scala`, `test_objc_category_portable_ids.py`, `test_phantom_cross_package_call.py`, `test_terraform_modules.py`, `test_python_import_never_resolves_to_itself.py`, `test_cross_repo_external_call_guards.py`, `test_tsconfig_declaration_targets.py`, `test_kotlin_interface_dispatch.py`, `test_java_anonymous_class.py`, `test_src_layout_import_resolution.py`, `test_rust_use_trees.py`, `test_cpp_member_call_by_receiver_type.py`, `test_cross_language_call_resolution.py`, `test_typescript_enum_members.py`, `test_go_package_var_type_refs.py`, `test_type_only_import_cycles.py`, `test_js_destructured_export.py`, `test_python_reexport_type_binding.py`, `test_python_aliased_call_in_method.py`, `test_python_forward_ref_file_id.py`, `test_python_import_scope_leak_5421.py`, `test_rust_prelude_trait_edges.py`, `test_csharp_verbatim_interpolation.py`, `test_skill_part_a_explicit_root.py`, `test_sql_tsql_procedures.py`, `test_qualified_annotation_stub_bind.py`, `god_nodes`, `test_cpp_forward_declarations.py`, `test_csharp_object_creation.py`, `test_go_receiver_member_calls.py`, `test_failed_ast_replacement.py`, `test_cpp_alias_member_resolution.py`, `test_theme_gate.py`, `test_ts_parse_warning.py`, `test_python_parse_release.py`, `test_elixir_defdelegate.py`, `extract_rust`, `test_ts_receiver_member_calls.py`, `test_incremental.py`, `test_js_dynamic_imports.py`, `test_js_module_level_anonymous_calls.py`, `test_js_nested_function_scope.py`, `_md_link_fixture`, `extract_ejs`, `test_no_cluster_run_only_keys.py`, `test_ts_typed_property_receivers.py`, `test_csharp_contextual_keyword_names.py`, `test_dedup_prefix_derived_words.py`, `csharp.py`, `test_js_require_external_package_call.py`, `_vault_extract`, `test_python_lambda_call_shadowing.py`, `test_rust_crate_use_scope.py`, `test_dotnet.py`, `test_python_nested_class_identity.py`, `test_php_member_call_gaps.py`, `test_ext_tagged_id_clash.py`, `test_csharp_delegate_declarations.py`, `test_csharp_extension_resolution.py`, `test_affected_overrides.py`, `test_python_inherited_method_calls.py`, `test_go_package_var_calls.py`, `test_manifest_ingest.py`, `test_liquid_extractor.py`, `_theme`, `test_owned_type_sources.py`, `_find`, `test_swift_cross_file_calls.py`, `test_markdown_code_spans.py`, `test_indirect_call_file_scope_callback_shadow.py`, `test_php_language_construct_calls.py`, `test_go_same_file_receiver_calls.py`, `test_ts_import_type_arguments.py`, `test_cpp_template_members.py`, `test_file_id_collision_4854.py`, `test_jsconfig_baseurl.py`, `test_partial_extraction_warning.py`, `test_shopify_theme_json_extractor.py`, `test_vbnet_extractor.py`, `os`, `test_symbol_resolution.py`, `test_indirect_call_function_expression_shadow.py`, `test_java_overloads.py`, `_corpus`, `test_csharp_interface_dispatch.py`, `test_objc_field_table_remap.py`, `CsharpNameResolver`, `test_csharp_member_nodes.py`, `test_c_include_resolution.py`, `DeclIdRegistry`, `csharp_extension_harness.py`, `test_cpp_objc_cross_file_calls.py`, `test_csharp_underscore_collisions.py`, `test_js_require_binding_shadow.py`, `test_r_extractor.py`, `test_workers_by_work_size.py`, `test_csharp_method_owner_labels.py`, `affected_nodes`, `test_kotlin_java_call_edges_4935.py`, `test_python_decorators.py`, `test_inferred_confidence_rubric.py`, `test_pascal_base_class_resolution.py`, `test_csharp_explicit_interface.py`, `test_python_local_import_call_shadowing_5421.py`, `test_rust_scoped_call_resolution.py`, `test_php_class_const_initializer_refs.py`, `test_unmapped_at_alias_resolution.py`, `_Collector`, `test_loose_sibling_import_resolution.py`, `_build`, `test_elixir_qualified_calls.py`, `test_go_builtin_call_targets.py`, `test_js_extends_require_4688.py`, `test_python_member_call_language_gate.py`, `test_sourceless_call_targets.py`, `test_file_node_id_spec.py`, `test_inherited_field_receivers.py`, `extract_c`, `test_cpp_type_alias.py`, `test_cross_extension_reexport_self_cycle.py`, `test_csharp_member_chain_calls.py`, `test_elixir_import_resolution.py`, `test_indirect_call_block_scoped_shadow.py`, `test_java_type_resolution.py`, `test_js_member_collisions.py`, `test_lua_import.py`, `test_python_builtin_call_shadowing_4989.py`, `test_rust_case_collisions.py`, `test_js_dynamic_import_affected.py`, `test_csharp_call_site_generic_args.py`, `test_4874_jvm_resolution.py`, `test_csharp_enum_members.py`, `test_csharp_overloads.py`, `test_imported_export_forwarding.py`, `test_ts_inheritance.py`, `extract_vue`, `test_cpp_forward_receiver_completion.py`, `test_go_type_alias.py`, `test_rust_use_self_module.py`, `test_indirect_call_external_import_shadow.py`, `test_indirect_dispatch_module_attr.py`, `test_objc_category_interfaces.py`, `test_rust_impl_method_collisions.py`, `test_ts_decorators.py`, `test_source_file_encoding.py`, `test_cpp_member_declaration_identity.py`, `test_cpp_receiver_chains.py`, `_calls`, `test_elixir_unqualified_call_scope.py`, `test_ts_object_alias_methods.py`, `test_package_json_subpath_imports.py`, `test_swift_protocol_dispatch.py`, `test_php_member_collisions.py`, `resolve_bash_source_edges`, `test_go_sibling_receiver_with_outside_reference.py`, `test_astro_import_ids.py`, `test_cpp_std_stubs.py`, `test_kotlin_typealias_declarations.py`, `_drop_shadowed_csharp_partial_bases`, `test_go_interface_dispatch.py`, `test_indirect_call_nested_closure_shadow.py`, `test_php_static_call_resolution.py`, `test_objc_method_collisions.py`, `test_objc_property_ivar_receivers.py`, `test_php_receiver_member_calls.py`, `test_python_type_alias.py`, `test_ts_new_expression_calls.py`, `bench_extract.py`, `test_csharp_partial_classes.py`, `test_erlang_extractor.py`, `test_go_interface_methods.py`, `test_csharp_field_generic_args.py`, `test_csharp_receiver_type_names.py`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `extract()` (e.g. with `.resolve_label()` and `test_architecture_documents_extract_as_taking_a_list()`) actually correct?**
   _`extract()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Invoice.Tax`, `TaxConverter`, `StackPanel` to the rest of the system?**
   _112 weakly-connected nodes found - possible missing edges._
 - **Should `test_extract.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.006134969325153374 - nodes in this community are weakly interconnected._
-- **Why does `build_from_json()` connect `build_from_json` to `test_extract.py`, `_theme`, `extract.py`, `pathlib`, `extract`, `test_go_qualified_resolution.py`, `test_languages.py`, `test_query_names_its_graph.py`, `test_build.py`, `test_watch.py`, `test_swift_cross_file_calls.py`, `test_java_type_resolution.py`, `test_terraform.py`, `test_lua_import.py`, `test_relationship_edges_survive_validate_extraction_and_build`, `test_export.py`, `_run`, `test_js_import_resolution.py`, `_shortest_path_text`, `build`, `test_terraform_modules.py`, `test_4874_jvm_resolution.py`, `test_shopify_theme_json_extractor.py`, `cli.py`, `generate`, `collect_files`, `_built`, `to_json`, `test_external_stub_endpoints.py`, `test_src_layout_import_resolution.py`, `test_import_self_loops.py`, `test_lost_saved_semantic_nodes.py`, `resolve_seed`, `_labels`, `test_type_only_import_cycles.py`, `extract_python`, `normalize_id`, `test_cpp_objc_cross_file_calls.py`, `test_cluster.py`, `semantic_cleanup.py`, `test_phantom_external_import.py`, `test_prune_sweeps_orphans.py`, `test_scip_ingest.py`, `graphify/build.py`, `test_cpp_forward_declarations.py`, `test_csharp_object_creation.py`, `test_csharp_method_owner_labels.py`, `test_cpp_member_declaration_identity.py`, `affected_nodes`, `test_confidence_score_output.py`, `test_undirected_two_file_import_cycle.py`, `validate_extraction`, `watch.py`, `networkx`, `build_merge`, `test_global_graph.py`, `test_multigraph_diagnostics.py`, `dedup.py`, `Path`, `test_export_control_characters.py`, `test_loose_sibling_import_resolution.py`, `test_python_import_resolution.py`, `test_php_member_call_gaps.py`, `test_obsidian_vault_migration.py`, `test_cli_export.py`, `test_reflect.py`, `export.py`, `test_alias_folding.py`, `test_manifest_ingest.py`, `test_liquid_extractor.py`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+  _Cohesion score 0.004871915763004872 - nodes in this community are weakly interconnected._
+- **Why does `build_from_json()` connect `build_from_json` to `test_extract.py`, `extract.py`, `pathlib`, `extract`, `test_languages.py`, `graphify/build.py`, `test_watch.py`, `test_export.py`, `test_swift_import_resolution.py`, `test_scip_ingest.py`, `test_js_import_resolution.py`, `_edge_labels`, `_shortest_path_text`, `watch.py`, `build`, `generate`, `to_json`, `god_nodes`, `test_import_self_loops.py`, `resolve_seed`, `cache.py`, `extract_python`, `test_cluster.py`, `test_phantom_external_import.py`, `validate_extraction`, `_load_graph`, `test_undirected_two_file_import_cycle.py`, `json`, `networkx`, `build_merge`, `dispatch_command`, `test_multigraph_diagnostics.py`, `Path`, `test_export_control_characters.py`, `test_python_import_resolution.py`, `to_obsidian`, `test_alias_folding.py`, `_semantic_id_remap`, `test_symlinked_root_source_file.py`, `test_go_qualified_resolution.py`, `test_terraform.py`, `test_edge_also_seen.py`, `test_terraform_modules.py`, `ingest_scip_json`, `test_tsconfig_declaration_targets.py`, `test_src_layout_import_resolution.py`, `test_type_only_import_cycles.py`, `test_python_reexport_type_binding.py`, `test_qualified_annotation_stub_bind.py`, `_is_ast_tier`, `test_cpp_forward_declarations.py`, `test_csharp_object_creation.py`, `test_php_member_call_gaps.py`, `test_obsidian_vault_migration.py`, `test_cli_export.py`, `test_manifest_ingest.py`, `test_liquid_extractor.py`, `_theme`, `test_swift_cross_file_calls.py`, `graphify/__init__.py`, `test_shopify_theme_json_extractor.py`, `os`, `test_external_stub_endpoints.py`, `test_cpp_objc_cross_file_calls.py`, `test_prune_sweeps_orphans.py`, `test_csharp_method_owner_labels.py`, `test_confidence.py`, `affected_nodes`, `test_loose_sibling_import_resolution.py`, `sanitize_semantic_fragment`, `test_query_names_its_graph.py`, `test_java_type_resolution.py`, `test_lua_import.py`, `_run`, `test_semantic_similarity.py`, `test_4874_jvm_resolution.py`, `test_cpp_member_declaration_identity.py`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
