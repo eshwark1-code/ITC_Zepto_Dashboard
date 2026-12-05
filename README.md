@@ -1,88 +1,85 @@
 # ITC Zepto Dashboard & Campaign Intelligence
 
-A multi-brand reporting and analytics workspace for ITC's Zepto advertising activity. It collects campaign reports, organises them into structured Excel workbooks, prepares dashboard-ready data and presents performance through a web dashboard.
+A multi-brand reporting and analytics workspace for ITC's Zepto advertising activity. It collects campaign reports, organises them into structured Excel workbooks, prepares dashboard-ready data, and presents campaign performance through a web dashboard.
 
-This guide is for developers, analysts and AI coding agents. It introduces the project, explains the main folders and data flow, and shows how to use Graphify to understand the codebase.
+---
 
-![ITC Zepto project architecture](docs/itc-zepto-project-overview.svg)
+## 📋 Quick Start (for new users)
 
-## 1. Project at a glance
+Want to see the dashboard running on your machine? Follow these steps:
 
-The project has three main jobs:
+### 1. Prerequisites
 
-1. **Collect advertising data** from Zepto for six ITC brands.
-2. **Process and organise reports** into merged workbooks and performance datasets.
-3. **Present campaign intelligence** through Excel outputs and the web dashboard.
+Make sure you have the following installed:
 
-The six brand workstreams are Savlon, Vivel, Engage, Fiama, Nimyle and Dermafique.
+| Tool | Version | Why you need it |
+|------|---------|-----------------|
+| **Node.js** | 18 or newer | Runs the web dashboard (React/Vite) |
+| **npm** | Comes with Node.js | Installs dashboard dependencies |
+| **Python** | 3.10 or newer | Runs dashboard data scripts and brand processing |
+| **PowerShell** | Built into Windows | Runs commands in this guide |
 
-The project also contains **Graphify**, a code knowledge graph for developers. Graphify maps relationships in the source code; it does not download, merge or calculate campaign data.
+Check your versions:
 
-## 2. Advertising formats
+```powershell
+node --version
+npm --version
+python --version
+```
 
-| Code | Meaning |
-|---|---|
-| PLA | Sponsored Products |
-| PCA | Sponsored Brands |
-| SD | Sponsored Display |
+### 2. Run the web dashboard locally
 
-These labels appear in report names, folder names and processing scripts. Preserve their meaning when changing a downloader, merger or dashboard data builder.
+```powershell
+# Go to the web dashboard folder
+Set-Location C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\Z_Test_3\WEB
 
-## 3. How the data flows
+# Install dependencies (first time only)
+npm install
 
-`Zepto Ads → Downloaded reports → Brand processing scripts → Merged Excel data → Dashboard data builder → Web dashboard`
+# Start the development server
+npm run dev
+```
 
-### Brand processing stages
+The dashboard will open in your browser at `http://localhost:5173` (or another port shown in the terminal).
 
-The brand folders use a step-based workflow. Exact files and available steps can vary by brand.
+### 3. Rebuild dashboard data (if needed)
 
-| Stage | Responsibility |
-|---|---|
-| Step 1 | Download campaign reports from Zepto. |
-| Step 2 | Merge downloaded reports into structured workbooks. |
-| Step 3 | Build monthly performance outputs. |
-| Step 4 | Download keyword and product reports where supported. |
-| Step 5 | Prepare/add data for the final dashboard workbook. |
-| Step 7 and supporting scripts | Additional brand-specific processing. |
+If you've updated Excel workbooks and need to regenerate dashboard data:
 
-Do not assume all brand pipelines are identical. Inspect the target brand's scripts, inputs and outputs before editing.
+```powershell
+Set-Location C:\Users\ek02\OneDrive - dentsu\Desktop\ITC_Zepto_test_1\ITC_Zepto_test_1\Z_Test_3\WEB
+python scripts\build_dashboard_data.py
+```
 
-## 4. Repository map
+---
 
-| Path | Purpose |
-|---|---|
-| `ITC_Zepto_test_1/` | Main project workspace and brand automation folders. |
-| `ITC_Zepto_test_1/Savlon/` | Savlon scripts, reports and dashboard workbook. |
-| `ITC_Zepto_test_1/Vivel/` | Vivel scripts, reports and dashboard workbook. |
-| `ITC_Zepto_test_1/Engage/` | Engage scripts, reports and dashboard workbook. |
-| `ITC_Zepto_test_1/Fiama/` | Fiama scripts, reports and dashboard workbook. |
-| `ITC_Zepto_test_1/Nimyle/` | Nimyle scripts, reports and dashboard workbook. |
-| `ITC_Zepto_test_1/Dermafique/` | Dermafique scripts, reports and dashboard workbook. |
-| `ITC_Zepto_test_1/Z_Test_3/` | Dashboard-focused workspace and supporting reporting scripts. |
-| `ITC_Zepto_test_1/Z_Test_3/WEB/` | React, TypeScript and Tailwind dashboard application. |
-| `WEB/` | Additional web application workspace. Check the relevant README to identify the app being changed. |
-| `Vercel/` | Deployment notes, scripts and configuration references. |
-| `graphify/` | Graphify source and its local Python environment. |
-| `graphify-out/` | Generated graph data, HTML visualisation, report and manifest. |
-| `.mcp.json` | Project MCP configuration for compatible local AI coding clients. |
-| `.codex/config.toml` | Codex / ChatGPT desktop MCP configuration. |
-| `CLAUDE.md` | Additional project instructions for coding agents. |
+## 📖 Table of Contents
 
-The repository root and nested `ITC_Zepto_test_1/` folder are different locations. Use the correct path for the task.
+| Section | What it covers |
+|---------|---------------|
+| [Project at a glance](#-project-at-a-glance) | What this project does and which brands it supports |
+| [Advertising formats](#-advertising-formats) | PLA, PCA, SD codes and what they mean |
+| [How the data flows](#-how-the-data-flows) | End-to-end pipeline from Zepto ads to dashboard |
+| [Repository map](#-repository-map) | Folder structure and where each brand lives |
+| [Web dashboard](#-web-dashboard) | Running, building, and deploying the React dashboard |
+| [Excel and data integrity](#-excel-and-data-integrity) | Rules for working with Excel workbooks |
+| [Graphify knowledge graph](#-graphify-knowledge-graph) | Exploring code relationships with Graphify |
+| [Safe development guidelines](#-safe-development-guidelines) | Best practices when editing code |
+| [First-time contributor checklist](#-first-time-contributor-checklist) | Checklist before making your first change |
 
-### More detailed guides
+## 💻 Web dashboard
 
-- [Z_Test_3 workspace notes](ITC_Zepto_test_1/Z_Test_3/README.md)
-- [Z_Test_3 web dashboard guide](ITC_Zepto_test_1/Z_Test_3/WEB/README.md)
-- [Vercel deployment guide](Vercel/README.md)
-- [Graphify architecture report](graphify-out/GRAPH_REPORT.md)
-- [Coding-agent project instructions](CLAUDE.md)
+The Campaign Intelligence application lives at `ITC_Zepto_test_1/Z_Test_3/WEB/`. It is built with **React, TypeScript, Vite, and Tailwind CSS**.
 
-## 5. Web dashboard
+### Features
 
-The Campaign Intelligence application is located at `ITC_Zepto_test_1/Z_Test_3/WEB/`. It uses React, TypeScript, Vite and Tailwind CSS.
-
-Its documented features include brand and campaign filters, date-range selection, period comparisons, daily metrics, raw campaign records and performance measures such as CTR, CVR, ROAS and AOV.
+- Brand and campaign filters with date-range selection
+- Period comparisons with CTR, CVR, ROAS, and AOV metrics
+- Daily metrics and raw campaign records
+- Light mode / Dark mode (saved in browser storage)
+- Campaign performance widgets with detail pages
+- Resizable widgets with saved layouts
+- Excel export with conditional color scales
 
 ### Run locally
 
@@ -100,7 +97,7 @@ Build for production:
 npm run build
 ```
 
-The browser displays the frontend; it does not run the Python campaign downloaders.
+> The browser displays the frontend; it does **not** run the Python campaign downloaders.
 
 ### Rebuild dashboard data
 
@@ -110,51 +107,51 @@ From the `WEB` folder:
 python scripts\build_dashboard_data.py
 ```
 
-Read [the web dashboard guide](ITC_Zepto_test_1/Z_Test_3/WEB/README.md) before changing workbook paths or data preparation logic. It documents the source workbooks and dashboard-specific behaviour.
+Read [the web dashboard guide](ITC_Zepto_test_1/Z_Test_3/WEB/README.md) before changing workbook paths or data preparation logic.
 
 ### Deployment
 
 The documented Vercel app root is `ITC_Zepto_test_1/Z_Test_3/WEB`. See [Vercel/README.md](Vercel/README.md) for deployment instructions.
 
-## 6. Excel and data integrity
+## 📊 Excel and data integrity
 
 Excel workbooks are important inputs and outputs. Before changing workbook-writing code:
 
-- Identify the exact source workbook, destination workbook and sheet names.
+- Identify the exact **source workbook**, **destination workbook**, and **sheet names**.
 - Preserve column names and expected data types.
-- Check formulas, formatting, date columns and lookup relationships.
-- Validate row counts, date coverage and totals after a merge.
+- Check formulas, formatting, date columns, and lookup relationships.
+- Validate row counts, date coverage, and totals after a merge.
 - Surface unknown campaign names for review instead of silently classifying them.
 
-**Protected rule:** Overall tables that are formula-driven must remain untouched during daily data refreshes. Update only the intended date rows and metric fields unless a structural change is explicitly requested.
+### ⚠️ Protected rule
 
-## 7. Graphify: understanding the code knowledge graph
+Overall tables that are formula-driven must remain untouched during daily data refreshes. Update only the intended date rows and metric fields unless a structural change is explicitly requested.
 
-### What is a knowledge graph?
+## 🧠 Graphify knowledge graph
 
-A code knowledge graph is a map of how software components relate to one another.
+### What is Graphify?
 
-Imagine the project as a city:
+Graphify is a code knowledge graph — a map of how software components relate to one another. Think of the project as a city:
 
-- **Files and modules** are places.
-- **Functions, classes and components** are buildings or rooms.
-- **Imports and function calls** are roads connecting them.
-- **Communities** are neighbourhoods of related code.
-- **Paths** show how one part of the code connects to another.
+- **Files and modules** = places
+- **Functions, classes, components** = buildings or rooms
+- **Imports and function calls** = roads connecting them
+- **Communities** = neighbourhoods of related code
+- **Paths** = connections between parts of the code
 
-A normal text search finds matching words. A knowledge graph can also help trace relationships. For example, it can help investigate which functions take part in a login flow, where a function is called, how two functions are connected, or which files may be affected by a change.
+Graphify helps trace relationships (e.g., which functions take part in a login flow, where a function is called, which files may be affected by a change).
 
 ### Graphify files in this project
 
 | Path | What it is |
 |---|---|
-| `graphify/` | Graphify source and project-local Python environment. |
-| `graphify-out/graph.json` | Structured graph data queried by Graphify and its MCP server. |
-| `graphify-out/graph.html` | Interactive visual representation of the graph. Large workspaces may appear as aggregated communities. |
-| `graphify-out/GRAPH_REPORT.md` | Human-readable architecture and community summary. |
-| `graphify-out/manifest.json` | Tracks files and graph build/extraction state. |
-| `.mcp.json` | Claude Code MCP server configuration. |
-| `.codex/config.toml` | Codex / ChatGPT desktop MCP server configuration. |
+| `graphify/` | Graphify source and local Python environment |
+| `graphify-out/graph.json` | Structured graph data queried by Graphify and its MCP server |
+| `graphify-out/graph.html` | Interactive visual representation of the graph |
+| `graphify-out/GRAPH_REPORT.md` | Human-readable architecture and community summary |
+| `graphify-out/manifest.json` | Tracks files and graph build/extraction state |
+| `.mcp.json` | Claude Code MCP server configuration |
+| `.codex/config.toml` | Codex / ChatGPT desktop MCP configuration |
 
 ### Open the interactive graph
 
@@ -164,7 +161,7 @@ Run this from the workspace root in PowerShell:
 .\graphify\.venv\Scripts\python.exe -m http.server --bind 127.0.0.1 8765 --directory graphify-out
 ```
 
-Open `http://127.0.0.1:8765/graph.html` in your browser. The page is available only while the local server is running. Stop it with `Ctrl+C`.
+Open `http://127.0.0.1:8765/graph.html` in your browser. Stop the server with `Ctrl+C`.
 
 ### Ask Graphify questions
 
@@ -176,11 +173,11 @@ Run these commands from the workspace root:
 .\graphify\.venv\Scripts\graphify.exe path "run_download_pipeline" "do_login"
 ```
 
-- `query` asks a natural-language question about the graph.
-- `explain` explains a graph entity such as a function or symbol.
-- `path` traces a connection between two entities.
+- **`query`** — asks a natural-language question about the graph
+- **`explain`** — explains a graph entity such as a function or symbol
+- **`path`** — traces a connection between two entities
 
-Use exact function or symbol names when possible. Graphify helps locate relevant code; always inspect the actual source before changing it.
+Use exact function or symbol names when possible. Always verify Graphify findings against the actual source code before making changes.
 
 ### Graphify and AI agents: MCP
 
