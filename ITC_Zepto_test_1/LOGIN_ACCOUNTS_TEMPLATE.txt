@@ -1,0 +1,13 @@
+MANUAL DEMO-ACCOUNT WORKSHEET — PLACEHOLDERS ONLY
+
+This file is a local reference template and is not read by the login app.
+Do not enter, sync, upload, publish, or commit real passwords here.
+The current login page is a frontend-only preview, not an authentication system.
+
+Account label       Email                         Password
+Demo account 1      demo.one@example.com          CHANGE_ME_NOT_A_REAL_PASSWORD
+Demo account 2      demo.two@example.com          CHANGE_ME_NOT_A_REAL_PASSWORD
+Demo account 3      demo.three@example.com        CHANGE_ME_NOT_A_REAL_PASSWORD
+
+For real users, configure an authentication provider and store/verify credentials
+server-side. Never ship real credentials in a static website or browser bundle.

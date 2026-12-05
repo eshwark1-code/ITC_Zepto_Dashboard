@@ -1,69 +1,39 @@
-# Vercel workspace
+# Standalone ITC × Zepto login preview
 
-This folder is the central record for Vercel-specific deployment settings, workflows, updates, and future features for the ITC Zepto project.
+This folder is an independent Vite + React + TypeScript app for a separate Vercel deployment. It does not import, replace, or change the ITC Zepto dashboard.
 
-Keep new Vercel-related documentation, deployment helpers, and configuration snapshots here. The live app configuration files remain in the app roots because Vercel must discover them there.
+## Run locally
 
-## Included features
-
-- Vite production build configuration.
-- Single-page-app browser-refresh routing.
-- Local Vercel development with `vercel dev`.
-- Preview deployments with `vercel`.
-- Production deployments with `vercel --prod`.
-- GitHub-to-Vercel automatic deployment support.
-- GitHub-linked commit identity so Vercel can associate automatic deployments with the project owner.
-- Central deployment configuration snapshot in [`config/vercel.json`](./config/vercel.json).
-- Reusable deployment command in [`scripts/deploy-vercel.ps1`](./scripts/deploy-vercel.ps1).
-
-## Current deployment app
-
-The Vercel project should use this folder as its **Root Directory**:
-
-```text
-ITC_Zepto_test_1/Z_Test_3/WEB
-```
-
-That folder contains the live Vite dashboard and its deployment configuration:
-
-- `ITC_Zepto_test_1/Z_Test_3/WEB/vercel.json`
-- `ITC_Zepto_test_1/Z_Test_3/WEB/package.json`
-- `ITC_Zepto_test_1/Z_Test_3/WEB/src/`
-- `ITC_Zepto_test_1/Z_Test_3/WEB/public/`
-
-## Local Vercel development
-
-From the configured app root:
+From this folder:
 
 ```powershell
-Set-Location .\ITC_Zepto_test_1\Z_Test_3\WEB
 npm install
-npm install --global vercel
-vercel login
-vercel link
-vercel dev
+npm run dev
 ```
 
-Deploy manually to production with:
+Create a production build with `npm run build`, or preview it with `npm run preview`.
 
-```powershell
-vercel --prod
-```
+## Deploy this app to Vercel
 
-Or run the shared deployment helper from the repository root:
+Set the Vercel project's **Root Directory** to `Vercel` (the folder containing this README and `package.json`). The included `vercel.json` configures the Vite build and SPA fallback. You can also deploy from the repository root using:
 
 ```powershell
 .\Vercel\scripts\deploy-vercel.ps1
 .\Vercel\scripts\deploy-vercel.ps1 -Production
 ```
 
-## Change log
+The existing dashboard remains a separate app under `ITC_Zepto_test_1/Z_Test_3/WEB` and is not modified by this login preview.
 
-Record future Vercel-specific changes here before pushing them. Keep deployment configuration in the app root so Vercel can discover it. When changing the configuration, update [`config/vercel.json`](./config/vercel.json) and both app-root `vercel.json` files together.
+## Authentication status
 
-Automatic Git commits use the GitHub-linked identity `eshwark1-code <eshwark1-code@users.noreply.github.com>`. This is important for Vercel projects that block deployments from commit authors who are not recognized as project or team members.
+This is a **frontend-only UI preview**. The form only performs browser-side required-field/email validation and displays a preview notice; it does not authenticate users, create sessions, or call a server. Do not enter real account passwords. Before production use, connect a real authentication provider and keep credential checks server-side.
 
-### 2026-12-01
+The manual placeholder worksheet is `ITC_Zepto_test_1/LOGIN_ACCOUNTS_TEMPLATE.txt`. It is not read by this app. Never place real credentials in frontend source, environment variables prefixed with `VITE_`, or any file that is published with the static site: browser-delivered code is visible to visitors.
 
-- Added Vite build configuration and SPA routing in `ITC_Zepto_test_1/Z_Test_3/WEB/vercel.json`.
-- Documented the Vercel project root and local development commands.
+## Project structure
+
+- `src/App.tsx` — login page and preview-only form behavior.
+- `src/components/ui/` — reusable button, card, and input primitives.
+- `src/index.css` — responsive visual system and Tailwind layers.
+- `tailwind.config.js` — Tailwind content paths and brand colors.
+- `vercel.json` — deployment build settings and SPA route fallback.
